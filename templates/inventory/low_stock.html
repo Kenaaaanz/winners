@@ -1,16 +1,496 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
 
-{% block title %}Low Stock Alert - Winners Cosmetics{% endblock %}
+{% block title %}Low Stock Alert - Winnas Cosmetics{% endblock %}
 
-{% block extra_css %}{% endblock %}
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PAGE HEADER
+       ============================================================ */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .page-head h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-head h1 i { color: var(--gold-500); }
+    .page-head .head-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       STAT CARDS
+       ============================================================ */
+    .stat-card {
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        color: var(--gold-100);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.10);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.18);
+    }
+    .stat-card h6 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    .stat-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin-bottom: 0.15rem;
+        letter-spacing: 0.01em;
+    }
+    .stat-card small {
+        font-size: 0.78rem;
+        opacity: 0.88;
+        display: block;
+    }
+    .stat-card.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .stat-card.bg-warning h6,
+    .stat-card.bg-warning h2,
+    .stat-card.bg-warning small { color: var(--ink-900) !important; }
+
+    .stat-card.bg-danger {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .stat-card.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+
+    /* ============================================================
+       LOW STOCK CARDS
+       ============================================================ */
+    .low-stock-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-left: 4px solid var(--gold-400);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
+    }
+    .low-stock-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(139, 26, 43, 0.14);
+        border-left-color: var(--burgundy-500);
+    }
+    .low-stock-card .card-body { padding: 1.15rem 1.25rem; }
+
+    .low-stock-card .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.25rem;
+        letter-spacing: 0.01em;
+    }
+
+    .low-stock-card .card-text {
+        color: var(--ink-600);
+        font-size: 0.82rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .low-stock-card .meta-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-600);
+        font-weight: 500;
+        display: block;
+        margin-bottom: 0.15rem;
+    }
+    .low-stock-card .meta-value {
+        font-size: 0.88rem;
+        color: var(--ink-900);
+        font-weight: 500;
+    }
+    .low-stock-card .meta-value.price-success {
+        color: var(--success-color);
+        font-weight: 600;
+    }
+
+    /* Urgency badge */
+    .urgency-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .urgency-high {
+        background: var(--burgundy-500);
+        color: var(--gold-100);
+        border: 1px solid var(--burgundy-600);
+    }
+    .urgency-medium {
+        background: var(--gold-400);
+        color: var(--ink-900);
+        border: 1px solid var(--gold-500);
+    }
+    .urgency-low {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border: 1px solid rgba(47, 122, 78, 0.3);
+    }
+
+    /* Stock progress */
+    .stock-progress {
+        height: 8px;
+        border-radius: 6px;
+        background-color: var(--pearl-200);
+        overflow: hidden;
+    }
+    .stock-progress .progress-bar {
+        border-radius: 6px;
+        transition: width 0.4s ease;
+    }
+    .stock-progress .progress-bar.bg-danger {
+        background: var(--burgundy-gradient) !important;
+    }
+    .stock-progress .progress-bar.bg-warning {
+        background: var(--gold-gradient) !important;
+    }
+    .stock-progress .progress-bar.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .info-card .card-header.bg-primary .card-title {
+        color: var(--gold-200);
+    }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-header.bg-primary .card-title i { color: var(--gold-400); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       TABLE
+       ============================================================ */
+    .table { color: var(--ink-800); font-size: 0.88rem; }
+    .table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+        white-space: nowrap;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        padding: 0.7rem 0.6rem;
+    }
+    .table tbody td {
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+        padding: 0.65rem 0.6rem;
+    }
+    .table tbody tr:hover td { background: var(--burgundy-50); }
+    .table tfoot tr.table-primary,
+    .table tfoot tr.table-primary td {
+        background: var(--pearl-100) !important;
+        color: var(--ink-900) !important;
+        font-weight: 700;
+        border-top: 2px solid rgba(212, 175, 55, 0.45);
+    }
+    .table .text-success { color: var(--success-color) !important; }
+
+    /* ============================================================
+       ALERTS
+       ============================================================ */
+    .alert {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-100);
+        color: var(--ink-800);
+        font-size: 0.82rem;
+    }
+    .alert-warning { border-left: 4px solid var(--gold-400); }
+    .alert-danger { border-left: 4px solid var(--danger-color); }
+    .alert-info { border-left: 4px solid var(--burgundy-500); }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.65rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--success-color);
+        font-size: 3rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* ============================================================
+       CHART
+       ============================================================ */
+    .chart-wrap {
+        position: relative;
+        height: 360px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .page-head h1 { font-size: 1.5rem; }
+        .stat-card h2 { font-size: 1.45rem; }
+        .chart-wrap { height: 320px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-head .head-actions { width: 100%; }
+        .page-head .head-actions .btn { flex: 1; }
+        .stat-card { padding: 1rem; }
+        .stat-card h2 { font-size: 1.3rem; }
+        .stat-card h6 { font-size: 0.68rem; }
+        .low-stock-card .card-body { padding: 1rem; }
+        .chart-wrap { height: 280px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .page-head h1 { font-size: 1.3rem; }
+        .stat-card h2 { font-size: 1.15rem; }
+        .stat-card { padding: 0.85rem; border-radius: 12px; }
+        .stat-card h6 { font-size: 0.64rem; letter-spacing: 0.1em; }
+        .low-stock-card .card-body { padding: 0.85rem; }
+        .low-stock-card .card-title { font-size: 0.95rem; }
+        .urgency-badge { font-size: 0.62rem; padding: 0.25rem 0.55rem; }
+        .table { font-size: 0.78rem; }
+        .table thead th,
+        .table tbody td { padding: 0.5rem 0.4rem; }
+        .table thead th { font-size: 0.65rem; }
+        .btn-sm { padding: 0.3rem 0.5rem; font-size: 0.72rem; }
+        .chart-wrap { height: 240px; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .stat-card:hover,
+        .low-stock-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stat-card,
+        .stat-card:hover,
+        .low-stock-card,
+        .low-stock-card:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3">
-        <i class="fas fa-exclamation-triangle text-warning"></i> Low Stock Alert
+<div class="page-head">
+    <h1>
+        <i class="fas fa-exclamation-triangle"></i> Low Stock Alert
     </h1>
-    <div>
+    <div class="head-actions">
         <a href="{% url 'purchase_order_create' %}" class="btn btn-primary">
             <i class="fas fa-shopping-cart"></i> Create Purchase Order
         </a>
@@ -21,99 +501,95 @@
 </div>
 
 <!-- Summary Stats -->
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <h6 class="card-title">Low Stock Items</h6>
-                <h2 class="mb-0">{{ total_count }}</h2>
-                <small>needs attention</small>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="stat-card bg-warning">
+            <h6>Low Stock Items</h6>
+            <h2>{{ total_count }}</h2>
+            <small>needs attention</small>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-danger text-white">
-            <div class="card-body">
-                <h6 class="card-title">Out of Stock</h6>
-                <h2 class="mb-0">
-                    {% with out_of_stock=products|filter_by_quantity:0|length %}
-                        {{ out_of_stock }}
-                    {% endwith %}
-                </h2>
-                <small>immediate action required</small>
-            </div>
+    <div class="col-6 col-lg-4">
+        <div class="stat-card bg-danger">
+            <h6>Out of Stock</h6>
+            <h2>
+                {% with out_of_stock=products|filter_by_quantity:0|length %}
+                    {{ out_of_stock }}
+                {% endwith %}
+            </h2>
+            <small>immediate action required</small>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6 class="card-title">Total Value</h6>
-                <h2 class="mb-0">KES {{ total_value|floatformat:2 }}</h2>
-                <small>at cost price</small>
-            </div>
+    <div class="col-12 col-lg-4">
+        <div class="stat-card bg-info">
+            <h6>Total Value</h6>
+            <h2>KES {{ total_value|floatformat:2 }}</h2>
+            <small>at cost price</small>
         </div>
     </div>
 </div>
 
 {% if products %}
-<div class="row">
+<div class="row g-3">
     {% for product in products %}
-    <div class="col-md-6">
-        <div class="card low-stock-card mb-3">
+    <div class="col-lg-6">
+        <div class="low-stock-card card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
+                <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                    <div style="min-width: 0;">
                         <h5 class="card-title mb-1">{{ product.name }}</h5>
-                        <p class="card-text text-muted mb-1">
-                            <small>SKU: {{ product.sku }}</small>
+                        <p class="card-text mb-0">
+                            SKU: {{ product.sku }}
                             {% if product.brand %}
                             <span class="ms-2">• Brand: {{ product.brand.name }}</span>
                             {% endif %}
                         </p>
                     </div>
                     <span class="urgency-badge {% if product.quantity == 0 %}urgency-high{% elif product.quantity <= product.low_stock_threshold|divide:2 %}urgency-medium{% else %}urgency-low{% endif %}">
-                        {% if product.quantity == 0 %}OUT OF STOCK{% else %}LOW STOCK{% endif %}
+                        {% if product.quantity == 0 %}Out of Stock{% else %}Low Stock{% endif %}
                     </span>
                 </div>
-                
+
                 <div class="mb-3">
                     <div class="d-flex justify-content-between mb-1">
-                        <small>Stock Level</small>
-                        <small>{{ product.quantity }} / {{ product.reorder_quantity }}</small>
+                        <small class="meta-label">Stock Level</small>
+                        <small class="meta-label" style="color: var(--ink-800); font-weight: 600;">
+                            {{ product.quantity }} / {{ product.reorder_quantity }}
+                        </small>
                     </div>
                     <div class="progress stock-progress">
                         {% with percentage=product.quantity|divide:product.reorder_quantity|multiply:100 %}
-                        <div class="progress-bar {% if product.quantity == 0 %}bg-danger{% elif percentage < 30 %}bg-warning{% else %}bg-info{% endif %}" 
+                        <div class="progress-bar {% if product.quantity == 0 %}bg-danger{% elif percentage < 30 %}bg-warning{% else %}bg-info{% endif %}"
                              style="width: {{ percentage }}%;">
                         </div>
                         {% endwith %}
                     </div>
                 </div>
-                
-                <div class="row">
+
+                <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <small class="text-muted">Cost Price</small>
-                        <div>KES {{ product.cost_price|floatformat:2 }}</div>
+                        <span class="meta-label">Cost Price</span>
+                        <span class="meta-value">KES {{ product.cost_price|floatformat:2 }}</span>
                     </div>
                     <div class="col-6">
-                        <small class="text-muted">Selling Price</small>
-                        <div class="text-success">KES {{ product.selling_price|floatformat:2 }}</div>
-                    </div>
-                </div>
-                
-                <div class="row mt-2">
-                    <div class="col-6">
-                        <small class="text-muted">Supplier</small>
-                        <div>{{ product.supplier.name|default:"Not set" }}</div>
-                    </div>
-                    <div class="col-6">
-                        <small class="text-muted">Category</small>
-                        <div>{{ product.category.name|default:"Uncategorized" }}</div>
+                        <span class="meta-label">Selling Price</span>
+                        <span class="meta-value price-success">KES {{ product.selling_price|floatformat:2 }}</span>
                     </div>
                 </div>
-                
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <span class="meta-label">Supplier</span>
+                        <span class="meta-value">{{ product.supplier.name|default:"Not set" }}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="meta-label">Category</span>
+                        <span class="meta-value">{{ product.category.name|default:"Uncategorized" }}</span>
+                    </div>
+                </div>
+
                 {% if product.expiry_date %}
-                <div class="alert alert-warning mt-2 mb-0 py-2">
+                <div class="alert alert-warning mt-3 mb-0 py-2">
                     <i class="fas fa-calendar"></i>
                     <strong>Expires:</strong> {{ product.expiry_date|date:"F d, Y" }}
                     {% if product.is_expiring_soon %}
@@ -121,9 +597,9 @@
                     {% endif %}
                 </div>
                 {% endif %}
-                
-                <div class="d-flex justify-content-between mt-3">
-                    <div>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+                    <div class="d-flex gap-2">
                         <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-primary">
                             <i class="fas fa-eye"></i> View
                         </a>
@@ -131,11 +607,9 @@
                             <i class="fas fa-edit"></i> Edit
                         </a>
                     </div>
-                    <div>
-                        <a href="{% url 'purchase_order_create' %}?product={{ product.id }}" class="btn btn-sm btn-warning">
-                            <i class="fas fa-shopping-cart"></i> Reorder
-                        </a>
-                    </div>
+                    <a href="{% url 'purchase_order_create' %}?product={{ product.id }}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-shopping-cart"></i> Reorder
+                    </a>
                 </div>
             </div>
         </div>
@@ -143,31 +617,35 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="card">
-    <div class="card-body text-center py-5">
-        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
-        <h5>No Low Stock Items</h5>
-        <p class="text-muted">All products are adequately stocked. Great job!</p>
-        <a href="{% url 'product_list' %}" class="btn btn-primary">
-            <i class="fas fa-box"></i> View All Products
-        </a>
+<div class="info-card">
+    <div class="card-body">
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h5>No Low Stock Items</h5>
+            <p>All products are adequately stocked. Great job!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">
+                <i class="fas fa-box"></i> View All Products
+            </a>
+        </div>
     </div>
 </div>
 {% endif %}
 
 <!-- Purchase Order Suggestion -->
 {% if products %}
-<div class="card mt-4 border-primary">
-    <div class="card-header bg-primary text-white">
+<div class="info-card mt-4">
+    <div class="card-header bg-primary">
         <h5 class="card-title mb-0">
             <i class="fas fa-lightbulb"></i> Suggested Purchase Order
         </h5>
     </div>
     <div class="card-body">
-        <p>Based on low stock levels, we suggest creating a purchase order for the following items:</p>
-        
+        <p style="color: var(--ink-700);">
+            Based on low stock levels, we suggest creating a purchase order for the following items:
+        </p>
+
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -218,7 +696,7 @@
                 </tfoot>
             </table>
         </div>
-        
+
         <div class="text-center mt-3">
             <a href="{% url 'purchase_order_create' %}?low_stock=1" class="btn btn-primary btn-lg">
                 <i class="fas fa-file-invoice-dollar"></i> Create Purchase Order
@@ -229,74 +707,135 @@
 {% endif %}
 
 <!-- Stock Level Chart -->
-<div class="card mt-4">
+<div class="info-card mt-4">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-chart-bar"></i> Stock Level Overview
         </h5>
     </div>
     <div class="card-body">
-        <canvas id="stockChart" height="100"></canvas>
+        <div class="chart-wrap">
+            <canvas id="stockChart"></canvas>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Stock Level Chart
-    const ctx = document.getElementById('stockChart').getContext('2d');
-    const stockChart = new Chart(ctx, {
-        type: 'horizontalBar',
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Stock Level Chart — re-themed to Winnas palette
+    // ============================================================
+    const canvas = document.getElementById('stockChart');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+
+    // Gradient used for bars at different urgency levels
+    function barColor(value, threshold) {
+        if (value === 0) return '#8b1a2b';                       // burgundy — out of stock
+        if (value <= threshold * 0.5) return '#d4af37';          // gold — critically low
+        if (value <= threshold) return '#c5a028';                // deeper gold — low
+        return '#2f7a4e';                                        // brand green — ok
+    }
+
+    const productNames = {{ product_names|safe }};
+    const productStock = {{ product_stock|safe }};
+    const lowStockThresholds = {{ low_stock_thresholds|safe }};
+    const reorderLevels = {{ reorder_levels|safe }};
+
+    new Chart(ctx, {
+        type: 'bar',
         data: {
-            labels: {{ product_names|safe }},
-            datasets: [{
-                label: 'Current Stock',
-                data: {{ product_stock|safe }},
-                backgroundColor: function(context) {
-                    const index = context.dataIndex;
-                    const value = context.dataset.data[index];
-                    const threshold = {{ low_stock_thresholds|safe }};
-                    return value === 0 ? '#dc3545' : 
-                           value <= threshold[index] * 0.5 ? '#ffc107' : 
-                           value <= threshold[index] ? '#17a2b8' : '#28a745';
+            labels: productNames,
+            datasets: [
+                {
+                    label: 'Current Stock',
+                    data: productStock,
+                    backgroundColor: productStock.map((val, i) =>
+                        barColor(val, lowStockThresholds[i] || 0)
+                    ),
+                    borderColor: productStock.map((val, i) =>
+                        barColor(val, lowStockThresholds[i] || 0)
+                    ),
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    barThickness: 22
+                },
+                {
+                    label: 'Reorder Level',
+                    data: reorderLevels,
+                    type: 'line',
+                    borderColor: '#8b1a2b',
+                    backgroundColor: 'rgba(139, 26, 43, 0.08)',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: false,
+                    tension: 0.2
                 }
-            }, {
-                label: 'Reorder Level',
-                data: {{ reorder_levels|safe }},
-                backgroundColor: 'rgba(108, 117, 125, 0.5)',
-                borderColor: 'rgba(108, 117, 125, 1)',
-                borderWidth: 1,
-                type: 'line',
-                fill: false
-            }]
+            ]
         },
         options: {
+            indexAxis: 'y',
             responsive: true,
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Quantity'
-                    }
-                }
-            },
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     position: 'top',
+                    labels: {
+                        color: '#2d2326',
+                        font: { size: 12, weight: '500' },
+                        usePointStyle: true,
+                        padding: 14
+                    }
                 },
                 tooltip: {
+                    backgroundColor: '#1a1416',
+                    titleColor: '#f5e0a8',
+                    bodyColor: '#faf0d4',
+                    borderColor: '#d4af37',
+                    borderWidth: 1,
+                    padding: 10,
                     callbacks: {
                         label: function(context) {
                             let label = context.dataset.label || '';
-                            if (label) {
-                                label += ': ';
+                            if (label) label += ': ';
+                            if (context.parsed.x !== undefined) {
+                                label += context.parsed.x + ' units';
                             }
-                            label += context.parsed.x;
                             return label;
                         }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(212, 175, 55, 0.12)' },
+                    ticks: {
+                        color: '#6b5a5f',
+                        font: { size: 11 }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Quantity',
+                        color: '#6b5a5f',
+                        font: { size: 12, weight: '600' }
+                    }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#2d2326',
+                        font: { size: 11, weight: '500' }
                     }
                 }
             }

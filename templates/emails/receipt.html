@@ -1,26 +1,99 @@
 {% load static %}
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Your Winners Cosmetics receipt</title></head>
-<body style="margin:0;background:#fcf9f7;color:#2c2c2c;font-family:Montserrat,Arial,sans-serif;">
-  <div style="max-width:640px;margin:32px auto;background:#ffffff;border:1px solid rgba(212,175,55,.2);">
-    <div style="padding:28px 32px;background:linear-gradient(135deg,#fcf9f7,#fff5e6);border-bottom:3px solid #d4af37;text-align:center;">
-      <div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#8b4c61;letter-spacing:1px;">Winners Cosmetics</div>
-      <div style="margin-top:8px;color:#b76e79;font-size:12px;letter-spacing:2px;text-transform:uppercase;">Your beauty, beautifully chosen</div>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>Your Winnas Cosmetics receipt</title>
+</head>
+<body style="margin:0;padding:0;background:#f8f5ef;color:#1a1416;font-family:'Inter',Montserrat,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+    <!-- Preheader (hidden preview text shown in inbox) -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">
+        Payment received for invoice {{ sale.invoice_number }} — thank you for choosing Winnas Cosmetics.
     </div>
-    <div style="padding:36px 32px;">
-      <p style="font-size:16px;">Hello {{ customer.first_name }},</p>
-      <h1 style="font-family:Georgia,serif;font-size:30px;font-weight:600;color:#2c2c2c;margin:20px 0 10px;">Thank you for your purchase</h1>
-      <p style="color:#666;line-height:1.7;">Your payment was received successfully. Your receipt is attached for your records.</p>
-      <div style="margin:28px 0;padding:20px;background:#fff5e6;border-left:4px solid #d4af37;">
-        <div style="font-size:12px;color:#8b4c61;letter-spacing:1px;text-transform:uppercase;">Invoice</div>
-        <div style="font-family:Georgia,serif;font-size:24px;color:#2c2c2c;margin:6px 0 14px;">{{ sale.invoice_number }}</div>
-        <div style="color:#666;">Amount paid: <strong style="color:#8b4c61;">KES {{ sale.amount_paid|floatformat:2 }}</strong></div>
-        <div style="color:#666;margin-top:5px;">Payment: {{ sale.get_payment_method_display }}</div>
-      </div>
-      <p style="color:#666;line-height:1.7;">We appreciate your business and look forward to serving you again.</p>
-    </div>
-    <div style="padding:22px 32px;background:#2c2c2c;color:#f7e7ce;text-align:center;font-size:12px;line-height:1.7;">Winners Cosmetics<br>Quality beauty essentials, selected for you.</div>
-  </div>
+
+    <!-- Outer wrapper -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8f5ef;padding:32px 12px;">
+        <tr>
+            <td align="center">
+                <!-- Main card -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                       style="max-width:640px;background:#ffffff;border:1px solid rgba(212,175,55,0.28);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(26,20,22,0.08);">
+
+                    <!-- Header -->
+                    <tr>
+                        <td style="padding:32px 32px 26px;background:linear-gradient(135deg,#8b1a2b 0%,#5a0f1b 100%);border-bottom:3px solid #d4af37;text-align:center;">
+                            <div style="font-family:Georgia,'Playfair Display',serif;font-size:30px;font-weight:700;color:#faf0d4;letter-spacing:1.5px;">
+                                Winnas Cosmetics
+                            </div>
+                            <div style="margin-top:10px;color:#e8c96e;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:500;">
+                                Your beauty, beautifully chosen
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding:36px 32px;">
+                            <p style="font-size:16px;line-height:1.6;color:#1a1416;margin:0 0 12px;">
+                                Hello {{ customer.first_name }},
+                            </p>
+
+                            <h1 style="font-family:Georgia,'Playfair Display',serif;font-size:28px;font-weight:600;color:#1a1416;margin:18px 0 12px;line-height:1.25;">
+                                Thank you for your purchase
+                            </h1>
+
+                            <p style="color:#6b5a5f;line-height:1.75;font-size:15px;margin:0 0 8px;">
+                                Your payment was received successfully. Your receipt is attached for your records.
+                            </p>
+
+                            <!-- Invoice summary block -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="margin:28px 0;background:#fdf9ed;border-left:4px solid #d4af37;border-radius:0 10px 10px 0;">
+                                <tr>
+                                    <td style="padding:20px 22px;">
+                                        <div style="font-size:12px;color:#8b1a2b;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;">
+                                            Invoice
+                                        </div>
+                                        <div style="font-family:Georgia,'Playfair Display',serif;font-size:24px;color:#1a1416;margin:6px 0 14px;letter-spacing:0.5px;">
+                                            {{ sale.invoice_number }}
+                                        </div>
+                                        <div style="color:#6b5a5f;font-size:14px;">
+                                            Amount paid:
+                                            <strong style="color:#8b1a2b;font-family:Georgia,'Playfair Display',serif;font-size:17px;">
+                                                KES {{ sale.amount_paid|floatformat:2 }}
+                                            </strong>
+                                        </div>
+                                        <div style="color:#6b5a5f;font-size:14px;margin-top:6px;">
+                                            Payment: <strong style="color:#1a1416;">{{ sale.get_payment_method_display }}</strong>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="color:#6b5a5f;line-height:1.75;font-size:15px;margin:0 0 4px;">
+                                We appreciate your business and look forward to serving you again.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="padding:24px 32px;background:#1a1416;color:#f5e0a8;text-align:center;font-size:12px;line-height:1.7;">
+                            <div style="font-family:Georgia,'Playfair Display',serif;font-size:15px;color:#d4af37;letter-spacing:1px;margin-bottom:6px;">
+                                Winnas Cosmetics
+                            </div>
+                            <div>Quality beauty essentials, selected for you.</div>
+                            <div style="margin-top:10px;color:#8a7a7f;font-size:11px;">
+                                This is an automated email — please do not reply directly.
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

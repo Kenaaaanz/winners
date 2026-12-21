@@ -3,7 +3,420 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Sales Analytics - Winners Cosmetics{% endblock %}
+{% block title %}Sales Analytics - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       SUMMARY CARDS
+       ============================================================ */
+    .summary-metric {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+        border-top: 4px solid;
+    }
+    .summary-metric::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .summary-metric:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+    }
+    .summary-metric.sm-revenue { border-top-color: var(--success-color); }
+    .summary-metric.sm-avg { border-top-color: var(--burgundy-500); }
+    .summary-metric.sm-discount { border-top-color: var(--gold-400); }
+    .summary-metric.sm-tax { border-top-color: var(--danger-color); }
+
+    .summary-metric .sm-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
+    }
+    .summary-metric .sm-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.25rem;
+        line-height: 1.15;
+    }
+    .summary-metric .sm-sub {
+        font-size: 0.78rem;
+        color: var(--ink-600);
+    }
+    .summary-metric .sm-icon {
+        font-size: 2rem;
+        opacity: 0.22;
+        position: absolute;
+        top: 1.25rem;
+        right: 1.35rem;
+    }
+    .summary-metric.sm-revenue .sm-icon { color: var(--success-color); }
+    .summary-metric.sm-avg .sm-icon { color: var(--burgundy-600); }
+    .summary-metric.sm-discount .sm-icon { color: var(--gold-600); }
+    .summary-metric.sm-tax .sm-icon { color: var(--danger-color); }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header.bg-white {
+        background: var(--pearl-100) !important;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+        flex-wrap: wrap;
+    }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .analytics-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.85rem;
+    }
+    .analytics-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.6rem;
+        white-space: nowrap;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+    }
+    .analytics-table tbody td {
+        padding: 0.75rem 0.6rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .analytics-table tbody tr:hover td { background: var(--burgundy-50); }
+    .analytics-table tbody tr:last-child td { border-bottom: none; }
+    .analytics-table strong { color: var(--ink-900); }
+    .analytics-table .text-muted { color: var(--ink-600) !important; font-size: 0.72rem; }
+    .analytics-table .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .analytics-table .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+
+    .analytics-table tfoot tr.table-primary,
+    .analytics-table tfoot tr.table-primary td {
+        background: var(--pearl-100) !important;
+        border-top: 2px solid rgba(212, 175, 55, 0.45);
+        font-weight: 700;
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* ============================================================
+       PROGRESS
+       ============================================================ */
+    .progress {
+        background-color: var(--pearl-200);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        border-radius: 8px;
+        transition: width 0.4s ease;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-info {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-info:hover,
+    .btn-outline-info:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-warning {
+        color: var(--gold-600);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-warning:hover,
+    .btn-outline-warning:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* ============================================================
+       CHART CONTAINERS
+       ============================================================ */
+    .chart-container {
+        position: relative;
+        height: 320px;
+        width: 100%;
+    }
+    .chart-container-sm {
+        position: relative;
+        height: 260px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.4rem 1.35rem 1.25rem; }
+
+    /* Crispy form fields inside modal */
+    .modal-body .form-control,
+    .modal-body .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .modal-body .form-control:focus,
+    .modal-body .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .modal-body .form-label,
+    .modal-body label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.88rem;
+    }
+    .modal-body .asteriskField { color: var(--burgundy-500); }
+
+    /* ============================================================
+       EMPTY STATES
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--ink-600);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .summary-metric .sm-value { font-size: 1.35rem; }
+        .summary-metric .sm-icon { font-size: 1.6rem; }
+        .chart-container { height: 280px; }
+        .chart-container-sm { height: 230px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .summary-metric { padding: 1rem; }
+        .summary-metric .sm-value { font-size: 1.25rem; }
+        .summary-metric .sm-icon { font-size: 1.4rem; top: 1rem; right: 1rem; }
+        .summary-metric .sm-label { font-size: 0.66rem; letter-spacing: 0.1em; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .analytics-table thead th,
+        .analytics-table tbody td { padding: 0.55rem 0.45rem; font-size: 0.76rem; }
+        .analytics-table thead th { font-size: 0.6rem; }
+        .chart-container { height: 240px; }
+        .chart-container-sm { height: 200px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .summary-metric .sm-value { font-size: 1.15rem; }
+        .summary-metric .sm-icon { font-size: 1.25rem; }
+        .summary-metric { padding: 0.85rem; border-radius: 12px; }
+        .analytics-table thead th,
+        .analytics-table tbody td { padding: 0.45rem 0.3rem; font-size: 0.7rem; }
+        .analytics-table thead th { font-size: 0.56rem; letter-spacing: 0.02em; }
+        .chart-container { height: 200px; }
+        .chart-container-sm { height: 180px; }
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+        .badge { font-size: 0.58rem; padding: 0.22rem 0.45rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .summary-metric:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .summary-metric,
+        .summary-metric:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+
+    /* Print-friendly */
+    @media print {
+        .btn, .info-card .card-header .btn { display: none !important; }
+        .info-card { box-shadow: none !important; border: 1px solid #ccc; page-break-inside: avoid; }
+    }
+</style>
+{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-chart-line"></i> Sales Analytics Report
@@ -21,7 +434,7 @@
         <i class="fas fa-star"></i> Product Performance
     </a>
     <div class="vr"></div>
-    <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" 
+    <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}"
        class="btn btn-sm btn-outline-danger">
         <i class="fas fa-file-pdf"></i> Export PDF
     </a>
@@ -37,7 +450,7 @@
 {% block dashboard_content %}
 <!-- Date Filter Modal -->
 <div class="modal fade" id="dateFilterModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Filter Report Dates</h5>
@@ -60,94 +473,68 @@
     </div>
 </div>
 
-<!-- Summary Cards - Modern Style -->
-<div class="row mb-4 g-3">
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm"  style="border-top: 4px solid #10b981;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Revenue</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ summary.total_sales|default:0|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ summary.total_transactions|default:0 }} transactions</small>
-                    </div>
-                    <i class="fas fa-coins text-success" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="summary-metric sm-revenue">
+            <i class="fas fa-coins sm-icon"></i>
+            <div class="sm-label">Total Revenue</div>
+            <div class="sm-value">KES {{ summary.total_sales|default:0|floatformat:2 }}</div>
+            <div class="sm-sub">{{ summary.total_transactions|default:0 }} transactions</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm"  style="border-top: 4px solid #3b82f6;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Average Sale</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ summary.avg_sale|default:0|floatformat:2 }}</h3>
-                        <small class="text-muted">per transaction</small>
-                    </div>
-                    <i class="fas fa-average text-info" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-metric sm-avg">
+            <i class="fas fa-chart-simple sm-icon"></i>
+            <div class="sm-label">Average Sale</div>
+            <div class="sm-value">KES {{ summary.avg_sale|default:0|floatformat:2 }}</div>
+            <div class="sm-sub">per transaction</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm"  style="border-top: 4px solid #f59e0b;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Discount</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ summary.total_discount|default:0|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ summary.total_discount|divide:summary.total_sales|multiply:100|default:0|floatformat:1 }}% of revenue</small>
-                    </div>
-                    <i class="fas fa-tag text-warning" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-metric sm-discount">
+            <i class="fas fa-tag sm-icon"></i>
+            <div class="sm-label">Total Discount</div>
+            <div class="sm-value">KES {{ summary.total_discount|default:0|floatformat:2 }}</div>
+            <div class="sm-sub">{{ summary.total_discount|divide:summary.total_sales|multiply:100|default:0|floatformat:1 }}% of revenue</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm"  style="border-top: 4px solid #ef4444;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Tax</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ summary.total_tax|default:0|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ summary.total_tax|divide:summary.total_sales|multiply:100|default:0|floatformat:1 }}% of revenue</small>
-                    </div>
-                    <i class="fas fa-percent text-danger" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-metric sm-tax">
+            <i class="fas fa-percent sm-icon"></i>
+            <div class="sm-label">Total Tax</div>
+            <div class="sm-value">KES {{ summary.total_tax|default:0|floatformat:2 }}</div>
+            <div class="sm-sub">{{ summary.total_tax|divide:summary.total_sales|multiply:100|default:0|floatformat:1 }}% of revenue</div>
         </div>
     </div>
 </div>
 
 <!-- Daily Trend Chart -->
-<div class="row mb-4">
-    <div class="col-md-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-chart-area text-primary"></i> Daily Sales Trend
-                </h5>
-            </div>
-            <div class="card-body">
-                <canvas id="dailyTrendChart" height="100"></canvas>
-            </div>
+<div class="info-card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-chart-area"></i> Daily Sales Trend
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="dailyTrendChart"></canvas>
         </div>
     </div>
 </div>
 
 <!-- Payment Breakdown -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom">
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="info-card">
+            <div class="card-header">
                 <h5 class="card-title mb-0">
-                    <i class="fas fa-credit-card text-success"></i> Payment Method Analysis
+                    <i class="fas fa-credit-card"></i> Payment Method Analysis
                 </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table analytics-table mb-0">
                         <thead>
                             <tr>
                                 <th>Method</th>
@@ -167,15 +554,24 @@
                                 <td>{{ payment.count }}</td>
                                 <td class="text-success">KES {{ payment.total|floatformat:2 }}</td>
                                 <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="progress flex-grow-1 me-2" style="height: 10px;">
-                                            <div class="progress-bar" 
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 10px;">
+                                            <div class="progress-bar"
                                                  style="width: {% widthratio payment.total summary.total_sales 100 %}%;
-                                                        background-color: {% if payment.payment_method == 'MPESA' %}#28a745{% elif payment.payment_method == 'CASH' %}#ffc107{% else %}#17a2b8{% endif %}">
+                                                        background-color:
+                                                        {% if payment.payment_method == 'MPESA' %}var(--success-color)
+                                                        {% elif payment.payment_method == 'CASH' %}var(--gold-400)
+                                                        {% else %}var(--burgundy-500){% endif %}">
                                             </div>
                                         </div>
-                                        <span>{% widthratio payment.total summary.total_sales 100 %}%</span>
+                                        <span style="font-weight: 600; color: var(--ink-800); min-width: 38px; text-align: right;">{% widthratio payment.total summary.total_sales 100 %}%</span>
                                     </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty-state">No payment data available</div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -185,311 +581,404 @@
             </div>
         </div>
     </div>
-    
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom">
+
+    <div class="col-lg-6">
+        <div class="info-card">
+            <div class="card-header">
                 <h5 class="card-title mb-0">
-                    <i class="fas fa-chart-pie text-info"></i> Payment Distribution
+                    <i class="fas fa-chart-pie"></i> Payment Distribution
                 </h5>
             </div>
             <div class="card-body">
-                <canvas id="paymentChart" height="200"></canvas>
+                <div class="chart-container-sm">
+                    <canvas id="paymentChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Top Products -->
-<div class="row mb-4">
-    <div class="col-md-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-star text-warning"></i> Top Selling Products
-                </h5>
-                <span class="badge bg-primary">Top 20 Products</span>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Product</th>
-                                <th>SKU</th>
-                                <th>Quantity Sold</th>
-                                <th>Revenue</th>
-                                <th>Profit</th>
-                                <th>Profit Margin</th>
-                                <th>Performance</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for product in top_products %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
-                                <td>
-                                    <strong>{{ product.product__name|default:"Unknown Product" }}</strong>
-                                    <br>
-                                    <small class="text-muted">{{ product.product__sku|default:"N/A" }}</small>
-                                </td>
-                                <td>{{ product.product__sku|default:"N/A" }}</td>
-                                <td>
-                                    <span class="badge bg-primary">{{ product.total_quantity|default:0 }}</span>
-                                </td>
-                                <td class="text-success">KES {{ product.total_revenue|default:0|floatformat:2 }}</td>
-                                <td class="text-success">KES {{ product.total_profit|default:0|floatformat:2 }}</td>
-                                <td>
-                                    <span class="badge {% if product.total_profit|divide:product.total_revenue|multiply:100 > 50 %}bg-success{% elif product.total_profit|divide:product.total_revenue|multiply:100 > 20 %}bg-warning{% else %}bg-info{% endif %}">
-                                        {% if product.total_revenue > 0 %}
-                                            {{ product.total_profit|divide:product.total_revenue|multiply:100|floatformat:1 }}%
-                                        {% else %}
-                                            0.0%
-                                        {% endif %}
-                                    </span>
-                                </td>
-                                <td>
-                                    {% with ratio=product.total_quantity|divide:max_total_quantity %}
-                                    <div class="progress" style="height: 10px;">
-                                        <div class="progress-bar" 
-                                             style="width: {% widthratio product.total_quantity max_total_quantity 100 %}%;
-                                                    background-color: {% if ratio > 0.8 %}#28a745{% elif ratio > 0.5 %}#ffc107{% else %}#17a2b8{% endif %}">
-                                        </div>
-                                    </div>
-                                    {% endwith %}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="8" class="text-center text-muted">No sales data available for this period</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<div class="info-card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-star"></i> Top Selling Products
+        </h5>
+        <span class="badge bg-primary">Top 20 Products</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table analytics-table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Quantity Sold</th>
+                        <th>Revenue</th>
+                        <th>Profit</th>
+                        <th>Profit Margin</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in top_products %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ product.product__name|default:"Unknown Product" }}</strong>
+                            <br>
+                            <small class="text-muted">{{ product.product__sku|default:"N/A" }}</small>
+                        </td>
+                        <td>{{ product.product__sku|default:"N/A" }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ product.total_quantity|default:0 }}</span>
+                        </td>
+                        <td class="text-success">KES {{ product.total_revenue|default:0|floatformat:2 }}</td>
+                        <td class="text-success">KES {{ product.total_profit|default:0|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge {% if product.total_profit|divide:product.total_revenue|multiply:100 > 50 %}bg-success{% elif product.total_profit|divide:product.total_revenue|multiply:100 > 20 %}bg-warning{% else %}bg-info{% endif %}">
+                                {% if product.total_revenue > 0 %}
+                                    {{ product.total_profit|divide:product.total_revenue|multiply:100|floatformat:1 }}%
+                                {% else %}
+                                    0.0%
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% with ratio=product.total_quantity|divide:max_total_quantity %}
+                            <div class="progress" style="height: 10px; min-width: 80px;">
+                                <div class="progress-bar"
+                                     style="width: {% widthratio product.total_quantity max_total_quantity 100 %}%;
+                                            background-color:
+                                            {% if ratio > 0.8 %}var(--success-color)
+                                            {% elif ratio > 0.5 %}var(--gold-400)
+                                            {% else %}var(--burgundy-500){% endif %}">
+                                </div>
+                            </div>
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">No sales data available for this period</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
 <!-- Daily Breakdown -->
-<div class="row">
-    <div class="col-md-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-calendar-alt text-primary"></i> Daily Sales Breakdown
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Day</th>
-                                <th>Transactions</th>
-                                <th>Total Sales</th>
-                                <th>Average Sale</th>
-                                <th>Growth</th>
-                                <th>Trend</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for day in daily_sales %}
-                            <tr>
-                                <td>{{ day.day|date:"M d, Y" }}</td>
-                                <td>{{ day.day|date:"l" }}</td>
-                                <td>{{ day.daily_count }}</td>
-                                <td class="text-success">KES {{ day.daily_total|floatformat:2 }}</td>
-                                <td>
-                                    {% if day.daily_count > 0 %}
-                                        KES {{ day.daily_total|divide:day.daily_count|floatformat:2 }}
-                                    {% else %}
-                                        KES 0.00
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if forloop.counter0 > 0 %}
-                                        {% with prev_day=daily_sales|slice:forloop.counter0|last %}
-                                            {% if prev_day.daily_total > 0 %}
-                                                {% with growth=day.daily_total|subtract:prev_day.daily_total|divide:prev_day.daily_total|multiply:100 %}
-                                                    <span class="badge {% if growth > 0 %}bg-success{% else %}bg-danger{% endif %}">
-                                                        {% if growth > 0 %}+{% endif %}{{ growth|floatformat:1 }}%
-                                                    </span>
-                                                {% endwith %}
-                                            {% endif %}
-                                        {% endwith %}
-                                    {% else %}
-                                        <span class="badge bg-secondary">-</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if day.daily_total > average_daily_sales|multiply:1.5 %}
-                                        <i class="fas fa-arrow-up text-success"></i> High
-                                    {% elif day.daily_total > average_daily_sales|multiply:0.8 %}
-                                        <i class="fas fa-minus text-warning"></i> Normal
-                                    {% else %}
-                                        <i class="fas fa-arrow-down text-danger"></i> Low
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">No daily data available</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                        <tfoot>
-                            <tr class="table-primary">
-                                <td colspan="2"><strong>PERIOD TOTAL</strong></td>
-                                <td><strong>{{ summary.total_transactions|default:0 }}</strong></td>
-                                <td class="text-success"><strong>KES {{ summary.total_sales|default:0|floatformat:2 }}</strong></td>
-                                <td><strong>KES {{ summary.avg_sale|default:0|floatformat:2 }}</strong></td>
-                                <td colspan="2">
-                                    {% if daily_sales|length > 1 %}
-                                        {% with first_day=daily_sales.first.daily_total last_day=daily_sales.last.daily_total %}
-                                            {% if first_day > 0 %}
-                                                {% with overall_growth=last_day|subtract:first_day|divide:first_day|multiply:100 %}
-                                                    <strong>
-                                                        <span class="badge {% if overall_growth > 0 %}bg-success{% else %}bg-danger{% endif %}">
-                                                            Overall: {% if overall_growth > 0 %}+{% endif %}{{ overall_growth|floatformat:1 }}%
-                                                        </span>
-                                                    </strong>
-                                                {% endwith %}
-                                            {% endif %}
+<div class="info-card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-calendar-alt"></i> Daily Sales Breakdown
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table analytics-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Transactions</th>
+                        <th>Total Sales</th>
+                        <th>Average Sale</th>
+                        <th>Growth</th>
+                        <th>Trend</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in daily_sales %}
+                    <tr>
+                        <td>{{ day.day|date:"M d, Y" }}</td>
+                        <td>{{ day.day|date:"l" }}</td>
+                        <td>{{ day.daily_count }}</td>
+                        <td class="text-success">KES {{ day.daily_total|floatformat:2 }}</td>
+                        <td>
+                            {% if day.daily_count > 0 %}
+                                KES {{ day.daily_total|divide:day.daily_count|floatformat:2 }}
+                            {% else %}
+                                KES 0.00
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if forloop.counter0 > 0 %}
+                                {% with prev_day=daily_sales|slice:forloop.counter0|last %}
+                                    {% if prev_day.daily_total > 0 %}
+                                        {% with growth=day.daily_total|subtract:prev_day.daily_total|divide:prev_day.daily_total|multiply:100 %}
+                                            <span class="badge {% if growth > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                                {% if growth > 0 %}+{% endif %}{{ growth|floatformat:1 }}%
+                                            </span>
                                         {% endwith %}
                                     {% endif %}
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
+                                {% endwith %}
+                            {% else %}
+                                <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if day.daily_total > average_daily_sales|multiply:1.5 %}
+                                <i class="fas fa-arrow-up text-success"></i> High
+                            {% elif day.daily_total > average_daily_sales|multiply:0.8 %}
+                                <i class="fas fa-minus text-warning"></i> Normal
+                            {% else %}
+                                <i class="fas fa-arrow-down text-danger"></i> Low
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">No daily data available</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-primary">
+                        <td colspan="2"><strong>PERIOD TOTAL</strong></td>
+                        <td><strong>{{ summary.total_transactions|default:0 }}</strong></td>
+                        <td class="text-success"><strong>KES {{ summary.total_sales|default:0|floatformat:2 }}</strong></td>
+                        <td><strong>KES {{ summary.avg_sale|default:0|floatformat:2 }}</strong></td>
+                        <td colspan="2">
+                            {% if daily_sales|length > 1 %}
+                                {% with first_day=daily_sales.first.daily_total last_day=daily_sales.last.daily_total %}
+                                    {% if first_day > 0 %}
+                                        {% with overall_growth=last_day|subtract:first_day|divide:first_day|multiply:100 %}
+                                            <strong>
+                                                <span class="badge {% if overall_growth > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                                    Overall: {% if overall_growth > 0 %}+{% endif %}{{ overall_growth|floatformat:1 }}%
+                                                </span>
+                                            </strong>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Daily Trend Chart
-    const dailyCtx = document.getElementById('dailyTrendChart').getContext('2d');
-    const dailyChart = new Chart(dailyCtx, {
-        type: 'line',
-        data: {
-            labels: {{ daily_sales|map:'day'|date:"M d"|safe }},
-            datasets: [{
-                label: 'Daily Revenue (KES)',
-                data: {{ daily_sales|map:'daily_total'|safe }},
-                borderColor: '#007bff',
-                backgroundColor: 'rgba(0, 123, 255, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }, {
-                label: 'Transaction Count',
-                data: {{ daily_sales|map:'daily_count'|safe }},
-                borderColor: '#28a745',
-                backgroundColor: 'rgba(40, 167, 69, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4,
-                yAxisID: 'y1'
-            }]
-        },
-        options: {
-            responsive: true,
-            interaction: {
-                mode: 'index',
-                intersect: false,
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Daily Trend Chart — Winnas burgundy + green palette
+    // ============================================================
+    const dailyCanvas = document.getElementById('dailyTrendChart');
+    if (dailyCanvas) {
+        const dailyCtx = dailyCanvas.getContext('2d');
+
+        const revenueGradient = dailyCtx.createLinearGradient(0, 0, 0, 320);
+        revenueGradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
+        revenueGradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+
+        const countGradient = dailyCtx.createLinearGradient(0, 0, 0, 320);
+        countGradient.addColorStop(0, 'rgba(47, 122, 78, 0.22)');
+        countGradient.addColorStop(1, 'rgba(47, 122, 78, 0.02)');
+
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: {{ daily_sales|map:'day'|date:"M d"|safe }},
+                datasets: [{
+                    label: 'Daily Revenue (KES)',
+                    data: {{ daily_sales|map:'daily_total'|safe }},
+                    borderColor: '#8b1a2b',
+                    backgroundColor: revenueGradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    yAxisID: 'y'
+                }, {
+                    label: 'Transaction Count',
+                    data: {{ daily_sales|map:'daily_count'|safe }},
+                    borderColor: '#2f7a4e',
+                    backgroundColor: countGradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#c5a028',
+                    pointBorderColor: '#2f7a4e',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    yAxisID: 'y1'
+                }]
             },
-            plugins: {
-                legend: {
-                    position: 'top',
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
                 },
-                title: {
-                    display: true,
-                    text: 'Daily Sales Trend'
-                }
-            },
-            scales: {
-                y: {
-                    type: 'linear',
-                    display: true,
-                    position: 'left',
-                    title: {
-                        display: true,
-                        text: 'Revenue (KES)'
-                    },
-                    ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value;
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 14,
+                            color: '#2d2326',
+                            font: { size: 12, weight: '500' }
                         }
-                    }
-                },
-                y1: {
-                    type: 'linear',
-                    display: true,
-                    position: 'right',
-                    title: {
-                        display: true,
-                        text: 'Transaction Count'
                     },
-                    grid: {
-                        drawOnChartArea: false,
-                    },
-                }
-            }
-        }
-    });
-    
-    // Payment Method Chart
-    const paymentCtx = document.getElementById('paymentChart').getContext('2d');
-    const paymentChart = new Chart(paymentCtx, {
-        type: 'doughnut',
-        data: {
-            labels: {{ payment_breakdown|map:'payment_method'|safe }},
-            datasets: [{
-                data: {{ payment_breakdown|map:'total'|safe }},
-                backgroundColor: [
-                    '#ffc107', '#28a745', '#007bff', '#17a2b8', '#6c757d',
-                    '#6610f2', '#e83e8c', '#fd7e14', '#20c997', '#343a40'
-                ],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            let label = context.label || '';
-                            if (label) {
-                                label += ': ';
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                if (context.dataset.yAxisID === 'y') {
+                                    return label + ': KES ' + Number(context.parsed.y).toLocaleString();
+                                }
+                                return label + ': ' + Number(context.parsed.y).toLocaleString();
                             }
-                            label += 'KES ' + context.parsed;
-                            return label;
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Revenue (KES)',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        },
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return 'KES ' + Number(value).toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Transaction Count',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        },
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            precision: 0
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                    },
+                    x: {
+                        ticks: { color: '#6b5a5f', font: { size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // ============================================================
+    // Payment Method Chart — Winnas palette
+    // ============================================================
+    const paymentCanvas = document.getElementById('paymentChart');
+    if (paymentCanvas) {
+        const paymentCtx = paymentCanvas.getContext('2d');
+        new Chart(paymentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ payment_breakdown|map:'payment_method'|safe }},
+                datasets: [{
+                    data: {{ payment_breakdown|map:'total'|safe }},
+                    backgroundColor: [
+                        '#8b1a2b',   // burgundy
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#741423',   // burgundy-600
+                        '#c5a028',   // gold-500
+                        '#4a3b3f',   // ink-700
+                        '#5a0f1b',   // burgundy-700
+                        '#a8851f',   // gold-600
+                        '#a5233a',   // danger burgundy
+                        '#1e5a36'    // deep green
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                label += 'KES ' + Number(context.parsed).toLocaleString();
+                                return label;
+                            }
                         }
                     }
                 }
             }
-        }
-    });
-    
+        });
+    }
+
+    // ============================================================
     // Auto-open filter modal if no date range selected
+    // ============================================================
     {% if not start_date or not end_date %}
-    $(document).ready(function() {
-        $('#dateFilterModal').modal('show');
-    });
+    const filterModalEl = document.getElementById('dateFilterModal');
+    if (filterModalEl && window.bootstrap && bootstrap.Modal) {
+        new bootstrap.Modal(filterModalEl).show();
+    }
     {% endif %}
 });
 </script>

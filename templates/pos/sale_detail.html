@@ -2,32 +2,431 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Sale {{ sale.invoice_number }} - Winners Cosmetics{% endblock %}
+{% block title %}Sale {{ sale.invoice_number }} - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       INVOICE HEADER
+       ============================================================ */
     .invoice-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 10px;
-        padding: 30px;
-        margin-bottom: 20px;
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 14px;
+        padding: 2rem 2.25rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(139, 26, 43, 0.28);
     }
+    .invoice-header::after {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .invoice-header h1,
+    .invoice-header h2,
+    .invoice-header h3 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--gold-200);
+        letter-spacing: 0.01em;
+    }
+    .invoice-header h1 { letter-spacing: 0.22em; font-size: 1.05rem; font-weight: 600; }
+    .invoice-header h2 { font-size: 1.65rem; font-weight: 700; color: var(--gold-100); }
+    .invoice-header h3 { font-size: 2rem; font-weight: 700; color: var(--gold-100); }
+    .invoice-header p { color: rgba(250, 240, 212, 0.92); }
+    .invoice-header i { color: var(--gold-400); }
+
     .invoice-badge {
-        font-size: 1.2rem;
-        padding: 8px 20px;
+        font-size: 0.85rem;
+        padding: 0.45rem 1.1rem;
         border-radius: 30px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        display: inline-block;
     }
-    .item-row {
-        border-bottom: 1px solid #eee;
-        padding: 15px 0;
+    .invoice-badge.bg-success { background: var(--gold-gradient) !important; color: var(--ink-900) !important; }
+    .invoice-badge.bg-warning { background: var(--gold-300) !important; color: var(--ink-900) !important; }
+    .invoice-badge.bg-danger { background: #a5233a !important; color: var(--gold-100) !important; }
+    .invoice-badge.bg-secondary { background: var(--ink-700) !important; color: var(--gold-200) !important; }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        margin-bottom: 1.25rem;
     }
-    .item-row:last-child {
+    .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px 12px 0 0 !important;
+        padding: 1rem 1.25rem;
+    }
+    .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .card-header .card-title i { color: var(--gold-500); }
+
+    /* ============================================================
+       TABLE
+       ============================================================ */
+    .table { color: var(--ink-800); margin-bottom: 0; }
+    .table thead th {
+        background: var(--pearl-100) !important;
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+        padding: 0.85rem 0.75rem;
+        white-space: nowrap;
+    }
+    .table tbody td {
+        padding: 0.85rem 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .table-hover > tbody > tr:hover > * {
+        background-color: var(--burgundy-50);
+    }
+    .table tfoot .total-row,
+    .table tfoot tr {
+        background-color: var(--pearl-100);
+    }
+    .table tfoot td {
+        padding: 0.55rem 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .table tfoot tr:last-child td {
         border-bottom: none;
+        font-size: 1.05rem;
     }
-    .total-row {
-        background-color: #f8f9fa;
-        font-weight: bold;
+
+    .item-row { border-bottom: 1px solid rgba(212, 175, 55, 0.18); padding: 0.85rem 0; }
+    .item-row:last-child { border-bottom: none; }
+
+    /* Text colour helpers within table */
+    .table .text-success { color: var(--success-color) !important; }
+    .table .text-danger { color: var(--danger-color) !important; }
+    .table .text-primary { color: var(--burgundy-600) !important; }
+    .table .text-muted { color: var(--ink-600) !important; }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.45rem 0.75rem;
+        font-weight: 500;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+    }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--ink-700) !important; color: var(--gold-200) !important; }
+    .badge.bg-light { background: var(--pearl-200) !important; color: var(--ink-800) !important; }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+        padding: 0.55rem 1rem;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-warning {
+        color: var(--gold-600);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-warning:hover,
+    .btn-outline-warning:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-info {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-info:hover,
+    .btn-outline-info:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-danger {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-danger:hover,
+    .btn-danger:focus {
+        background: #741423;
+        border-color: #741423;
+        color: var(--gold-100);
+    }
+    .btn-secondary {
+        background: var(--pearl-200);
+        border-color: rgba(212, 175, 55, 0.35);
+        color: var(--ink-800);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       PROGRESS
+       ============================================================ */
+    .progress {
+        background-color: var(--pearl-200);
+        border-radius: 8px;
+    }
+    .progress-bar {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.78rem;
+    }
+    .progress-bar.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+
+    /* ============================================================
+       TIMELINE
+       ============================================================ */
+    .timeline {
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 0.45rem;
+        top: 0.35rem;
+        bottom: 0.35rem;
+        width: 2px;
+        background: rgba(212, 175, 55, 0.35);
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.15rem;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-marker {
+        position: absolute;
+        left: -0.05rem;
+        top: 0.25rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid var(--pearl-50);
+        box-shadow: 0 0 0 2px var(--gold-400);
+    }
+    .timeline-marker.bg-success { background: var(--success-color) !important; }
+    .timeline-marker.bg-info { background: var(--burgundy-600) !important; }
+    .timeline-content h6 {
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.15rem;
+        font-size: 0.92rem;
+    }
+    .timeline-content p {
+        color: var(--ink-600);
+        font-size: 0.82rem;
+        margin: 0;
+    }
+
+    /* ============================================================
+       MISC
+       ============================================================ */
+    .bg-light { background: var(--pearl-100) !important; }
+    .text-muted { color: var(--ink-600) !important; }
+    .text-success { color: var(--success-color) !important; }
+    .text-danger { color: var(--danger-color) !important; }
+    .text-primary { color: var(--burgundy-600) !important; }
+
+    .alert {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-50);
+        color: var(--ink-900);
+    }
+    .alert-warning { border-left: 4px solid var(--gold-400); }
+
+    .form-control,
+    .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .form-label { color: var(--ink-700); font-weight: 500; }
+
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-radius: 14px;
+    }
+    .modal-header { border-bottom-color: rgba(212, 175, 55, 0.25); }
+    .modal-footer { border-top-color: rgba(212, 175, 55, 0.25); }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .invoice-header {
+            padding: 1.5rem 1.5rem;
+        }
+        .invoice-header h3 { font-size: 1.6rem; }
+        .invoice-header h2 { font-size: 1.35rem; }
+        .invoice-header .text-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .invoice-header {
+            padding: 1.25rem 1.25rem;
+            border-radius: 12px;
+        }
+        .invoice-header h1 { font-size: 0.95rem; letter-spacing: 0.18em; }
+        .invoice-header h2 { font-size: 1.2rem; }
+        .invoice-header h3 { font-size: 1.4rem; }
+        .card-header { padding: 0.85rem 1rem; }
+        .card-body { padding: 1rem; }
+        .table thead th,
+        .table tbody td,
+        .table tfoot td { padding: 0.6rem 0.5rem; font-size: 0.85rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .invoice-header { padding: 1rem; }
+        .invoice-header h3 { font-size: 1.25rem; }
+        .table thead th,
+        .table tbody td,
+        .table tfoot td { padding: 0.5rem 0.4rem; font-size: 0.8rem; }
+        .table thead th { white-space: normal; }
+        .btn { font-size: 0.85rem; padding: 0.5rem 0.75rem; }
+        .invoice-badge { font-size: 0.75rem; padding: 0.35rem 0.85rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
     }
 </style>
 {% endblock %}
@@ -37,8 +436,8 @@
 <div class="invoice-header">
     <div class="row align-items-center">
         <div class="col-md-8">
-            <h1 class="h2 mb-2">INVOICE</h1>
-            <h2 class="h3 mb-3">{{ sale.invoice_number }}</h2>
+            <h1 class="mb-2">INVOICE</h1>
+            <h2 class="mb-3">{{ sale.invoice_number }}</h2>
             <p class="mb-1">
                 <i class="fas fa-calendar"></i> Date: {{ sale.created_at|date:"F d, Y" }}
                 <span class="mx-2">•</span>
@@ -58,15 +457,15 @@
                     {{ sale.get_status_display }}
                 </span>
             </div>
-            <h3 class="h1 mb-0">KES {{ sale.total|floatformat:2 }}</h3>
+            <h3 class="mb-0">KES {{ sale.total|floatformat:2 }}</h3>
             <p class="mb-0">Total Amount</p>
         </div>
     </div>
 </div>
 
-<div class="row">
+<div class="row g-3">
     <!-- Left Column: Items & Totals -->
-    <div class="col-md-8">
+    <div class="col-lg-8">
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
@@ -76,12 +475,12 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
-                        <thead class="bg-light">
+                        <thead>
                             <tr>
-                                <th width="5%">#</th>
-                                <th width="45%">Product</th>
-                                <th width="15%" class="text-center">Price</th>
-                                <th width="15%" class="text-center">Quantity</th>
+                                <th width="6%">#</th>
+                                <th width="44%">Product</th>
+                                <th width="16%" class="text-center">Price</th>
+                                <th width="14%" class="text-center">Quantity</th>
                                 <th width="20%" class="text-end">Total</th>
                             </tr>
                         </thead>
@@ -99,6 +498,12 @@
                                 <td class="text-center">KES {{ item.unit_price|floatformat:2 }}</td>
                                 <td class="text-center">{{ item.quantity }}</td>
                                 <td class="text-end text-success">KES {{ item.total_price|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No items recorded on this sale.
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -144,9 +549,9 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Payment Details -->
-        <div class="card mt-3">
+        <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-credit-card"></i> Payment Details
@@ -161,7 +566,7 @@
                                 {{ sale.get_payment_method_display }}
                             </span>
                         </p>
-                        
+
                         {% if sale.payment_method == 'MPESA' %}
                         <p>
                             <strong>M-Pesa Details:</strong><br>
@@ -186,7 +591,7 @@
                         </p>
                     </div>
                 </div>
-                
+
                 {% if sale.notes %}
                 <div class="mt-3">
                     <strong>Notes:</strong>
@@ -198,9 +603,9 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Right Column: Actions & Info -->
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <!-- Quick Actions -->
         <div class="card">
             <div class="card-header">
@@ -216,13 +621,13 @@
                     <a href="{% url 'pos_dashboard' %}?sale={{ sale.id }}" class="btn btn-outline-primary">
                         <i class="fas fa-redo"></i> Repeat Sale
                     </a>
-                    
+
                     {% if sale.status == 'COMPLETED' %}
                     <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#refundModal">
                         <i class="fas fa-undo"></i> Process Refund
                     </button>
                     {% endif %}
-                    
+
                     {% if sale.status == 'PENDING' %}
                     <button class="btn btn-success" id="completeSale">
                         <i class="fas fa-check-circle"></i> Complete Sale
@@ -231,7 +636,7 @@
                         <i class="fas fa-times-circle"></i> Cancel Sale
                     </button>
                     {% endif %}
-                    
+
                     {% if sale.status == 'COMPLETED' and sale.customer %}
                     <a href="{% url 'customer_detail' sale.customer.pk %}" class="btn btn-outline-info">
                         <i class="fas fa-user"></i> View Customer
@@ -240,9 +645,9 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Sale Statistics -->
-        <div class="card mt-3">
+        <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-pie"></i> Sale Statistics
@@ -263,23 +668,23 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="progress mb-2" style="height: 20px;">
                     <div class="progress-bar bg-success" style="width: 75%;">
                         75% Profit Margin
                     </div>
                 </div>
-                
+
                 <small class="text-muted">
-                    <i class="fas fa-info-circle"></i> 
-                    Cost: KES {{ sale.subtotal|subtract:sale.profit|floatformat:2 }} | 
+                    <i class="fas fa-info-circle"></i>
+                    Cost: KES {{ sale.subtotal|subtract:sale.profit|floatformat:2 }} |
                     Profit Margin: {{ sale.profit|divide:sale.subtotal|multiply:100|floatformat:1 }}%
                 </small>
             </div>
         </div>
-        
+
         <!-- Timeline -->
-        <div class="card mt-3">
+        <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-history"></i> Sale Timeline
@@ -311,7 +716,7 @@
 
 <!-- Refund Modal -->
 <div class="modal fade" id="refundModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Process Refund</h5>
@@ -321,14 +726,15 @@
                 <form id="refundForm">
                     <div class="mb-3">
                         <label class="form-label">Refund Amount</label>
-                        <input type="number" class="form-control" 
-                               value="{{ sale.total|floatformat:2 }}" 
-                               max="{{ sale.total|floatformat:2 }}" 
+                        <input type="number" class="form-control"
+                               id="refundAmount"
+                               value="{{ sale.total|floatformat:2 }}"
+                               max="{{ sale.total|floatformat:2 }}"
                                min="0" step="0.01" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Refund Reason</label>
-                        <select class="form-select" required>
+                        <select class="form-select" id="refundReason" required>
                             <option value="">Select reason</option>
                             <option value="return">Product Return</option>
                             <option value="damaged">Damaged Product</option>
@@ -339,7 +745,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Notes</label>
-                        <textarea class="form-control" rows="3"></textarea>
+                        <textarea class="form-control" id="refundNotes" rows="3"></textarea>
                     </div>
                     <div class="alert alert-warning">
                         <i class="fas fa-exclamation-triangle"></i>
@@ -357,6 +763,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script>
 $(document).ready(function() {
     // Complete Sale
@@ -365,12 +772,8 @@ $(document).ready(function() {
             $.ajax({
                 url: '{% url "sale_detail" sale.pk %}',
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCSRFToken()
-                },
-                data: {
-                    action: 'complete'
-                },
+                headers: { 'X-CSRFToken': getCSRFToken() },
+                data: { action: 'complete' },
                 success: function(response) {
                     if (response.success) {
                         location.reload();
@@ -379,19 +782,15 @@ $(document).ready(function() {
             });
         }
     });
-    
+
     // Cancel Sale
     $('#cancelSale').on('click', function() {
         if (confirm('Are you sure you want to cancel this sale? This cannot be undone.')) {
             $.ajax({
                 url: '{% url "sale_detail" sale.pk %}',
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCSRFToken()
-                },
-                data: {
-                    action: 'cancel'
-                },
+                headers: { 'X-CSRFToken': getCSRFToken() },
+                data: { action: 'cancel' },
                 success: function(response) {
                     if (response.success) {
                         location.reload();
@@ -400,32 +799,44 @@ $(document).ready(function() {
             });
         }
     });
-    
+
     // Confirm Refund
     $('#confirmRefund').on('click', function() {
-        const amount = $('#refundForm input').val();
-        if (confirm(`Process refund of KES ${amount}? This will update the sale status to REFUNDED.`)) {
+        const amount = parseFloat($('#refundAmount').val()) || 0;
+        const reason = $('#refundReason').val();
+        const notes = $('#refundNotes').val();
+
+        if (!reason) {
+            alert('Please select a refund reason.');
+            return;
+        }
+        if (amount <= 0) {
+            alert('Refund amount must be greater than zero.');
+            return;
+        }
+
+        if (confirm(`Process refund of KES ${amount.toFixed(2)}? This will update the sale status to REFUNDED.`)) {
             $.ajax({
                 url: '{% url "sale_detail" sale.pk %}',
                 method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCSRFToken()
-                },
+                headers: { 'X-CSRFToken': getCSRFToken() },
                 data: {
                     action: 'refund',
                     amount: amount,
-                    reason: $('#refundForm select').val(),
-                    notes: $('#refundForm textarea').val()
+                    reason: reason,
+                    notes: notes
                 },
                 success: function(response) {
                     if (response.success) {
                         location.reload();
+                    } else {
+                        alert(response.error || 'Failed to process refund.');
                     }
                 }
             });
         }
     });
-    
+
     function getCSRFToken() {
         const name = 'csrftoken';
         let cookieValue = null;

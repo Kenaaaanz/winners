@@ -2,45 +2,403 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}{{ customer.full_name }} - Winners Cosmetics{% endblock %}
+{% block title %}{{ customer.full_name }} - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
-    .customer-header {
-        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
-        color: white;
-        border-radius: 10px;
-        padding: 30px;
-        margin-bottom: 20px;
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
+
+    /* ============================================================
+       CUSTOMER HEADER
+       ============================================================ */
+    .customer-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        border-radius: 16px;
+        padding: 2rem 2.25rem;
+        margin-bottom: 1.75rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 32px rgba(139, 26, 43, 0.28);
+    }
+    .customer-header::after {
+        content: "";
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .customer-header h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--gold-100);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.5rem;
+    }
+    .customer-header p {
+        color: rgba(250, 240, 212, 0.92);
+        font-size: 0.92rem;
+        margin-bottom: 0.35rem;
+    }
+    .customer-header p i { color: var(--gold-400); }
+
     .customer-avatar-lg {
         width: 100px;
         height: 100px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(250, 240, 212, 0.15);
+        border: 3px solid var(--gold-400);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 2.5rem;
-        font-weight: bold;
-        border: 3px solid white;
+        color: var(--gold-100);
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        box-shadow: 0 6px 20px rgba(26, 20, 22, 0.28);
     }
+
+    .customer-header .badge.bg-light {
+        background: var(--gold-400) !important;
+        color: var(--ink-900) !important;
+        font-weight: 600;
+        border-radius: 20px;
+        padding: 0.3rem 0.75rem;
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .customer-header .btn-light {
+        background: rgba(250, 240, 212, 0.15);
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        color: var(--gold-100);
+        font-weight: 500;
+    }
+    .customer-header .btn-light:hover,
+    .customer-header .btn-light:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card-wrapper {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+    .info-card-wrapper .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card-wrapper .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+    .info-card-wrapper .card-header .card-title i { color: var(--gold-500); }
+    .info-card-wrapper .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       INFO BLOCKS (left column)
+       ============================================================ */
     .info-card {
         border-left: 4px solid;
         padding-left: 15px;
         margin-bottom: 15px;
     }
-    .info-card.primary { border-color: #6c5ce7; }
-    .info-card.success { border-color: #00b894; }
-    .info-card.warning { border-color: #fdcb6e; }
-    .info-card.info { border-color: #0984e3; }
-    .purchase-item {
-        border-bottom: 1px solid #eee;
-        padding: 15px 0;
+    .info-card:last-child { margin-bottom: 0; }
+    .info-card.primary { border-color: var(--burgundy-500); }
+    .info-card.success { border-color: var(--success-color); }
+    .info-card.warning { border-color: var(--gold-400); }
+    .info-card.info { border-color: var(--ink-700); }
+
+    .info-card h6 {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
     }
-    .purchase-item:last-child {
-        border-bottom: none;
+    .info-card p {
+        color: var(--ink-800);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        word-break: break-word;
+    }
+    .info-card p:last-child { margin-bottom: 0; }
+    .info-card p i {
+        color: var(--gold-500);
+        width: 16px;
+        flex-shrink: 0;
+        margin-top: 0.15rem;
+    }
+    .info-card p strong { color: var(--success-color); font-weight: 700; }
+
+    /* Notes block */
+    .notes-block {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        color: var(--ink-700);
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+    /* ============================================================
+       TABLE (Purchase History)
+       ============================================================ */
+    .purchase-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.88rem;
+    }
+    .purchase-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.65rem;
+        white-space: nowrap;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+    }
+    .purchase-table tbody td {
+        padding: 0.75rem 0.65rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .purchase-table tbody tr:hover td { background: var(--burgundy-50); }
+    .purchase-table tbody tr:last-child td { border-bottom: none; }
+    .purchase-table a {
+        color: var(--burgundy-600);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .purchase-table a:hover {
+        color: var(--burgundy-700);
+        text-decoration: underline;
+    }
+    .purchase-table .text-success { color: var(--success-color) !important; font-weight: 700; }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-sm { padding: 0.35rem 0.55rem; font-size: 0.8rem; border-radius: 8px; }
+
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    .pagination { gap: 0.3rem; flex-wrap: wrap; }
+    .pagination .page-link {
+        color: var(--burgundy-600);
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 8px !important;
+        padding: 0.45rem 0.75rem;
+        font-weight: 500;
+        min-width: 38px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+    .pagination .page-link:hover {
+        background: var(--burgundy-50);
+        color: var(--burgundy-700);
+        border-color: var(--gold-400);
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* ============================================================
+       CHART WRAP
+       ============================================================ */
+    .chart-wrap-sm { position: relative; height: 220px; width: 100%; }
+    .chart-wrap-md { position: relative; height: 180px; width: 100%; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .customer-header { padding: 1.5rem 1.5rem; }
+        .customer-header h1 { font-size: 1.55rem; }
+        .customer-avatar-lg { width: 84px; height: 84px; font-size: 1.75rem; }
+        .customer-header .text-end { text-align: left !important; margin-top: 1.25rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .customer-header { padding: 1.25rem 1.15rem; border-radius: 14px; }
+        .customer-header h1 { font-size: 1.35rem; }
+        .customer-avatar-lg { width: 72px; height: 72px; font-size: 1.5rem; }
+        .info-card-wrapper .card-header { padding: 0.85rem 1rem; }
+        .info-card-wrapper .card-body { padding: 1rem; }
+        .purchase-table thead th,
+        .purchase-table tbody td { padding: 0.55rem 0.45rem; font-size: 0.8rem; }
+        .purchase-table thead th { font-size: 0.62rem; }
+        .customer-header .btn-group { width: 100%; }
+        .customer-header .btn-group .btn { flex: 1; }
+    }
+
+    @media (max-width: 575.98px) {
+        .customer-header { padding: 1rem; }
+        .customer-header h1 { font-size: 1.15rem; }
+        .customer-header p { font-size: 0.82rem; }
+        .customer-avatar-lg { width: 60px; height: 60px; font-size: 1.35rem; }
+        .purchase-table thead th,
+        .purchase-table tbody td { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .purchase-table thead th { font-size: 0.58rem; letter-spacing: 0.02em; }
+        .badge { font-size: 0.6rem; padding: 0.25rem 0.5rem; }
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
     }
 </style>
 {% endblock %}
@@ -48,18 +406,18 @@
 {% block content %}
 <!-- Customer Header -->
 <div class="customer-header">
-    <div class="row align-items-center">
+    <div class="row align-items-center g-3">
         <div class="col-md-2 text-center">
             <div class="customer-avatar-lg mx-auto">
                 {{ customer.first_name.0 }}{{ customer.last_name.0 }}
             </div>
         </div>
         <div class="col-md-6">
-            <h1 class="h2 mb-2">{{ customer.full_name }}</h1>
-            <p class="mb-1">
+            <h1>{{ customer.full_name }}</h1>
+            <p>
                 <i class="fas fa-id-card"></i> ID: {{ customer.customer_id }}
                 {% if customer.membership_type != 'REG' %}
-                <span class="badge bg-light text-dark ms-2">
+                <span class="badge bg-light ms-2">
                     <i class="fas fa-crown"></i> {{ customer.get_membership_type_display }}
                 </span>
                 {% endif %}
@@ -68,7 +426,7 @@
                 <i class="fas fa-calendar"></i> Member since: {{ customer.date_joined|date:"F d, Y" }}
             </p>
         </div>
-        <div class="col-md-4 text-end">
+        <div class="col-md-4 text-md-end">
             <div class="btn-group">
                 <a href="{% url 'customer_update' customer.pk %}" class="btn btn-light">
                     <i class="fas fa-edit"></i> Edit
@@ -76,7 +434,7 @@
                 <a href="{% url 'pos_dashboard' %}?customer={{ customer.id }}" class="btn btn-light">
                     <i class="fas fa-shopping-cart"></i> New Sale
                 </a>
-                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -102,10 +460,10 @@
     </div>
 </div>
 
-<div class="row">
+<div class="row g-3">
     <!-- Left Column: Customer Info -->
-    <div class="col-md-4">
-        <div class="card">
+    <div class="col-lg-4">
+        <div class="info-card-wrapper">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-info-circle"></i> Customer Information
@@ -113,100 +471,107 @@
             </div>
             <div class="card-body">
                 <div class="info-card primary">
-                    <h6 class="text-muted mb-1">Contact Information</h6>
-                    <p class="mb-1">
-                        <i class="fas fa-phone me-2"></i>{{ customer.phone }}
+                    <h6>Contact Information</h6>
+                    <p>
+                        <i class="fas fa-phone"></i>
+                        <span>{{ customer.phone }}</span>
                     </p>
                     {% if customer.email %}
-                    <p class="mb-1">
-                        <i class="fas fa-envelope me-2"></i>{{ customer.email }}
+                    <p>
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ customer.email }}</span>
                     </p>
                     {% endif %}
                     {% if customer.address %}
-                    <p class="mb-0">
-                        <i class="fas fa-map-marker-alt me-2"></i>{{ customer.address }}
+                    <p>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ customer.address }}</span>
                     </p>
                     {% endif %}
                 </div>
-                
+
                 <div class="info-card success">
-                    <h6 class="text-muted mb-1">Personal Details</h6>
-                    <p class="mb-1">
-                        <i class="fas fa-venus-mars me-2"></i>
-                        {{ customer.get_gender_display|default:"Not specified" }}
+                    <h6>Personal Details</h6>
+                    <p>
+                        <i class="fas fa-venus-mars"></i>
+                        <span>{{ customer.get_gender_display|default:"Not specified" }}</span>
                     </p>
                     {% if customer.date_of_birth %}
-                    <p class="mb-0">
-                        <i class="fas fa-birthday-cake me-2"></i>
-                        {{ customer.date_of_birth|date:"F d, Y" }}
-                        ({{ customer.date_of_birth|timesince }} old)
+                    <p>
+                        <i class="fas fa-birthday-cake"></i>
+                        <span>
+                            {{ customer.date_of_birth|date:"F d, Y" }}
+                            ({{ customer.date_of_birth|timesince }} old)
+                        </span>
                     </p>
                     {% endif %}
                 </div>
-                
+
                 <div class="info-card warning">
-                    <h6 class="text-muted mb-1">Loyalty & Spending</h6>
-                    <p class="mb-1">
-                        <i class="fas fa-coins me-2"></i>
-                        <strong class="text-success">KES {{ customer.total_spent|floatformat:2 }}</strong> total spent
+                    <h6>Loyalty &amp; Spending</h6>
+                    <p>
+                        <i class="fas fa-coins"></i>
+                        <span><strong>KES {{ customer.total_spent|floatformat:2 }}</strong> total spent</span>
                     </p>
-                    <p class="mb-0">
-                        <i class="fas fa-star me-2"></i>
-                        {{ customer.loyalty_points }} loyalty points
+                    <p>
+                        <i class="fas fa-star"></i>
+                        <span>{{ customer.loyalty_points }} loyalty points</span>
                     </p>
                 </div>
-                
+
                 <div class="info-card info">
-                    <h6 class="text-muted mb-1">Purchase Behavior</h6>
-                    <p class="mb-1">
-                        <i class="fas fa-shopping-bag me-2"></i>
-                        {{ customer.purchase_count }} total purchases
+                    <h6>Purchase Behavior</h6>
+                    <p>
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>{{ customer.purchase_count }} total purchases</span>
                     </p>
-                    <p class="mb-0">
-                        <i class="fas fa-money-bill-wave me-2"></i>
-                        KES {{ customer.average_purchase|floatformat:2 }} average purchase
+                    <p>
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>KES {{ customer.average_purchase|floatformat:2 }} average purchase</span>
                     </p>
                 </div>
-                
+
                 {% if customer.notes %}
                 <div class="mt-3">
-                    <h6 class="text-muted mb-2">Notes</h6>
-                    <div class="bg-light p-3 rounded">
+                    <h6 style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--ink-600); margin-bottom: 0.5rem;">
+                        Notes
+                    </h6>
+                    <div class="notes-block">
                         {{ customer.notes|linebreaks }}
                     </div>
                 </div>
                 {% endif %}
             </div>
         </div>
-        
+
         <!-- Quick Stats -->
-        <div class="card mt-3">
+        <div class="info-card-wrapper">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-pie"></i> Purchase Summary
                 </h5>
             </div>
             <div class="card-body">
-                <canvas id="purchaseChart" height="200"></canvas>
+                <div class="chart-wrap-sm">
+                    <canvas id="purchaseChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Right Column: Purchase History -->
-    <div class="col-md-8">
-        <div class="card">
+    <div class="col-lg-8">
+        <div class="info-card-wrapper">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-history"></i> Purchase History
                 </h5>
-                <span class="badge bg-primary">
-                    {{ total_purchases }} purchases
-                </span>
+                <span class="badge bg-primary">{{ total_purchases }} purchases</span>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 {% if purchases %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table purchase-table mb-0">
                         <thead>
                             <tr>
                                 <th>Invoice #</th>
@@ -221,9 +586,7 @@
                             {% for sale in purchases %}
                             <tr>
                                 <td>
-                                    <a href="{% url 'sale_detail' sale.pk %}" class="text-decoration-none">
-                                        {{ sale.invoice_number }}
-                                    </a>
+                                    <a href="{% url 'sale_detail' sale.pk %}">{{ sale.invoice_number }}</a>
                                 </td>
                                 <td>{{ sale.created_at|date:"M d, Y H:i" }}</td>
                                 <td>{{ sale.items_count }} items</td>
@@ -234,28 +597,32 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    <a href="{% url 'print_receipt' sale.id %}" class="btn btn-sm btn-outline-secondary" target="_blank">
-                                        <i class="fas fa-print"></i>
-                                    </a>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-sm btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'print_receipt' sale.id %}" class="btn btn-sm btn-outline-secondary" target="_blank" title="Print">
+                                            <i class="fas fa-print"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-                
+
                 {% if purchases.has_other_pages %}
-                <nav aria-label="Purchase history pagination">
-                    <ul class="pagination justify-content-center">
+                <nav aria-label="Purchase history pagination" class="mt-3 px-3 pb-3">
+                    <ul class="pagination justify-content-center mb-0">
                         {% if purchases.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ purchases.previous_page_number }}">Previous</a>
+                            <a class="page-link" href="?page={{ purchases.previous_page_number }}" aria-label="Previous">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
                         </li>
                         {% endif %}
-                        
+
                         {% for num in purchases.paginator.page_range %}
                             {% if purchases.number == num %}
                             <li class="page-item active">
@@ -267,21 +634,23 @@
                             </li>
                             {% endif %}
                         {% endfor %}
-                        
+
                         {% if purchases.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ purchases.next_page_number }}">Next</a>
+                            <a class="page-link" href="?page={{ purchases.next_page_number }}" aria-label="Next">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
                         </li>
                         {% endif %}
                     </ul>
                 </nav>
                 {% endif %}
-                
+
                 {% else %}
-                <div class="text-center py-5">
-                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                <div class="empty-state">
+                    <i class="fas fa-shopping-cart"></i>
                     <h5>No Purchase History</h5>
-                    <p class="text-muted">This customer hasn't made any purchases yet.</p>
+                    <p>This customer hasn't made any purchases yet.</p>
                     <a href="{% url 'pos_dashboard' %}?customer={{ customer.id }}" class="btn btn-primary">
                         <i class="fas fa-shopping-cart"></i> Make First Purchase
                     </a>
@@ -289,16 +658,18 @@
                 {% endif %}
             </div>
         </div>
-        
+
         <!-- Recent Activity -->
-        <div class="card mt-3">
+        <div class="info-card-wrapper">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-line"></i> Purchase Trends
                 </h5>
             </div>
             <div class="card-body">
-                <canvas id="trendChart" height="150"></canvas>
+                <div class="chart-wrap-md">
+                    <canvas id="trendChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -306,71 +677,127 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Purchase Chart
-    const purchaseCtx = document.getElementById('purchaseChart').getContext('2d');
-    const purchaseChart = new Chart(purchaseCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Completed', 'Pending', 'Cancelled'],
-            datasets: [{
-                data: [{{ total_purchases }}, 0, 0], // You can add actual counts here
-                backgroundColor: [
-                    '#00b894',
-                    '#fdcb6e',
-                    '#d63031'
-                ],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-    
-    // Trend Chart (mock data)
-    const trendCtx = document.getElementById('trendChart').getContext('2d');
-    const trendChart = new Chart(trendCtx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{
-                label: 'Monthly Spending (KES)',
-                data: [12000, 19000, 15000, 25000, 22000, 30000],
-                borderColor: '#6c5ce7',
-                backgroundColor: 'rgba(108, 92, 231, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Purchase Summary Doughnut — brand palette
+    // ============================================================
+    const purchaseCanvas = document.getElementById('purchaseChart');
+    if (purchaseCanvas) {
+        const ctx = purchaseCanvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [{{ total_purchases }}, 0, 0],
+                    backgroundColor: [
+                        '#2f7a4e',   // brand green — completed
+                        '#d4af37',   // gold        — pending
+                        '#a5233a'    // burgundy    — cancelled
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value;
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
                         }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10
                     }
                 }
             }
-        }
-    });
+        });
+    }
+
+    // ============================================================
+    // Purchase Trends Line — burgundy + gold gradient
+    // ============================================================
+    const trendCanvas = document.getElementById('trendChart');
+    if (trendCanvas) {
+        const ctx = trendCanvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+        gradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
+        gradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Monthly Spending (KES)',
+                    data: [12000, 19000, 15000, 25000, 22000, 30000],
+                    borderColor: '#8b1a2b',
+                    backgroundColor: gradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return 'KES ' + Number(context.parsed.y).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return 'KES ' + Number(value).toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' }
+                    },
+                    x: {
+                        ticks: { color: '#6b5a5f', font: { size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

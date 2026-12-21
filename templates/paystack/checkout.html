@@ -3,22 +3,426 @@
 
 {% block title %} Paystack Checkout - {{ sale.invoice_number }} {% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PAGE SHELL
+       ============================================================ */
+    .checkout-shell {
+        padding: 1.5rem 0 2rem;
+    }
+
+    /* ============================================================
+       CHECKOUT CARD
+       ============================================================ */
+    .checkout-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 16px;
+        box-shadow:
+            0 18px 48px rgba(26, 20, 22, 0.12),
+            0 2px 6px rgba(26, 20, 22, 0.05);
+        overflow: hidden;
+        position: relative;
+        margin: 0 auto;
+        max-width: 880px;
+    }
+    .checkout-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gold-gradient);
+        z-index: 1;
+    }
+
+    .checkout-card .card-header {
+        background: var(--burgundy-gradient);
+        border-bottom: none;
+        padding: 1.35rem 1.6rem;
+        border-radius: 0;
+    }
+    .checkout-card .card-header h4 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--gold-200);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    .checkout-card .card-header h4 i { color: var(--gold-400); }
+
+    .checkout-card .card-body {
+        padding: 1.75rem 1.6rem;
+    }
+
+    .checkout-card .card-footer {
+        background: var(--pearl-100);
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1.1rem 1.6rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       SECTION HEADINGS
+       ============================================================ */
+    .checkout-card h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+        margin-bottom: 0.75rem;
+    }
+    .checkout-card hr {
+        border-color: rgba(212, 175, 55, 0.3);
+        opacity: 1;
+        margin: 0.75rem 0 1rem;
+    }
+
+    /* ============================================================
+       ORDER SUMMARY
+       ============================================================ */
+    .invoice-summary {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 12px;
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .invoice-summary p {
+        margin-bottom: 0.45rem;
+        font-size: 0.92rem;
+        color: var(--ink-800);
+    }
+    .invoice-summary p strong {
+        color: var(--ink-700);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .summary-total {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--burgundy-600) !important;
+    }
+
+    /* ============================================================
+       ITEMS TABLE
+       ============================================================ */
+    .items-summary {
+        margin-bottom: 1.5rem;
+    }
+
+    .items-summary .table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.9rem;
+    }
+    .items-summary .table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.65rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+    .items-summary .table tbody td {
+        padding: 0.65rem 0.75rem;
+        border: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .items-summary .table tbody td:nth-child(2),
+    .items-summary .table tbody td:nth-child(3),
+    .items-summary .table tbody td:nth-child(4) {
+        text-align: right;
+        white-space: nowrap;
+    }
+    .items-summary .table tbody tr:hover td {
+        background: var(--burgundy-50);
+    }
+
+    /* ============================================================
+       PAYMENT NOTICE
+       ============================================================ */
+    .payment-notice {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-left: 4px solid var(--gold-400);
+        border-radius: 12px;
+        padding: 1.1rem 1.35rem;
+        color: var(--ink-800);
+        position: relative;
+    }
+    .payment-notice .alert-heading {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--burgundy-600);
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .payment-notice .alert-heading i { color: var(--gold-500); }
+    .payment-notice p {
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        color: var(--ink-700);
+        line-height: 1.55;
+    }
+    .payment-notice p strong { color: var(--ink-900); }
+    .payment-notice .amount-highlight {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.1rem;
+        color: var(--burgundy-600);
+        font-weight: 700;
+    }
+    .payment-notice .btn-close {
+        filter: invert(0.2) sepia(0.3) saturate(2) hue-rotate(320deg);
+        opacity: 0.6;
+    }
+    .payment-notice .btn-close:hover { opacity: 1; }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(139, 26, 43, 0.32);
+    }
+    .btn-primary:disabled,
+    .btn-primary.disabled {
+        background: var(--burgundy-300);
+        border-color: var(--burgundy-300);
+        color: var(--gold-100);
+        opacity: 0.8;
+        transform: none;
+    }
+    .btn-secondary {
+        background: var(--pearl-200);
+        border-color: rgba(212, 175, 55, 0.4);
+        color: var(--ink-800);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-danger {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-lg {
+        padding: 0.7rem 1.35rem;
+        font-size: 1rem;
+    }
+
+    /* ============================================================
+       MODALS (success / error injected by JS)
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-header.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .modal-header.bg-danger {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-body {
+        padding: 1.5rem 1.5rem 1.25rem;
+        color: var(--ink-800);
+    }
+    .modal-body h4 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.15rem;
+    }
+    .modal-body .fa-check-circle.text-success { color: var(--success-color) !important; }
+    .modal-body .fa-times-circle.text-danger { color: var(--danger-color) !important; }
+    .modal-body .badge.badge-success {
+        background: var(--success-color) !important;
+        color: var(--gold-100) !important;
+        padding: 0.3rem 0.7rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: 0.03em;
+    }
+    .modal-footer {
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 0.9rem 1.35rem;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .checkout-shell { padding: 1rem 0 1.5rem; }
+        .checkout-card .card-body { padding: 1.35rem 1.25rem; }
+        .checkout-card .card-header { padding: 1.15rem 1.25rem; }
+        .checkout-card .card-footer { padding: 1rem 1.25rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .checkout-shell { padding: 0.75rem 0 1.25rem; }
+        .checkout-card { border-radius: 14px; }
+        .checkout-card .card-header h4 { font-size: 1.05rem; }
+        .checkout-card .card-body { padding: 1.1rem 1rem; }
+        .checkout-card .card-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0.6rem;
+        }
+        .checkout-card .card-footer .btn { width: 100%; }
+        .invoice-summary { padding: 1rem; }
+        .summary-total { font-size: 1.15rem; }
+        .items-summary .table { font-size: 0.82rem; }
+        .items-summary .table thead th,
+        .items-summary .table tbody td { padding: 0.5rem 0.5rem; }
+        .payment-notice { padding: 0.95rem 1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .checkout-card { border-radius: 12px; }
+        .checkout-card .card-body { padding: 0.95rem 0.85rem; }
+        .invoice-summary { padding: 0.85rem; border-radius: 10px; }
+        .summary-total { font-size: 1.05rem; }
+        .items-summary .table { font-size: 0.78rem; }
+        .items-summary .table thead th,
+        .items-summary .table tbody td { padding: 0.45rem 0.4rem; }
+        .items-summary .table thead th { font-size: 0.7rem; letter-spacing: 0.01em; }
+        .payment-notice .alert-heading { font-size: 0.92rem; }
+        .payment-notice p { font-size: 0.82rem; }
+        .btn-lg { padding: 0.6rem 1rem; font-size: 0.9rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid mt-4">
+<div class="container-fluid checkout-shell">
     <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Complete Payment - {{ sale.invoice_number }}</h4>
+        <div class="col-12">
+            <div class="checkout-card card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card"></i>
+                        Complete Payment - {{ sale.invoice_number }}
+                    </h4>
                 </div>
-                
+
                 <div class="card-body">
                     <!-- Invoice Summary -->
-                    <div class="invoice-summary mb-4">
+                    <div class="invoice-summary">
                         <h5>Order Summary</h5>
                         <hr>
-                        
-                        <div class="row">
+
+                        <div class="row g-3">
                             <div class="col-md-6">
                                 <p><strong>Invoice Number:</strong> {{ sale.invoice_number }}</p>
                                 <p><strong>Date:</strong> {{ sale.created_at|date:"F d, Y H:i" }}</p>
@@ -27,21 +431,23 @@
                                 <p><strong>Email:</strong> {{ sale.customer.email }}</p>
                                 {% endif %}
                             </div>
-                            <div class="col-md-6 text-right">
-                                <p><strong>Subtotal:</strong> KES{{ sale.subtotal|floatformat:2 }}</p>
-                                <p><strong>Tax ({{ sale.tax_rate }}%):</strong> KES{{ sale.tax_amount|floatformat:2 }}</p>
-                                <p><strong>Discount:</strong> -KES{{ sale.discount_amount|floatformat:2 }}</p>
+                            <div class="col-md-6 text-md-end">
+                                <p><strong>Subtotal:</strong> KES {{ sale.subtotal|floatformat:2 }}</p>
+                                <p><strong>Tax ({{ sale.tax_rate }}%):</strong> KES {{ sale.tax_amount|floatformat:2 }}</p>
+                                <p><strong>Discount:</strong> -KES {{ sale.discount_amount|floatformat:2 }}</p>
                                 <hr>
-                                <h5 class="text-success"><strong>Total Amount:</strong> KES{{ sale.total|floatformat:2 }}</h5>
+                                <p class="summary-total mb-0">
+                                    <strong>Total Amount:</strong> KES {{ sale.total|floatformat:2 }}
+                                </p>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Items List -->
-                    <div class="items-summary mb-4">
+                    <div class="items-summary">
                         <h5>Items</h5>
                         <div class="table-responsive">
-                            <table class="table table-sm table-bordered">
+                            <table class="table table-sm">
                                 <thead>
                                     <tr>
                                         <th>Product</th>
@@ -55,31 +461,46 @@
                                     <tr>
                                         <td>{{ item.product_name }}</td>
                                         <td>{{ item.quantity }}</td>
-                                        <td>KES{{ item.unit_price|floatformat:2 }}</td>
-                                        <td>KES{{ item.total_price|floatformat:2 }}</td>
+                                        <td>KES {{ item.unit_price|floatformat:2 }}</td>
+                                        <td>KES {{ item.total_price|floatformat:2 }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            No items recorded on this sale.
+                                        </td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    
+
                     <!-- Payment Notice -->
-                    <div class="alert alert-info alert-dismissible fade show" role="alert">
-                        <h4 class="alert-heading">Payment Instructions</h4>
-                        <p>Click the button below to proceed with payment using Paystack. You will be redirected to a secure payment page where you can enter your payment details.</p>
+                    <div class="payment-notice alert alert-dismissible fade show" role="alert">
+                        <h4 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Payment Instructions
+                        </h4>
+                        <p>
+                            Click the button below to proceed with payment using Paystack. You will be
+                            redirected to a secure payment page where you can enter your payment details.
+                        </p>
                         <hr>
-                        <p class="mb-0"><strong>Amount to Pay:</strong> KES{{ sale.total|floatformat:2 }}</p>
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <p class="mb-0">
+                            <strong>Amount to Pay:</strong>
+                            <span class="amount-highlight">KES {{ sale.total|floatformat:2 }}</span>
+                        </p>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 </div>
-                
-                <div class="card-footer d-flex justify-content-between">
-                    <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+
+                <div class="card-footer">
+                    <a href="javascript:history.back()" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
                     <button type="button" class="btn btn-primary btn-lg" id="paystack-button">
-                        <i class="fas fa-credit-card"></i> Pay KES{{ sale.total|floatformat:2 }} with Paystack
+                        <i class="fas fa-credit-card"></i>
+                        Pay KES {{ sale.total|floatformat:2 }} with Paystack
                     </button>
                 </div>
             </div>
@@ -91,33 +512,58 @@
 <script src="https://js.paystack.co/v1/inline.js"></script>
 
 <script>
-    document.getElementById('paystack-button').addEventListener('click', function() {
+(function() {
+    const payBtn = document.getElementById('paystack-button');
+    if (!payBtn) return;
+
+    // Capture the original label so we can restore it on close / failure
+    const originalLabel = payBtn.innerHTML;
+
+    // Guard against double-init if the script somehow runs twice
+    let initialized = false;
+
+    payBtn.addEventListener('click', function() {
+        if (initialized) return;
+        initialized = true;
+
         const button = this;
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-        
-        // Initialize Paystack payment
-        const handler = PaystackPop.setup({
-            key: '{{ public_key }}',
-            email: '{{ paystack_txn.email }}',
-            amount: {{ paystack_txn.amount|floatformat:0|safe }} * 100,  // Convert to kobo
-            ref: '{{ paystack_txn.reference }}',
-            currency: 'KES',
-            onClose: function() {
-                alert('Payment window closed.');
-                button.disabled = false;
-                button.innerHTML = '<i class="fas fa-credit-card"></i> Pay KES{{ sale.total|floatformat:2 }} with Paystack';
-            },
-            onSuccess: function(response) {
-                console.log('Payment successful:', response);
-                // Verify the payment on the server
-                verifyPayment('{{ sale.id }}', response.reference);
-            }
-        });
-        
-        handler.openIframe();
+
+        try {
+            // Initialize Paystack payment
+            const handler = PaystackPop.setup({
+                key: '{{ public_key }}',
+                email: '{{ paystack_txn.email }}',
+                amount: Math.round({{ paystack_txn.amount|floatformat:0|safe }}) * 100, // Convert to kobo
+                ref: '{{ paystack_txn.reference }}',
+                currency: 'KES',
+                onClose: function() {
+                    alert('Payment window closed.');
+                    resetButton(button);
+                    initialized = false;
+                },
+                onSuccess: function(response) {
+                    console.log('Payment successful:', response);
+                    // Verify the payment on the server
+                    verifyPayment('{{ sale.id }}', response.reference);
+                }
+            });
+
+            handler.openIframe();
+        } catch (err) {
+            console.error('Paystack init error:', err);
+            alert('Unable to open the payment window. Please try again.');
+            resetButton(button);
+            initialized = false;
+        }
     });
-    
+
+    function resetButton(button) {
+        button.disabled = false;
+        button.innerHTML = originalLabel;
+    }
+
     function verifyPayment(saleId, reference) {
         fetch(`/api/paystack/verify/${saleId}/`, {
             method: 'POST',
@@ -125,6 +571,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCookie('csrftoken')
             },
+            body: JSON.stringify({ reference: reference })
         })
         .then(response => response.json())
         .then(data => {
@@ -136,19 +583,23 @@
                     window.location.href = `/pos/receipt/${data.data.sale_id}/`;
                 }, 2000);
             } else {
-                showErrorModal(data.message);
+                showErrorModal(data.message || 'Payment could not be verified.');
+                resetButton(payBtn);
+                initialized = false;
             }
         })
         .catch(error => {
             console.error('Verification error:', error);
             showErrorModal('An error occurred during payment verification. Please contact support.');
+            resetButton(payBtn);
+            initialized = false;
         });
     }
-    
+
     function showSuccessModal(data) {
         const modalHTML = `
             <div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-labelledby="successModalLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header bg-success text-white">
                             <h5 class="modal-title" id="successModalLabel">Payment Successful</h5>
@@ -160,26 +611,31 @@
                             </div>
                             <hr>
                             <p><strong>Invoice Number:</strong> ${data.invoice_number}</p>
-                            <p><strong>Amount Paid:</strong> KES${data.amount}</p>
+                            <p><strong>Amount Paid:</strong> KES ${data.amount}</p>
                             <p><strong>Status:</strong> <span class="badge badge-success">${data.status}</span></p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-success" data-dismiss="modal" onclick="window.location.href='/pos/'">Continue</button>
+                            <button type="button" class="btn btn-success" data-bs-dismiss="modal" onclick="window.location.href='/pos/'">Continue</button>
                         </div>
                     </div>
                 </div>
             </div>
         `;
-        
+
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        const modal = new (window.jQuery || $)('#successModal');
-        modal.modal('show');
+        const modalEl = document.getElementById('successModal');
+        if (window.bootstrap && bootstrap.Modal) {
+            new bootstrap.Modal(modalEl).show();
+        } else {
+            // Fallback: just redirect if Bootstrap isn't available
+            window.location.href = `/pos/receipt/${data.sale_id}/`;
+        }
     }
-    
+
     function showErrorModal(message) {
         const modalHTML = `
             <div class="modal fade" id="errorModal" tabindex="-1" role="dialog" aria-labelledby="errorModalLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header bg-danger text-white">
                             <h5 class="modal-title" id="errorModalLabel">Payment Failed</h5>
@@ -190,22 +646,36 @@
                                 <h4 class="mt-3">Payment Failed</h4>
                             </div>
                             <hr>
-                            <p class="text-center">${message}</p>
+                            <p class="text-center">${escapeHtml(message)}</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="location.reload()">Try Again</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="location.reload()">Try Again</button>
                         </div>
                     </div>
                 </div>
             </div>
         `;
-        
+
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        const modal = new (window.jQuery || $)('#errorModal');
-        modal.modal('show');
+        const modalEl = document.getElementById('errorModal');
+        if (window.bootstrap && bootstrap.Modal) {
+            new bootstrap.Modal(modalEl).show();
+        } else {
+            alert(message);
+        }
     }
-    
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Get CSRF token
     function getCookie(name) {
         let cookieValue = null;
@@ -221,21 +691,6 @@
         }
         return cookieValue;
     }
+})();
 </script>
-
-<style>
-    .invoice-summary {
-        background-color: #f8f9fa;
-        padding: 15px;
-        border-radius: 5px;
-    }
-    
-    .text-right {
-        text-align: right;
-    }
-    
-    .table-responsive {
-        border-radius: 5px;
-    }
-</style>
 {% endblock %}

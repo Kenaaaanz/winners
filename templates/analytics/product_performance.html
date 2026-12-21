@@ -1,7 +1,480 @@
 {% extends 'base_dashboard.html' %}
 {% load custom_filters %}
 
-{% block title %}Product Performance - Winners Cosmetics{% endblock %}
+{% block title %}Product Performance - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PERFORMANCE METRIC CARDS
+       ============================================================ */
+    .performance-metric {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+        border-left: 4px solid var(--burgundy-500);
+    }
+    .performance-metric::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .performance-metric:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+    }
+    .performance-metric.profit-high { border-left-color: var(--success-color); }
+    .performance-metric.profit-medium { border-left-color: var(--gold-400); }
+    .performance-metric.profit-low { border-left-color: var(--danger-color); }
+
+    .performance-metric .metric-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.25rem;
+        line-height: 1.15;
+    }
+    .performance-metric .metric-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-600);
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+        flex-wrap: wrap;
+    }
+    .info-card .card-header.bg-primary .card-title { color: var(--gold-200); }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-header.bg-primary .card-title i { color: var(--gold-400); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .performance-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.84rem;
+    }
+    .performance-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.55rem;
+        white-space: nowrap;
+        font-size: 0.66rem;
+        text-transform: uppercase;
+    }
+    .performance-table tbody td {
+        padding: 0.7rem 0.55rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .performance-table tbody tr:hover td { background: var(--burgundy-50); }
+    .performance-table tbody tr:last-child td { border-bottom: none; }
+    .performance-table strong { color: var(--ink-900); }
+    .performance-table .text-muted { color: var(--ink-600) !important; font-size: 0.72rem; }
+    .performance-table .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .performance-table .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+
+    /* ============================================================
+       PERFORMANCE BADGES
+       ============================================================ */
+    .performance-badge {
+        display: inline-block;
+        padding: 0.3rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1px solid;
+        white-space: nowrap;
+    }
+    .performance-badge.badge-top {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-color: var(--burgundy-600);
+    }
+    .performance-badge.badge-high {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border-color: rgba(47, 122, 78, 0.35);
+    }
+    .performance-badge.badge-medium {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.5);
+    }
+    .performance-badge.badge-low {
+        background: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border-color: rgba(139, 26, 43, 0.35);
+    }
+
+    /* ============================================================
+       BOOTSTRAP BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* ============================================================
+       RECOMMENDATIONS
+       ============================================================ */
+    .rec-section h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.75rem;
+    }
+    .rec-section h6 i { margin-right: 0.35rem; }
+
+    .rec-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .rec-list li {
+        padding: 0.65rem 0.85rem;
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 10px;
+        margin-bottom: 0.6rem;
+        border-left: 4px solid;
+        font-size: 0.85rem;
+        color: var(--ink-800);
+    }
+    .rec-list li:last-child { margin-bottom: 0; }
+    .rec-list li.rec-top { border-left-color: var(--success-color); }
+    .rec-list li.rec-under { border-left-color: var(--danger-color); }
+    .rec-list li strong { color: var(--ink-900); }
+    .rec-list li .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .rec-list li .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+    .rec-list li small {
+        display: block;
+        color: var(--ink-600);
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    .action-card {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        height: 100%;
+        border-left: 4px solid;
+    }
+    .action-card.ac-warning { border-left-color: var(--gold-400); }
+    .action-card.ac-success { border-left-color: var(--success-color); }
+    .action-card.ac-danger { border-left-color: var(--danger-color); }
+
+    .action-card h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.4rem;
+    }
+    .action-card p {
+        font-size: 0.78rem;
+        color: var(--ink-600);
+        margin-bottom: 0.75rem;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-info {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-info:hover,
+    .btn-outline-info:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-danger {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-danger:hover,
+    .btn-danger:focus {
+        background: #741423;
+        border-color: #741423;
+        color: var(--gold-100);
+    }
+    .btn-sm { padding: 0.35rem 0.55rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Dropdown */
+    .dropdown-menu {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(26, 20, 22, 0.18);
+        padding: 0.5rem;
+    }
+    .dropdown-item {
+        color: var(--ink-800);
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+        background: var(--burgundy-50);
+        color: var(--burgundy-700);
+    }
+    .dropdown-divider { border-color: rgba(212, 175, 55, 0.25); }
+
+    /* ============================================================
+       CHART CONTAINER
+       ============================================================ */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .performance-metric .metric-value { font-size: 1.35rem; }
+        .chart-container { height: 260px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .performance-metric { padding: 1rem; }
+        .performance-metric .metric-value { font-size: 1.25rem; }
+        .performance-metric .metric-label { font-size: 0.66rem; letter-spacing: 0.1em; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .performance-table thead th,
+        .performance-table tbody td { padding: 0.5rem 0.4rem; font-size: 0.76rem; }
+        .performance-table thead th { font-size: 0.6rem; }
+        .chart-container { height: 230px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .performance-metric .metric-value { font-size: 1.15rem; }
+        .performance-metric { padding: 0.85rem; border-radius: 12px; }
+        .performance-table thead th,
+        .performance-table tbody td { padding: 0.45rem 0.3rem; font-size: 0.7rem; }
+        .performance-table thead th { font-size: 0.56rem; letter-spacing: 0.02em; }
+        .chart-container { height: 200px; }
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+        .badge, .performance-badge { font-size: 0.58rem; padding: 0.22rem 0.45rem; }
+        .rec-list li { padding: 0.55rem 0.7rem; font-size: 0.78rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .performance-metric:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .performance-metric,
+        .performance-metric:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-chart-line"></i> Product Performance Analysis
@@ -20,17 +493,17 @@
     </a>
     <div class="vr"></div>
     <div class="btn-group" role="group">
-        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-filter"></i> Filter by Performance
         </button>
         <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="?performance=all">All Products</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="?performance=high_profit">High Profit Margin (>50%)</a></li>
-            <li><a class="dropdown-item" href="?performance=low_profit">Low Profit Margin (<20%)</a></li>
+            <li><a class="dropdown-item" href="?performance=high_profit">High Profit Margin (&gt;50%)</a></li>
+            <li><a class="dropdown-item" href="?performance=low_profit">Low Profit Margin (&lt;20%)</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="?performance=high_turnover">High Turnover (>2)</a></li>
-            <li><a class="dropdown-item" href="?performance=low_turnover">Low Turnover (<0.5)</a></li>
+            <li><a class="dropdown-item" href="?performance=high_turnover">High Turnover (&gt;2)</a></li>
+            <li><a class="dropdown-item" href="?performance=low_turnover">Low Turnover (&lt;0.5)</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="?performance=top_selling">Top Selling</a></li>
             <li><a class="dropdown-item" href="?performance=low_stock">Low Stock</a></li>
@@ -42,27 +515,28 @@
 </div>
 {% endblock %}
 
-{% block dashboard_content %}<!-- Performance Summary -->
-<div class="row mb-4">
-    <div class="col-md-3">
+{% block dashboard_content %}
+<!-- Performance Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
         <div class="performance-metric profit-high">
             <div class="metric-value">{{ total_count }}</div>
             <div class="metric-label">Products Analyzed</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="performance-metric profit-high">
             <div class="metric-value">KES {{ total_revenue|floatformat:2 }}</div>
             <div class="metric-label">Total Revenue</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="performance-metric profit-high">
             <div class="metric-value">KES {{ total_profit|floatformat:2 }}</div>
             <div class="metric-label">Total Profit</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="performance-metric profit-high">
             <div class="metric-value">
                 {% if total_revenue > 0 %}
@@ -77,9 +551,9 @@
 </div>
 
 <!-- Performance Charts -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card">
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-pie"></i> Revenue by Category
@@ -92,8 +566,8 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-bar"></i> Profit Margin Distribution
@@ -109,15 +583,15 @@
 </div>
 
 <!-- Performance Table -->
-<div class="card">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-table"></i> Detailed Product Performance
         </h5>
     </div>
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table performance-table mb-0">
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -150,7 +624,7 @@
                         </td>
                         <td>
                             {% with margin=product.calc_profit_margin|default:0 %}
-                            <span class="performance-badge 
+                            <span class="performance-badge
                                 {% if margin > 50 %}badge-high
                                 {% elif margin > 20 %}badge-medium
                                 {% else %}badge-low{% endif %}">
@@ -160,7 +634,7 @@
                         </td>
                         <td>
                             {% with turnover=product.turnover_rate|default:0 %}
-                            <span class="performance-badge 
+                            <span class="performance-badge
                                 {% if turnover > 2 %}badge-top
                                 {% elif turnover > 1 %}badge-high
                                 {% elif turnover > 0.5 %}badge-medium
@@ -193,10 +667,10 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'product_detail' product.product_obj.pk %}" class="btn btn-outline-primary">
+                                <a href="{% url 'product_detail' product.product_obj.pk %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{% url 'pos_dashboard' %}?product={{ product.product_obj.id }}" class="btn btn-outline-success">
+                                <a href="{% url 'pos_dashboard' %}?product={{ product.product_obj.id }}" class="btn btn-outline-success" title="Add to POS">
                                     <i class="fas fa-cart-plus"></i>
                                 </a>
                             </div>
@@ -204,11 +678,11 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="11" class="text-center py-4">
-                            <div class="text-muted">
-                                <i class="fas fa-chart-line fa-2x mb-3"></i>
-                                <p>No product performance data available</p>
-                                <p>Products need to have sales to appear in this report</p>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-line"></i>
+                                <p class="mb-1">No product performance data available</p>
+                                <p class="mb-0 text-muted small">Products need to have sales to appear in this report</p>
                             </div>
                         </td>
                     </tr>
@@ -220,84 +694,78 @@
 </div>
 
 <!-- Recommendations -->
-<div class="card mt-4 border-primary">
-    <div class="card-header bg-primary text-white">
+<div class="info-card">
+    <div class="card-header bg-primary">
         <h5 class="card-title mb-0">
             <i class="fas fa-lightbulb"></i> Performance Recommendations
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
+        <div class="row g-3">
+            <div class="col-md-6 rec-section">
                 <h6><i class="fas fa-arrow-up text-success"></i> Top Performers</h6>
-                <ul class="list-unstyled">
+                <ul class="rec-list">
                     {% for product in products|slice:":5" %}
                     {% if product.calc_profit_margin > 30 and product.turnover_rate > 1 %}
-                    <li class="mb-2">
-                        <strong>{{ product.name }}</strong> - 
+                    <li class="rec-top">
+                        <strong>{{ product.name }}</strong> —
                         <span class="text-success">Margin: {{ product.calc_profit_margin|floatformat:1 }}%</span>
-                        <br>
-                        <small class="text-muted">Consider increasing stock and promoting</small>
+                        <small>Consider increasing stock and promoting</small>
                     </li>
                     {% endif %}
                     {% endfor %}
                 </ul>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-6 rec-section">
                 <h6><i class="fas fa-arrow-down text-danger"></i> Underperformers</h6>
-                <ul class="list-unstyled">
+                <ul class="rec-list">
                     {% for product in products %}
                     {% if product.calc_profit_margin < 10 or product.turnover_rate < 0.2 %}
-                    <li class="mb-2">
-                        <strong>{{ product.name }}</strong> - 
+                    <li class="rec-under">
+                        <strong>{{ product.name }}</strong> —
                         <span class="text-danger">
                             Margin: {{ product.calc_profit_margin|default:0|floatformat:1 }}%,
                             Turnover: {{ product.turnover_rate|default:0|floatformat:2 }}
                         </span>
-                        <br>
-                        <small class="text-muted">Consider discounting or discontinuing</small>
+                        <small>Consider discounting or discontinuing</small>
                     </li>
                     {% endif %}
                     {% endfor %}
                 </ul>
             </div>
         </div>
-        
+
         <!-- Action Items -->
-        <div class="mt-3">
-            <h6>Suggested Actions:</h6>
-            <div class="row">
+        <div class="mt-4">
+            <h6 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; color: var(--ink-900); margin-bottom: 1rem;">
+                Suggested Actions:
+            </h6>
+            <div class="row g-3">
                 <div class="col-md-4">
-                    <div class="card border-warning">
-                        <div class="card-body">
-                            <h6 class="card-title">Replenish Stock</h6>
-                            <p class="card-text">For high-performing, low-stock items</p>
-                            <a href="{% url 'low_stock' %}" class="btn btn-sm btn-warning">
-                                View Low Stock
-                            </a>
-                        </div>
+                    <div class="action-card ac-warning">
+                        <h6>Replenish Stock</h6>
+                        <p>For high-performing, low-stock items</p>
+                        <a href="{% url 'low_stock' %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-exclamation-triangle"></i> View Low Stock
+                        </a>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-success">
-                        <div class="card-body">
-                            <h6 class="card-title">Increase Promotion</h6>
-                            <p class="card-text">For high-margin products</p>
-                            <button class="btn btn-sm btn-success">
-                                Create Promotion
-                            </button>
-                        </div>
+                    <div class="action-card ac-success">
+                        <h6>Increase Promotion</h6>
+                        <p>For high-margin products</p>
+                        <button class="btn btn-sm btn-success">
+                            <i class="fas fa-bullhorn"></i> Create Promotion
+                        </button>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-danger">
-                        <div class="card-body">
-                            <h6 class="card-title">Price Adjustment</h6>
-                            <p class="card-text">For low-margin items</p>
-                            <button class="btn btn-sm btn-danger">
-                                Adjust Prices
-                            </button>
-                        </div>
+                    <div class="action-card ac-danger">
+                        <h6>Price Adjustment</h6>
+                        <p>For low-margin items</p>
+                        <button class="btn btn-sm btn-danger">
+                            <i class="fas fa-tag"></i> Adjust Prices
+                        </button>
                     </div>
                 </div>
             </div>
@@ -307,135 +775,170 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Category Chart Data
-    const categoryData = {
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Revenue by Category Doughnut — Winnas palette
+    // ============================================================
+    const categoryCanvas = document.getElementById('categoryChart');
+    if (categoryCanvas) {
+        const categoryCtx = categoryCanvas.getContext('2d');
+
         {% regroup products by category.name|default:"Uncategorized" as category_list %}
-        labels: [
-            {% for category in category_list %}
-            "{{ category.grouper }}"{% if not forloop.last %},{% endif %}
-            {% endfor %}
-        ],
-        datasets: [{
-            label: 'Revenue by Category',
-            data: [
-                {% for category in category_list %}
-                {{ category.list|sum:'total_revenue'|default:0 }}{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            backgroundColor: [
-                '#ff6b6b', '#48dbfb', '#1dd1a1', '#f368e0', '#ff9f43',
-                '#6c5ce7', '#a29bfe', '#00cec9', '#fd79a8', '#ffeaa7'
-            ],
-            borderWidth: 2,
-            borderColor: '#fff'
-        }]
-    };
-    
-    // Margin Distribution Data
-    const marginData = {
-        labels: ['<10%', '10-20%', '20-30%', '30-40%', '40-50%', '>50%'],
-        datasets: [{
-            label: 'Number of Products',
-            data: [
-                {{ products|filter_by_margin:'0-10'|length }},
-                {{ products|filter_by_margin:'10-20'|length }},
-                {{ products|filter_by_margin:'20-30'|length }},
-                {{ products|filter_by_margin:'30-40'|length }},
-                {{ products|filter_by_margin:'40-50'|length }},
-                {{ products|filter_by_margin:'50-100'|length }}
-            ],
-            backgroundColor: [
-                '#dc3545', '#fd7e14', '#ffc107', '#20c997', '#0dcaf0', '#198754'
-            ],
-            borderWidth: 2,
-            borderColor: '#fff'
-        }]
-    };
-    
-    // Category Chart
-    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
-    const categoryChart = new Chart(categoryCtx, {
-        type: 'doughnut',
-        data: categoryData,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'right'
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            let label = context.label || '';
-                            if (label) {
-                                label += ': ';
+
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    {% for category in category_list %}
+                    "{{ category.grouper|escapejs }}"{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                datasets: [{
+                    label: 'Revenue by Category',
+                    data: [
+                        {% for category in category_list %}
+                        {{ category.list|sum:'total_revenue'|default:0 }}{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        '#8b1a2b',   // burgundy
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#741423',   // burgundy-600
+                        '#c5a028',   // gold-500
+                        '#4a3b3f',   // ink-700
+                        '#5a0f1b',   // burgundy-700
+                        '#a8851f',   // gold-600
+                        '#a5233a',   // danger burgundy
+                        '#1e5a36'    // deep green
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                label += 'KES ' + Number(context.parsed).toLocaleString();
+                                return label;
                             }
-                            label += 'KES ' + context.parsed.toLocaleString();
-                            return label;
                         }
                     }
                 }
             }
-        }
-    });
-    
-    // Margin Chart
-    const marginCtx = document.getElementById('marginChart').getContext('2d');
-    const marginChart = new Chart(marginCtx, {
-        type: 'bar',
-        data: marginData,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
+        });
+    }
+
+    // ============================================================
+    // Profit Margin Distribution Bar — Winnas palette
+    // ============================================================
+    const marginCanvas = document.getElementById('marginChart');
+    if (marginCanvas) {
+        const marginCtx = marginCanvas.getContext('2d');
+        new Chart(marginCtx, {
+            type: 'bar',
+            data: {
+                labels: ['<10%', '10-20%', '20-30%', '30-40%', '40-50%', '>50%'],
+                datasets: [{
+                    label: 'Number of Products',
+                    data: [
+                        {{ products|filter_by_margin:'0-10'|length }},
+                        {{ products|filter_by_margin:'10-20'|length }},
+                        {{ products|filter_by_margin:'20-30'|length }},
+                        {{ products|filter_by_margin:'30-40'|length }},
+                        {{ products|filter_by_margin:'40-50'|length }},
+                        {{ products|filter_by_margin:'50-100'|length }}
+                    ],
+                    backgroundColor: [
+                        '#a5233a',   // danger burgundy — <10%
+                        '#c5a028',   // gold-500
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#1e5a36',   // deep green
+                        '#5a0f1b'    // burgundy-700
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 6,
+                    barThickness: 38
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Number of Products'
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10
                     }
                 },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'Profit Margin Range'
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            precision: 0
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' },
+                        title: {
+                            display: true,
+                            text: 'Number of Products',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        }
+                    },
+                    x: {
+                        ticks: { color: '#6b5a5f', font: { size: 11 } },
+                        grid: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Profit Margin Range',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        }
                     }
                 }
             }
-        }
-    });
-    
-    // Performance filtering
-    $('.dropdown-item').on('click', function(e) {
-        e.preventDefault();
-        const filter = $(this).text().toLowerCase();
-        const url = new URL(window.location.href);
-        
-        if (filter.includes('all')) {
-            url.searchParams.delete('performance');
-        } else if (filter.includes('high profit')) {
-            url.searchParams.set('performance', 'high_profit');
-        } else if (filter.includes('low profit')) {
-            url.searchParams.set('performance', 'low_profit');
-        } else if (filter.includes('high turnover')) {
-            url.searchParams.set('performance', 'high_turnover');
-        } else if (filter.includes('low turnover')) {
-            url.searchParams.set('performance', 'low_turnover');
-        } else if (filter.includes('top selling')) {
-            url.searchParams.set('performance', 'top_selling');
-        } else if (filter.includes('low stock')) {
-            url.searchParams.set('performance', 'low_stock');
-        }
-        
-        window.location.href = url.toString();
-    });
+        });
+    }
+
+    // ============================================================
+    // NOTE: The performance-filter dropdown links already have
+    // correct href values. No JS needed to build URLs — the
+    // original JS click handler was redundant AND buggy (it read
+    // the button text instead of the data). Removed.
+    // ============================================================
 });
 </script>
 {% endblock %}

@@ -3,76 +3,539 @@
 
 {% block title %}Transaction Details - {{ transaction.reference }}{% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PAGE SHELL
+       ============================================================ */
+    .tx-shell { padding: 1.5rem 0 2rem; }
+
+    .tx-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .tx-head h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .tx-head h2 i { color: var(--gold-500); }
+
+    /* ============================================================
+       STATUS CARD
+       ============================================================ */
+    .status-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(26, 20, 22, 0.08);
+        padding: 1.5rem 1.6rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .status-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gold-gradient);
+    }
+    .status-card h5 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
+    }
+    .status-card .status-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0;
+    }
+    .status-card .status-value i { font-size: 1.5rem; }
+    .status-card .status-value.text-success { color: var(--success-color) !important; }
+    .status-card .status-value.text-warning { color: var(--gold-600) !important; }
+    .status-card .status-value.text-danger { color: var(--danger-color) !important; }
+    .status-card .status-value.text-info { color: var(--burgundy-600) !important; }
+
+    .status-card .amount-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+        margin: 0;
+        letter-spacing: 0.01em;
+    }
+    .status-card .amount-currency {
+        font-size: 0.82rem;
+        color: var(--ink-600);
+        margin: 0.25rem 0 0;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+    .status-card .text-md-end { text-align: right; }
+
+    /* ============================================================
+       CARDS (info panels)
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        height: 100%;
+    }
+    .info-card .card-header {
+        border-bottom: none;
+        padding: 1rem 1.35rem;
+        border-radius: 0;
+    }
+    .info-card .card-header h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin: 0;
+        letter-spacing: 0.01em;
+    }
+    .info-card .card-header.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .info-card .card-header.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .info-card .card-header.bg-info {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .info-card .card-header.bg-secondary {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+
+    .info-card .list-group-item {
+        background: var(--pearl-50);
+        border: none;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        padding: 0.9rem 1.35rem;
+    }
+    .info-card .list-group-item:last-child { border-bottom: none; }
+    .info-card .list-group-item label {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.3rem;
+    }
+    .info-card .list-group-item p {
+        margin: 0;
+        color: var(--ink-900);
+        font-size: 0.92rem;
+        font-weight: 500;
+        word-break: break-word;
+    }
+    .info-card .list-group-item code {
+        background: var(--pearl-200);
+        color: var(--burgundy-700);
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        word-break: break-all;
+    }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.35rem 0.7rem;
+        font-weight: 600;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.badge-info {
+        background: var(--burgundy-500) !important;
+        color: var(--gold-100) !important;
+    }
+    .badge.badge-secondary {
+        background: var(--pearl-200) !important;
+        color: var(--ink-700) !important;
+    }
+    .badge.badge-success {
+        background: var(--success-color) !important;
+        color: var(--gold-100) !important;
+    }
+    .badge.badge-warning {
+        background: var(--gold-400) !important;
+        color: var(--ink-900) !important;
+    }
+    .badge.badge-danger {
+        background: var(--danger-color) !important;
+        color: var(--gold-100) !important;
+    }
+
+    /* ============================================================
+       TABLE (sale items)
+       ============================================================ */
+    .items-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.88rem;
+    }
+    .items-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.6rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+    .items-table tbody td {
+        padding: 0.6rem 0.75rem;
+        border: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .items-table tbody td:nth-child(2),
+    .items-table tbody td:nth-child(3),
+    .items-table tbody td:nth-child(4) {
+        text-align: right;
+        white-space: nowrap;
+    }
+    .items-table tbody tr:hover td { background: var(--burgundy-50); }
+
+    /* ============================================================
+       GATEWAY JSON
+       ============================================================ */
+    .gateway-pre {
+        background: var(--ink-900);
+        color: var(--gold-100);
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.82rem;
+        line-height: 1.55;
+        margin: 0;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        max-height: 360px;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(212, 175, 55, 0.32);
+    }
+    .btn-secondary {
+        background: var(--pearl-200);
+        border-color: rgba(212, 175, 55, 0.4);
+        color: var(--ink-800);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-danger {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-danger:hover,
+    .btn-danger:focus {
+        background: #741423;
+        border-color: #741423;
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.5rem 1.35rem 1.25rem; color: var(--ink-800); }
+    .modal-footer {
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 0.9rem 1.35rem;
+    }
+    .form-label, .form-group label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+    }
+    .form-control {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .input-group-text {
+        background: var(--pearl-200);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-700);
+        font-weight: 600;
+        border-radius: 9px 0 0 9px;
+    }
+    .form-text { color: var(--ink-600); font-size: 0.8rem; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .tx-head h2 { font-size: 1.5rem; }
+        .status-card .status-value,
+        .status-card .amount-value { font-size: 1.55rem; }
+        .status-card { padding: 1.25rem 1.35rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .tx-shell { padding: 1rem 0 1.5rem; }
+        .tx-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .tx-head h2 { font-size: 1.3rem; }
+        .tx-head .btn { width: 100%; }
+        .status-card { padding: 1.1rem 1.15rem; }
+        .status-card .text-md-end { text-align: left !important; margin-top: 1rem; }
+        .status-card .status-value,
+        .status-card .amount-value { font-size: 1.35rem; }
+        .info-card .list-group-item { padding: 0.75rem 1.1rem; }
+        .info-card .card-header { padding: 0.85rem 1.1rem; }
+        .gateway-pre { font-size: 0.75rem; padding: 0.85rem 1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .tx-head h2 { font-size: 1.15rem; }
+        .status-card .status-value,
+        .status-card .amount-value { font-size: 1.2rem; }
+        .status-card .status-value i { font-size: 1.15rem; }
+        .status-card h5 { font-size: 0.7rem; }
+        .info-card .list-group-item { padding: 0.65rem 0.9rem; }
+        .info-card .list-group-item label { font-size: 0.68rem; }
+        .info-card .list-group-item p { font-size: 0.85rem; }
+        .info-card .list-group-item code { font-size: 0.72rem; padding: 0.15rem 0.4rem; }
+        .items-table { font-size: 0.78rem; }
+        .items-table thead th,
+        .items-table tbody td { padding: 0.45rem 0.4rem; }
+        .items-table thead th { font-size: 0.68rem; }
+        .gateway-pre { font-size: 0.7rem; padding: 0.75rem 0.85rem; }
+        .badge { font-size: 0.65rem; padding: 0.3rem 0.55rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid mt-4">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h2><i class="fas fa-receipt"></i> Transaction Details</h2>
-                <a href="{% url 'paystack:transaction_history' %}" class="btn btn-outline-secondary">Back to History</a>
-            </div>
-        </div>
+<div class="container-fluid tx-shell">
+    <!-- Header -->
+    <div class="tx-head">
+        <h2>
+            <i class="fas fa-receipt"></i> Transaction Details
+        </h2>
+        <a href="{% url 'paystack:transaction_history' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to History
+        </a>
     </div>
-    
+
     <!-- Transaction Status -->
     <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5>Transaction Status</h5>
-                            {% if transaction.status == 'SUCCESS' %}
-                                <h2 class="text-success">
-                                    <i class="fas fa-check-circle"></i> {{ transaction.status }}
-                                </h2>
-                            {% elif transaction.status == 'PENDING' %}
-                                <h2 class="text-warning">
-                                    <i class="fas fa-hourglass-half"></i> {{ transaction.status }}
-                                </h2>
-                            {% elif transaction.status == 'FAILED' %}
-                                <h2 class="text-danger">
-                                    <i class="fas fa-times-circle"></i> {{ transaction.status }}
-                                </h2>
-                            {% elif transaction.status == 'REFUNDED' %}
-                                <h2 class="text-info">
-                                    <i class="fas fa-undo"></i> {{ transaction.status }}
-                                </h2>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6 text-right">
-                            <h5>Amount</h5>
-                            <h2 class="text-primary">KES{{ transaction.amount|floatformat:2 }}</h2>
-                            <p class="text-muted">{{ transaction.currency }}</p>
-                        </div>
+        <div class="col-12">
+            <div class="status-card">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h5>Transaction Status</h5>
+                        {% if transaction.status == 'SUCCESS' %}
+                            <h2 class="status-value text-success">
+                                <i class="fas fa-check-circle"></i> {{ transaction.status }}
+                            </h2>
+                        {% elif transaction.status == 'PENDING' %}
+                            <h2 class="status-value text-warning">
+                                <i class="fas fa-hourglass-half"></i> {{ transaction.status }}
+                            </h2>
+                        {% elif transaction.status == 'FAILED' %}
+                            <h2 class="status-value text-danger">
+                                <i class="fas fa-times-circle"></i> {{ transaction.status }}
+                            </h2>
+                        {% elif transaction.status == 'REFUNDED' %}
+                            <h2 class="status-value text-info">
+                                <i class="fas fa-undo"></i> {{ transaction.status }}
+                            </h2>
+                        {% else %}
+                            <h2 class="status-value text-muted">
+                                <i class="fas fa-question-circle"></i> {{ transaction.status }}
+                            </h2>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <h5>Amount</h5>
+                        <h2 class="amount-value">KES {{ transaction.amount|floatformat:2 }}</h2>
+                        <p class="amount-currency">{{ transaction.currency }}</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Transaction Details -->
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Transaction Information</h5>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="info-card">
+                <div class="card-header bg-primary">
+                    <h5>Transaction Information</h5>
                 </div>
                 <div class="list-group list-group-flush">
                     <div class="list-group-item">
-                        <label class="text-muted">Reference</label>
+                        <label>Reference</label>
                         <p><code>{{ transaction.reference }}</code></p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Email</label>
+                        <label>Email</label>
                         <p>{{ transaction.email }}</p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Amount</label>
-                        <p>KES{{ transaction.amount|floatformat:2 }} {{ transaction.currency }}</p>
+                        <label>Amount</label>
+                        <p>KES {{ transaction.amount|floatformat:2 }} {{ transaction.currency }}</p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Payment Status</label>
+                        <label>Payment Status</label>
                         <p>
                             {% if transaction.payment_status %}
                                 <span class="badge badge-info">{{ transaction.payment_status }}</span>
@@ -82,25 +545,25 @@
                         </p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Created</label>
+                        <label>Created</label>
                         <p>{{ transaction.created_at|date:"F d, Y H:i:s" }}</p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Last Updated</label>
+                        <label>Last Updated</label>
                         <p>{{ transaction.updated_at|date:"F d, Y H:i:s" }}</p>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Payment Processing Details</h5>
+
+        <div class="col-lg-6">
+            <div class="info-card">
+                <div class="card-header bg-success">
+                    <h5>Payment Processing Details</h5>
                 </div>
                 <div class="list-group list-group-flush">
                     <div class="list-group-item">
-                        <label class="text-muted">Access Code</label>
+                        <label>Access Code</label>
                         <p>
                             {% if transaction.access_code %}
                                 <code>{{ transaction.access_code }}</code>
@@ -110,7 +573,7 @@
                         </p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Authorization Code</label>
+                        <label>Authorization Code</label>
                         <p>
                             {% if transaction.authorization_code %}
                                 <code>{{ transaction.authorization_code }}</code>
@@ -120,7 +583,7 @@
                         </p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Customer Code</label>
+                        <label>Customer Code</label>
                         <p>
                             {% if transaction.customer_code %}
                                 <code>{{ transaction.customer_code }}</code>
@@ -130,7 +593,7 @@
                         </p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Paid At</label>
+                        <label>Paid At</label>
                         <p>
                             {% if transaction.paid_at %}
                                 {{ transaction.paid_at|date:"F d, Y H:i:s" }}
@@ -140,7 +603,7 @@
                         </p>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Verified At</label>
+                        <label>Verified At</label>
                         <p>
                             {% if transaction.verified_at %}
                                 {{ transaction.verified_at|date:"F d, Y H:i:s" }}
@@ -153,24 +616,24 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Associated Sale -->
     {% if sale %}
     <div class="row mt-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">Associated Sale</h5>
+        <div class="col-12">
+            <div class="info-card">
+                <div class="card-header bg-info">
+                    <h5>Associated Sale</h5>
                 </div>
                 <div class="list-group list-group-flush">
                     <div class="list-group-item">
-                        <div class="row">
+                        <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="text-muted">Invoice Number</label>
+                                <label>Invoice Number</label>
                                 <p><strong>{{ sale.invoice_number }}</strong></p>
                             </div>
                             <div class="col-md-6">
-                                <label class="text-muted">Sale Status</label>
+                                <label>Sale Status</label>
                                 <p>
                                     {% if sale.status == 'COMPLETED' %}
                                         <span class="badge badge-success">{{ sale.status }}</span>
@@ -186,9 +649,9 @@
                         </div>
                     </div>
                     <div class="list-group-item">
-                        <div class="row">
+                        <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="text-muted">Customer</label>
+                                <label>Customer</label>
                                 <p>
                                     {% if sale.customer %}
                                         {{ sale.customer.full_name }}
@@ -198,15 +661,15 @@
                                 </p>
                             </div>
                             <div class="col-md-6">
-                                <label class="text-muted">Total Amount</label>
-                                <p><strong>KES{{ sale.total|floatformat:2 }}</strong></p>
+                                <label>Total Amount</label>
+                                <p><strong>KES {{ sale.total|floatformat:2 }}</strong></p>
                             </div>
                         </div>
                     </div>
                     <div class="list-group-item">
-                        <label class="text-muted">Sale Items ({{ sale.items_count }})</label>
+                        <label>Sale Items ({{ sale.items_count }})</label>
                         <div class="table-responsive mt-2">
-                            <table class="table table-sm table-bordered mb-0">
+                            <table class="table table-sm items-table mb-0">
                                 <thead>
                                     <tr>
                                         <th>Product</th>
@@ -220,8 +683,14 @@
                                     <tr>
                                         <td>{{ item.product_name }}</td>
                                         <td>{{ item.quantity }}</td>
-                                        <td>KES{{ item.unit_price|floatformat:2 }}</td>
-                                        <td>KES{{ item.total_price|floatformat:2 }}</td>
+                                        <td>KES {{ item.unit_price|floatformat:2 }}</td>
+                                        <td>KES {{ item.total_price|floatformat:2 }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            No items recorded on this sale.
+                                        </td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -233,28 +702,28 @@
         </div>
     </div>
     {% endif %}
-    
+
     <!-- Gateway Response -->
     {% if transaction.gateway_response %}
     <div class="row mt-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header bg-secondary text-white">
-                    <h5 class="mb-0">Gateway Response (JSON)</h5>
+        <div class="col-12">
+            <div class="info-card">
+                <div class="card-header bg-secondary">
+                    <h5>Gateway Response (JSON)</h5>
                 </div>
-                <div class="card-body">
-                    <pre style="background-color: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto;">{{ transaction.gateway_response|safe }}</pre>
+                <div class="card-body p-3">
+                    <pre class="gateway-pre">{{ transaction.gateway_response|safe }}</pre>
                 </div>
             </div>
         </div>
     </div>
     {% endif %}
-    
+
     <!-- Actions -->
     <div class="row mt-4 mb-4">
-        <div class="col-md-12">
+        <div class="col-12 d-flex flex-wrap gap-2">
             {% if transaction.status == 'SUCCESS' %}
-            <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#refundModal">
+            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#refundModal">
                 <i class="fas fa-undo"></i> Process Refund
             </button>
             {% endif %}
@@ -268,52 +737,81 @@
 <!-- Refund Modal -->
 {% if transaction.status == 'SUCCESS' %}
 <div class="modal fade" id="refundModal" tabindex="-1" role="dialog" aria-labelledby="refundModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="refundModalLabel">Process Refund</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="refundForm">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="refundAmount">Refund Amount</label>
+                        <label for="refundAmount" class="form-label">Refund Amount</label>
                         <div class="input-group">
                             <span class="input-group-text">KES</span>
-                            <input type="number" step="0.01" class="form-control" id="refundAmount" name="amount" value="{{ transaction.amount }}" max="{{ transaction.amount }}" required>
+                            <input type="number" step="0.01" class="form-control"
+                                   id="refundAmount" name="amount"
+                                   value="{{ transaction.amount }}"
+                                   max="{{ transaction.amount }}"
+                                   min="0" required>
                         </div>
-                        <small class="form-text text-muted">Maximum refund: KES{{ transaction.amount|floatformat:2 }}</small>
+                        <small class="form-text text-muted">
+                            Maximum refund: KES {{ transaction.amount|floatformat:2 }}
+                        </small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger" onclick="processRefund({{ transaction.pk }})">Process Refund</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmRefundBtn">Process Refund</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 {% endif %}
+{% endblock %}
 
+{% block extra_js %}
+{{ block.super }}
 <script>
-    function processRefund(transactionId) {
-        const amount = document.getElementById('refundAmount').value;
-        
-        if (!amount || amount <= 0) {
-            alert('Please enter a valid refund amount');
-            return;
-        }
-        
-        if (confirm(`Are you sure you want to refund KES${amount}?`)) {
-            fetch(`/api/paystack/refund/${transactionId}/`, {
+(function() {
+    // ------------------------------------------------------------
+    // Refund processing
+    // ------------------------------------------------------------
+    const confirmBtn = document.getElementById('confirmRefundBtn');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+            const amountInput = document.getElementById('refundAmount');
+            if (!amountInput) return;
+
+            const amount = parseFloat(amountInput.value);
+
+            if (!amount || isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid refund amount.');
+                return;
+            }
+
+            const max = parseFloat(amountInput.max) || 0;
+            if (max && amount > max) {
+                alert('Refund amount cannot exceed KES ' + max.toFixed(2));
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to refund KES ${amount.toFixed(2)}?`)) {
+                return;
+            }
+
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            fetch(`/api/paystack/refund/{{ transaction.pk }}/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRFToken': getCookie('csrftoken')
                 },
-                body: `amount=${amount}`
+                body: `amount=${encodeURIComponent(amount)}`
             })
             .then(response => response.json())
             .then(data => {
@@ -321,18 +819,20 @@
                     alert('Refund processed successfully');
                     location.reload();
                 } else {
-                    alert('Error: ' + data.message);
+                    alert('Error: ' + (data.message || 'Refund failed.'));
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalText;
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred during refund processing');
+                console.error('Refund error:', error);
+                alert('An error occurred during refund processing.');
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalText;
             });
-            
-            $('#refundModal').modal('hide');
-        }
+        });
     }
-    
+
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -347,5 +847,6 @@
         }
         return cookieValue;
     }
+})();
 </script>
 {% endblock %}

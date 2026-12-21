@@ -1,7 +1,572 @@
 {% extends 'base_dashboard.html' %}
 {% load custom_filters %}
 
-{% block title %}Inventory Analysis - Winners Cosmetics{% endblock %}
+{% block title %}Inventory Analysis - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       METRIC CARDS
+       ============================================================ */
+    .metric-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+        border-top: 4px solid;
+    }
+    .metric-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+    }
+    .metric-card.mc-value { border-top-color: var(--burgundy-500); }
+    .metric-card.mc-products { border-top-color: var(--success-color); }
+    .metric-card.mc-expiring { border-top-color: var(--gold-400); }
+    .metric-card.mc-slow { border-top-color: var(--danger-color); }
+
+    .metric-card .mc-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
+    }
+    .metric-card .mc-value-lg {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.25rem;
+        line-height: 1.15;
+    }
+    .metric-card .mc-sub {
+        font-size: 0.78rem;
+        color: var(--ink-600);
+    }
+    .metric-card .mc-icon {
+        font-size: 2rem;
+        opacity: 0.18;
+        color: var(--ink-900);
+        position: absolute;
+        top: 1.25rem;
+        right: 1.35rem;
+    }
+    .metric-card.mc-value .mc-icon { color: var(--burgundy-600); opacity: 0.24; }
+    .metric-card.mc-products .mc-icon { color: var(--success-color); opacity: 0.24; }
+    .metric-card.mc-expiring .mc-icon { color: var(--gold-600); opacity: 0.28; }
+    .metric-card.mc-slow .mc-icon { color: var(--danger-color); opacity: 0.24; }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header.bg-white {
+        background: var(--pearl-100) !important;
+    }
+    .info-card .card-header.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header.bg-secondary {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+        flex-wrap: wrap;
+    }
+    .info-card .card-header.bg-warning .card-title { color: var(--ink-900); }
+    .info-card .card-header.bg-secondary .card-title { color: var(--gold-200); }
+    .info-card .card-header.bg-success .card-title { color: var(--gold-100); }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-header.bg-warning .card-title i { color: var(--burgundy-600); }
+    .info-card .card-header.bg-secondary .card-title i { color: var(--gold-400); }
+    .info-card .card-header.bg-success .card-title i { color: var(--gold-300); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       STOCK HEALTH CARDS
+       ============================================================ */
+    .health-card {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        text-align: center;
+        height: 100%;
+        border-left: 4px solid;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .health-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(139, 26, 43, 0.12);
+    }
+    .health-card.health-healthy { border-left-color: var(--success-color); }
+    .health-card.health-low { border-left-color: var(--gold-400); }
+    .health-card.health-out { border-left-color: var(--danger-color); }
+    .health-card.health-over { border-left-color: var(--burgundy-500); }
+
+    .health-card .health-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
+    }
+    .health-card.health-healthy .health-value { color: var(--success-color); }
+    .health-card.health-low .health-value { color: var(--gold-600); }
+    .health-card.health-out .health-value { color: var(--danger-color); }
+    .health-card.health-over .health-value { color: var(--burgundy-600); }
+
+    .health-card .health-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        color: var(--ink-700);
+        margin-bottom: 0.35rem;
+    }
+    .health-card .health-desc {
+        font-size: 0.74rem;
+        color: var(--ink-600);
+        margin: 0;
+    }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .inventory-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.86rem;
+    }
+    .inventory-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.6rem;
+        white-space: nowrap;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+    }
+    .inventory-table tbody td {
+        padding: 0.75rem 0.6rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .inventory-table tbody tr:hover td { background: var(--burgundy-50); }
+    .inventory-table tbody tr:last-child td { border-bottom: none; }
+    .inventory-table strong { color: var(--ink-900); }
+    .inventory-table .text-muted { color: var(--ink-600) !important; font-size: 0.76rem; }
+    .inventory-table .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .inventory-table .text-warning { color: var(--gold-600) !important; font-weight: 600; }
+    .inventory-table .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+    .inventory-table .text-secondary { color: var(--ink-600) !important; font-weight: 600; }
+
+    /* ============================================================
+       ABC BADGES
+       ============================================================ */
+    .abc-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border: 1px solid;
+        white-space: nowrap;
+    }
+    .badge-a {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border-color: rgba(47, 122, 78, 0.35);
+    }
+    .badge-b {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.5);
+    }
+    .badge-c {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+        border-color: rgba(74, 59, 63, 0.25);
+    }
+
+    /* ============================================================
+       BADGES (Bootstrap overrides)
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* ============================================================
+       PROGRESS BAR
+       ============================================================ */
+    .progress {
+        background-color: var(--pearl-200);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        font-weight: 600;
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+    }
+    .progress-bar.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100);
+    }
+    .progress-bar.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900);
+    }
+    .progress-bar.bg-danger {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       ALERTS
+       ============================================================ */
+    .alert {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-100);
+        color: var(--ink-800);
+        font-size: 0.86rem;
+        padding: 0.85rem 1rem;
+    }
+    .alert-warning { border-left: 4px solid var(--gold-400); }
+    .alert-info { border-left: 4px solid var(--burgundy-500); }
+    .alert-success { border-left: 4px solid var(--success-color); }
+    .alert strong { color: var(--ink-900); }
+
+    /* ============================================================
+       FAST MOVING CARD
+       ============================================================ */
+    .fast-moving-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-left: 4px solid var(--success-color);
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fast-moving-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(47, 122, 78, 0.15);
+    }
+    .fast-moving-card h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin-bottom: 0.5rem;
+    }
+    .fast-moving-card .row.small {
+        color: var(--ink-700);
+        font-size: 0.78rem;
+    }
+    .fast-moving-card .text-muted {
+        color: var(--ink-600) !important;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 500;
+    }
+    .fast-moving-card .text-success { color: var(--success-color) !important; font-weight: 600; }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-outline-warning {
+        color: var(--gold-600);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-warning:hover,
+    .btn-outline-warning:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-info {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-info:hover,
+    .btn-outline-info:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-sm { padding: 0.35rem 0.55rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* ============================================================
+       CHART CONTAINER
+       ============================================================ */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* ============================================================
+       TOASTS
+       ============================================================ */
+    .toast {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.25);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .metric-card .mc-value-lg { font-size: 1.35rem; }
+        .metric-card .mc-icon { font-size: 1.6rem; }
+        .health-card .health-value { font-size: 1.45rem; }
+        .chart-container { height: 260px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .metric-card { padding: 1rem; }
+        .metric-card .mc-value-lg { font-size: 1.25rem; }
+        .metric-card .mc-icon { font-size: 1.4rem; top: 1rem; right: 1rem; }
+        .metric-card .mc-label { font-size: 0.66rem; letter-spacing: 0.1em; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .inventory-table thead th,
+        .inventory-table tbody td { padding: 0.55rem 0.45rem; font-size: 0.78rem; }
+        .inventory-table thead th { font-size: 0.62rem; }
+        .health-card { padding: 0.85rem 1rem; }
+        .health-card .health-value { font-size: 1.35rem; }
+        .chart-container { height: 230px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .metric-card .mc-value-lg { font-size: 1.15rem; }
+        .metric-card .mc-icon { font-size: 1.25rem; }
+        .metric-card { padding: 0.85rem; border-radius: 12px; }
+        .inventory-table thead th,
+        .inventory-table tbody td { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .inventory-table thead th { font-size: 0.58rem; letter-spacing: 0.02em; }
+        .health-card .health-value { font-size: 1.15rem; }
+        .health-card .health-label { font-size: 0.68rem; }
+        .health-card { padding: 0.7rem 0.85rem; border-radius: 10px; }
+        .chart-container { height: 200px; }
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+        .badge { font-size: 0.6rem; padding: 0.25rem 0.5rem; }
+        .fast-moving-card { padding: 0.85rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .metric-card:hover,
+        .health-card:hover,
+        .fast-moving-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .metric-card,
+        .metric-card:hover,
+        .health-card,
+        .health-card:hover,
+        .fast-moving-card,
+        .fast-moving-card:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-boxes"></i> Inventory Analysis Report
@@ -33,136 +598,96 @@
 
 {% block dashboard_content %}
 <!-- Inventory Metrics -->
-<div class="row mb-4 g-3">
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #3b82f6;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Inventory Value</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ total_valuation|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ total_units }} units</small>
-                    </div>
-                    <i class="fas fa-coins text-info" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-value">
+            <i class="fas fa-coins mc-icon"></i>
+            <div class="mc-label">Total Inventory Value</div>
+            <div class="mc-value-lg">KES {{ total_valuation|floatformat:2 }}</div>
+            <div class="mc-sub">{{ total_units }} units</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #10b981;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Products</p>
-                        <h3 class="font-weight-bold mb-1">{{ total_products }}</h3>
-                        <small class="text-muted">SKUs in catalog</small>
-                    </div>
-                    <i class="fas fa-box text-success" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-products">
+            <i class="fas fa-box mc-icon"></i>
+            <div class="mc-label">Total Products</div>
+            <div class="mc-value-lg">{{ total_products }}</div>
+            <div class="mc-sub">SKUs in catalog</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #f59e0b;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Expiring Soon</p>
-                        <h3 class="font-weight-bold mb-1">{{ expiring_soon_count }}</h3>
-                        <small class="text-muted">Needs attention</small>
-                    </div>
-                    <i class="fas fa-calendar-times text-warning" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-expiring">
+            <i class="fas fa-calendar-times mc-icon"></i>
+            <div class="mc-label">Expiring Soon</div>
+            <div class="mc-value-lg">{{ expiring_soon_count }}</div>
+            <div class="mc-sub">Needs attention</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #ef4444;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Slow Moving</p>
-                        <h3 class="font-weight-bold mb-1">{{ slow_moving_count }}</h3>
-                        <small class="text-muted">Items at risk</small>
-                    </div>
-                    <i class="fas fa-sync-alt text-danger" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-slow">
+            <i class="fas fa-sync-alt mc-icon"></i>
+            <div class="mc-label">Slow Moving</div>
+            <div class="mc-value-lg">{{ slow_moving_count }}</div>
+            <div class="mc-sub">Items at risk</div>
         </div>
     </div>
 </div>
 
 <!-- Stock Health Dashboard -->
-<div class="card mb-4 border-0 shadow-sm">
-    <div class="card-header bg-white border-bottom">
+<div class="info-card">
+    <div class="card-header">
         <h5 class="card-title mb-0">
-            <i class="fas fa-heartbeat text-primary"></i> Stock Health Dashboard
+            <i class="fas fa-heartbeat"></i> Stock Health Dashboard
         </h5>
     </div>
     <div class="card-body">
         <div class="row g-3">
-            <div class="col-md-3">
-                <div class="card border-success">
-                    <div class="card-body text-center">
-                        <div class="h4 text-success">{{ healthy_stock_count }}</div>
-                        <small class="text-muted">Healthy Stock</small>
-                        <p class="small mb-0 mt-1">Above reorder level</p>
-                    </div>
+            <div class="col-6 col-lg-3">
+                <div class="health-card health-healthy">
+                    <div class="health-value">{{ healthy_stock_count }}</div>
+                    <div class="health-label">Healthy Stock</div>
+                    <p class="health-desc">Above reorder level</p>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card border-warning">
-                    <div class="card-body text-center">
-                        <div class="h4 text-warning">{{ low_stock_count }}</div>
-                        <small class="text-muted">Low Stock</small>
-                        <p class="small mb-0 mt-1">Below reorder level</p>
-                    </div>
+            <div class="col-6 col-lg-3">
+                <div class="health-card health-low">
+                    <div class="health-value">{{ low_stock_count }}</div>
+                    <div class="health-label">Low Stock</div>
+                    <p class="health-desc">Below reorder level</p>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card border-danger">
-                    <div class="card-body text-center">
-                        <div class="h4 text-danger">{{ out_of_stock_count }}</div>
-                        <small class="text-muted">Out of Stock</small>
-                        <p class="small mb-0 mt-1">Zero inventory</p>
-                    </div>
+            <div class="col-6 col-lg-3">
+                <div class="health-card health-out">
+                    <div class="health-value">{{ out_of_stock_count }}</div>
+                    <div class="health-label">Out of Stock</div>
+                    <p class="health-desc">Zero inventory</p>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card border-info">
-                    <div class="card-body text-center">
-                        <div class="h4 text-info">{{ overstock_count }}</div>
-                        <small class="text-muted">Overstock</small>
-                        <p class="small mb-0 mt-1">Excess inventory</p>
-                    </div>
+            <div class="col-6 col-lg-3">
+                <div class="health-card health-over">
+                    <div class="health-value">{{ overstock_count }}</div>
+                    <div class="health-label">Overstock</div>
+                    <p class="health-desc">Excess inventory</p>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-                    <div class="metric-value text-info">{{ fast_moving_products|length }}</div>
-                    <div class="metric-label">Fast Moving</div>
-                    <small class="text-muted">High turnover rate</small>
-                </div>
-            </div>
-        </div>
-        
+
         <!-- Stock Health Progress -->
-        <div class="mt-3">
+        <div class="mt-4">
             <div class="d-flex justify-content-between mb-1">
-                <small>Stock Health Distribution</small>
-                <small>{{ total_products }} products</small>
+                <small style="color: var(--ink-700); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;">Stock Health Distribution</small>
+                <small style="color: var(--ink-600);">{{ total_products }} products</small>
             </div>
             <div class="progress" style="height: 20px;">
-                <div class="progress-bar bg-success" 
+                <div class="progress-bar bg-success"
                      style="width: {% widthratio healthy_stock_count total_products 100 %}%">
                     Healthy ({{ healthy_stock_count }})
                 </div>
-                <div class="progress-bar bg-warning" 
+                <div class="progress-bar bg-warning"
                      style="width: {% widthratio low_stock_count total_products 100 %}%">
                     Low ({{ low_stock_count }})
                 </div>
-                <div class="progress-bar bg-danger" 
+                <div class="progress-bar bg-danger"
                      style="width: {% widthratio out_of_stock_count total_products 100 %}%">
                     Out ({{ out_of_stock_count }})
                 </div>
@@ -172,9 +697,9 @@
 </div>
 
 <!-- Charts Row -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card">
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-bar"></i> Category Value Distribution
@@ -187,8 +712,8 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-pie"></i> ABC Analysis
@@ -204,15 +729,15 @@
 </div>
 
 <!-- ABC Analysis Details -->
-<div class="card mb-4">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-sort-amount-down"></i> ABC Analysis Details
         </h5>
     </div>
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table inventory-table mb-0">
                 <thead>
                     <tr>
                         <th>Classification</th>
@@ -225,9 +750,6 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% comment %}
-                    <!-- This would be populated from ABC analysis data -->
-                    {% endcomment %}
                     <tr>
                         <td><span class="abc-badge badge-a">A Class</span></td>
                         <td>{{ abc_summary.A.count|default:"N/A" }}</td>
@@ -280,8 +802,8 @@
 </div>
 
 <!-- Expiry Analysis -->
-<div class="card mb-4 border-warning">
-    <div class="card-header bg-warning text-dark">
+<div class="info-card">
+    <div class="card-header bg-warning">
         <h5 class="card-title mb-0">
             <i class="fas fa-exclamation-triangle"></i> Expiry Date Analysis
         </h5>
@@ -293,9 +815,9 @@
             <strong>Warning:</strong> {{ expiring_soon_count }} products are expiring within the next 30 days.
             Total value at risk: KES {{ total_expiring_soon_value|default:0|floatformat:2 }}
         </div>
-        
+
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table inventory-table mb-0">
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -309,7 +831,7 @@
                 </thead>
                 <tbody>
                     {% for product in expiring_soon_products %}
-                    <tr class="urgency-{{ product.urgency|default:'medium' }}">
+                    <tr>
                         <td>
                             <strong>{{ product.name|truncatechars:30 }}</strong>
                             <br>
@@ -342,11 +864,12 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-primary">
+                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <button class="btn btn-outline-warning" onclick="createExpiryPromotion({{ product.id }})">
-                                    <i class="fas fa-tag"></i> Discount
+                                <button class="btn btn-outline-warning" title="Create discount"
+                                        onclick="createExpiryPromotion({{ product.id }})">
+                                    <i class="fas fa-tag"></i>
                                 </button>
                             </div>
                         </td>
@@ -356,18 +879,18 @@
             </table>
         </div>
         {% else %}
-        <div class="text-center py-4">
-            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+        <div class="empty-state">
+            <i class="fas fa-check-circle" style="color: var(--success-color);"></i>
             <h5>No Expiring Products</h5>
-            <p class="text-muted">Great! No products are expiring in the next 30 days.</p>
+            <p class="mb-0">Great! No products are expiring in the next 30 days.</p>
         </div>
         {% endif %}
     </div>
 </div>
 
 <!-- Slow Moving Items -->
-<div class="card mb-4 border-secondary">
-    <div class="card-header bg-secondary text-white">
+<div class="info-card">
+    <div class="card-header bg-secondary">
         <h5 class="card-title mb-0">
             <i class="fas fa-tachometer-alt"></i> Slow Moving Items
         </h5>
@@ -379,9 +902,9 @@
             <strong>Note:</strong> {{ slow_moving_count }} products have low turnover rates.
             Consider promotional activities to clear this inventory.
         </div>
-        
+
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table inventory-table mb-0">
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -414,15 +937,13 @@
                         </td>
                         <td>
                             {% if product.last_sale_date %}
-                            {% with days_since=product.last_sale_date|timesince %}
-                            {{ days_since }}
-                            {% endwith %}
+                            {{ product.last_sale_date|timesince }}
                             {% else %}
                             <span class="text-danger">No sales</span>
                             {% endif %}
                         </td>
                         <td>
-                            <span class="badge 
+                            <span class="badge
                                 {% if product.turnover_rate < 0.1 %}bg-danger
                                 {% elif product.turnover_rate < 0.5 %}bg-warning
                                 {% else %}bg-info{% endif %}">
@@ -431,14 +952,16 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-primary">
+                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <button class="btn btn-outline-danger" onclick="createClearanceSale({{ product.id }})">
-                                    <i class="fas fa-fire"></i> Clearance
+                                <button class="btn btn-outline-danger" title="Create clearance sale"
+                                        onclick="createClearanceSale({{ product.id }})">
+                                    <i class="fas fa-fire"></i>
                                 </button>
-                                <button class="btn btn-outline-info" onclick="createBundleOffer({{ product.id }})">
-                                    <i class="fas fa-gift"></i> Bundle
+                                <button class="btn btn-outline-info" title="Create bundle"
+                                        onclick="createBundleOffer({{ product.id }})">
+                                    <i class="fas fa-gift"></i>
                                 </button>
                             </div>
                         </td>
@@ -448,18 +971,18 @@
             </table>
         </div>
         {% else %}
-        <div class="text-center py-4">
-            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+        <div class="empty-state">
+            <i class="fas fa-check-circle" style="color: var(--success-color);"></i>
             <h5>No Slow Moving Items</h5>
-            <p class="text-muted">Great! All products have healthy turnover rates.</p>
+            <p class="mb-0">Great! All products have healthy turnover rates.</p>
         </div>
         {% endif %}
     </div>
 </div>
 
 <!-- Fast Moving Items -->
-<div class="card border-success">
-    <div class="card-header bg-success text-white">
+<div class="info-card">
+    <div class="card-header bg-success">
         <h5 class="card-title mb-0">
             <i class="fas fa-bolt"></i> Fast Moving Items
         </h5>
@@ -471,44 +994,42 @@
             <strong>Top Performers:</strong> These {{ fast_moving_products|length }} products have high turnover rates.
             Consider increasing stock levels for these popular items.
         </div>
-        
-        <div class="row">
+
+        <div class="row g-3">
             {% for product in fast_moving_products %}
-            <div class="col-md-3 mb-3">
-                <div class="card border-success">
-                    <div class="card-body">
-                        <h6 class="card-title">{{ product.name|truncatechars:20 }}</h6>
-                        <div class="mb-2">
-                            <span class="badge bg-success">{{ product.turnover_rate|floatformat:2 }} turnover</span>
+            <div class="col-6 col-lg-3">
+                <div class="fast-moving-card">
+                    <h6>{{ product.name|truncatechars:20 }}</h6>
+                    <div class="mb-2">
+                        <span class="badge bg-success">{{ product.turnover_rate|floatformat:2 }} turnover</span>
+                    </div>
+                    <div class="row small g-2">
+                        <div class="col-6">
+                            <div class="text-muted">Stock</div>
+                            <div>{{ product.quantity }}</div>
                         </div>
-                        <div class="row small">
-                            <div class="col-6">
-                                <div class="text-muted">Stock</div>
-                                <div>{{ product.quantity }}</div>
-                            </div>
-                            <div class="col-6">
-                                <div class="text-muted">Value</div>
-                                <div class="text-success">KES {{ product.stock_value|floatformat:2 }}</div>
-                            </div>
+                        <div class="col-6">
+                            <div class="text-muted">Value</div>
+                            <div class="text-success">KES {{ product.stock_value|floatformat:2 }}</div>
                         </div>
-                        <div class="mt-2">
-                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-success">
-                                <i class="fas fa-eye"></i> View
-                            </a>
-                            <a href="{% url 'purchase_order_create' %}?product={{ product.id }}" class="btn btn-sm btn-success">
-                                <i class="fas fa-shopping-cart"></i> Reorder
-                            </a>
-                        </div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'purchase_order_create' %}?product={{ product.id }}" class="btn btn-sm btn-success">
+                            <i class="fas fa-shopping-cart"></i> Reorder
+                        </a>
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <div class="text-center py-4">
-            <i class="fas fa-info-circle fa-3x text-info mb-3"></i>
+        <div class="empty-state">
+            <i class="fas fa-info-circle" style="color: var(--burgundy-500);"></i>
             <h5>No Fast Moving Items</h5>
-            <p class="text-muted">No products have exceptionally high turnover rates at the moment.</p>
+            <p class="mb-0">No products have exceptionally high turnover rates at the moment.</p>
         </div>
         {% endif %}
     </div>
@@ -516,105 +1037,167 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Category Value Chart
-    const categoryCtx = document.getElementById('categoryValueChart').getContext('2d');
-    const categoryChart = new Chart(categoryCtx, {
-        type: 'bar',
-        data: {
-            labels: [
-                {% for category, data in category_analysis.items %}
-                "{{ category }}"{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            datasets: [{
-                label: 'Inventory Value (KES)',
-                data: [
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Category Value Distribution — Winnas palette
+    // ============================================================
+    const categoryCanvas = document.getElementById('categoryValueChart');
+    if (categoryCanvas) {
+        const categoryCtx = categoryCanvas.getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: [
                     {% for category, data in category_analysis.items %}
-                    {{ data.total_value|default:0 }}{% if not forloop.last %},{% endif %}
+                    "{{ category|escapejs }}"{% if not forloop.last %},{% endif %}
                     {% endfor %}
                 ],
-                backgroundColor: [
-                    '#ff6b6b', '#48dbfb', '#1dd1a1', '#f368e0', '#ff9f43',
-                    '#6c5ce7', '#a29bfe', '#00cec9', '#fd79a8', '#ffeaa7'
-                ],
-                borderWidth: 1,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
+                datasets: [{
+                    label: 'Inventory Value (KES)',
+                    data: [
+                        {% for category, data in category_analysis.items %}
+                        {{ data.total_value|default:0 }}{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        '#8b1a2b',   // burgundy
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#741423',   // burgundy-600
+                        '#c5a028',   // gold-500
+                        '#4a3b3f',   // ink-700
+                        '#5a0f1b',   // burgundy-700
+                        '#a8851f',   // gold-600
+                        '#a5233a',   // danger burgundy
+                        '#1e5a36'    // deep green
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value.toLocaleString();
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return 'KES ' + Number(context.parsed.y).toLocaleString();
+                            }
                         }
                     }
-                }
-            }
-        }
-    });
-    
-    // ABC Analysis Chart
-    const abcCtx = document.getElementById('abcAnalysisChart').getContext('2d');
-    const abcChart = new Chart(abcCtx, {
-        type: 'pie',
-        data: {
-            labels: ['A Class (High Value)', 'B Class (Medium Value)', 'C Class (Low Value)'],
-            datasets: [{
-                data: [
-                    {{ abc_summary.A.percentage_of_value|default:0 }},
-                    {{ abc_summary.B.percentage_of_value|default:0 }},
-                    {{ abc_summary.C.percentage_of_value|default:0 }}
-                ],
-                backgroundColor: ['#28a745', '#ffc107', '#6c757d'],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'right'
                 },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.parsed;
-                            return `${label}: ${value}% of total value`;
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return 'KES ' + Number(value).toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            maxRotation: 45,
+                            minRotation: 0
+                        },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // ============================================================
+    // ABC Analysis Pie — Winnas palette
+    // ============================================================
+    const abcCanvas = document.getElementById('abcAnalysisChart');
+    if (abcCanvas) {
+        const abcCtx = abcCanvas.getContext('2d');
+        new Chart(abcCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['A Class (High Value)', 'B Class (Medium Value)', 'C Class (Low Value)'],
+                datasets: [{
+                    data: [
+                        {{ abc_summary.A.percentage_of_value|default:0 }},
+                        {{ abc_summary.B.percentage_of_value|default:0 }},
+                        {{ abc_summary.C.percentage_of_value|default:0 }}
+                    ],
+                    backgroundColor: [
+                        '#2f7a4e',   // brand green — A class
+                        '#d4af37',   // gold — B class
+                        '#6b5a5f'    // ink-600 — C class
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                return `${label}: ${value}% of total value`;
+                            }
                         }
                     }
                 }
             }
-        }
-    });
-    
-    // Action functions
+        });
+    }
+
+    // ============================================================
+    // Action helpers (window scope for inline onclick)
+    // ============================================================
     window.createExpiryPromotion = function(productId) {
         if (confirm('Create promotional discount for this expiring product?')) {
-            // Implement promotion creation
             showToast('Promotional discount created for product', 'success');
         }
     };
-    
+
     window.createClearanceSale = function(productId) {
         if (confirm('Create clearance sale for this slow-moving product?')) {
-            // Implement clearance sale
             showToast('Clearance sale created for product', 'success');
         }
     };
-    
+
     window.createBundleOffer = function(productId) {
         if (confirm('Create bundle offer including this product?')) {
             const bundleWith = prompt('Enter product IDs to bundle with (comma-separated):');
@@ -623,29 +1206,53 @@ $(document).ready(function() {
             }
         }
     };
-    
+
+    // ============================================================
+    // Toast helper (vanilla JS)
+    // ============================================================
     function showToast(message, type = 'info') {
-        const toast = $(`
-            <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
-                <div class="d-flex">
-                    <div class="toast-body">${message}</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            </div>
-        `);
-        
-        const container = $('#toastContainer');
-        if (!container.length) {
-            $('body').append('<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>');
+        let container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
         }
-        $('#toastContainer').append(toast);
-        
-        const bsToast = new bootstrap.Toast(toast[0]);
+
+        const toast = document.createElement('div');
+        const colorMap = {
+            success: 'text-white bg-success',
+            danger: 'text-white bg-danger',
+            warning: 'text-white bg-warning',
+            info: 'text-white bg-info'
+        };
+        toast.className = `toast align-items-center ${colorMap[type] || 'text-white bg-info'} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${escapeHtml(message)}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
         bsToast.show();
-        
-        toast.on('hidden.bs.toast', function () {
-            $(this).remove();
+
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
         });
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 });
 </script>

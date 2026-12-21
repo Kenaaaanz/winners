@@ -2,26 +2,449 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}{{ product.name }} - Winners Cosmetics{% endblock %}
+{% block title %}{{ product.name }} - Winnas Cosmetics{% endblock %}
 
-{% block extra_css %}{% endblock %}
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PRODUCT HEADER
+       ============================================================ */
+    .product-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        border-radius: 16px;
+        padding: 2rem 2.25rem;
+        margin-bottom: 1.75rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 32px rgba(139, 26, 43, 0.28);
+    }
+    .product-header::after {
+        content: "";
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .product-header h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--gold-100);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.5rem;
+    }
+    .product-header p {
+        color: rgba(250, 240, 212, 0.92);
+        font-size: 0.92rem;
+        margin-bottom: 0.35rem;
+    }
+    .product-header p i { color: var(--gold-400); }
+
+    .product-image-lg {
+        width: 170px;
+        height: 170px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 3px solid var(--gold-400);
+        background: var(--pearl-50);
+        box-shadow: 0 6px 20px rgba(26, 20, 22, 0.28);
+    }
+    .product-image-placeholder {
+        width: 170px;
+        height: 170px;
+        border-radius: 12px;
+        border: 3px solid var(--gold-400);
+        background: var(--pearl-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-500);
+        font-size: 3rem;
+        box-shadow: 0 6px 20px rgba(26, 20, 22, 0.28);
+    }
+
+    /* Header buttons */
+    .product-header .btn-light {
+        background: rgba(250, 240, 212, 0.15);
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        color: var(--gold-100);
+        font-weight: 500;
+    }
+    .product-header .btn-light:hover,
+    .product-header .btn-light:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       STAT CARD (light)
+       ============================================================ */
+    .stat-card.light {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 10px;
+        padding: 0.85rem 0.75rem;
+        text-align: center;
+        margin-bottom: 0;
+    }
+    .stat-card.light .stat-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--burgundy-600);
+    }
+    .stat-card.light .stat-value.text-danger { color: var(--danger-color) !important; }
+    .stat-card.light .stat-value.text-warning { color: var(--gold-600) !important; }
+    .stat-card.light .stat-value.text-success { color: var(--success-color) !important; }
+    .stat-card.light .stat-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-600);
+        margin-top: 0.25rem;
+        font-weight: 500;
+    }
+
+    /* ============================================================
+       PROGRESS BAR
+       ============================================================ */
+    .progress {
+        background-color: var(--pearl-200);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--ink-900);
+    }
+    .progress-bar.bg-success { background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important; color: var(--gold-100); }
+    .progress-bar.bg-warning { background: var(--gold-gradient) !important; color: var(--ink-900); }
+    .progress-bar.bg-danger { background: var(--burgundy-gradient) !important; color: var(--gold-100); }
+
+    /* ============================================================
+       ALERTS
+       ============================================================ */
+    .alert {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-50);
+        color: var(--ink-800);
+        font-size: 0.88rem;
+        padding: 0.75rem 0.95rem;
+    }
+    .alert-warning { border-left: 4px solid var(--gold-400); }
+    .alert-danger { border-left: 4px solid var(--danger-color); }
+    .alert-info { border-left: 4px solid var(--burgundy-500); }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .table { color: var(--ink-800); font-size: 0.88rem; }
+    .table-sm td,
+    .table-sm th { padding: 0.5rem 0.6rem; }
+    .table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+        white-space: nowrap;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+    .table tbody td {
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .table tbody tr:hover td { background: var(--burgundy-50); }
+    .table .text-success { color: var(--success-color) !important; }
+    .table .text-danger { color: var(--danger-color) !important; }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.35rem 0.65rem;
+        font-weight: 600;
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* Profit badges */
+    .profit-badge {
+        padding: 0.3rem 0.65rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+    }
+    .profit-high { background: #e6f4ea; color: var(--success-color); border: 1px solid rgba(47, 122, 78, 0.3); }
+    .profit-medium { background: var(--gold-100); color: var(--gold-600); border: 1px solid rgba(212, 175, 55, 0.45); }
+    .profit-low { background: var(--burgundy-100); color: var(--burgundy-700); border: 1px solid rgba(139, 26, 43, 0.35); }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.4rem 1.35rem 1.25rem; }
+    .modal-footer {
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 0.9rem 1.35rem;
+    }
+    .form-label { color: var(--ink-700); font-weight: 500; font-size: 0.88rem; }
+    .form-control,
+    .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .form-control[readonly] {
+        background: var(--pearl-100);
+        color: var(--ink-700);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .product-header { padding: 1.5rem 1.5rem; }
+        .product-header h1 { font-size: 1.55rem; }
+        .product-image-lg,
+        .product-image-placeholder { width: 140px; height: 140px; }
+        .product-header .text-end { text-align: left !important; margin-top: 1.25rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .product-header { padding: 1.25rem 1.15rem; border-radius: 14px; }
+        .product-header h1 { font-size: 1.35rem; }
+        .product-image-lg,
+        .product-image-placeholder { width: 110px; height: 110px; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .stat-card.light .stat-value { font-size: 1.35rem; }
+        .table { font-size: 0.8rem; }
+        .table thead th { font-size: 0.68rem; }
+        .product-header .btn-group { width: 100%; }
+        .product-header .btn-group .btn { flex: 1; }
+    }
+
+    @media (max-width: 575.98px) {
+        .product-header { padding: 1rem; }
+        .product-header h1 { font-size: 1.15rem; }
+        .product-header p { font-size: 0.82rem; }
+        .product-image-lg,
+        .product-image-placeholder { width: 90px; height: 90px; font-size: 2rem; }
+        .stat-card.light { padding: 0.65rem 0.5rem; }
+        .stat-card.light .stat-value { font-size: 1.15rem; }
+        .stat-card.light .stat-label { font-size: 0.65rem; }
+        .table { font-size: 0.75rem; }
+        .table thead th,
+        .table tbody td { padding: 0.4rem 0.35rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <!-- Product Header -->
 <div class="product-header">
-    <div class="row align-items-center">
+    <div class="row align-items-center g-3">
         <div class="col-md-2 text-center">
             {% if product.image %}
             <img src="{{ product.image.url }}" class="product-image-lg" alt="{{ product.name }}">
             {% else %}
-            <div class="product-image-lg bg-light d-flex align-items-center justify-content-center">
-                <i class="fas fa-box fa-4x text-muted"></i>
+            <div class="product-image-placeholder mx-auto">
+                <i class="fas fa-box"></i>
             </div>
             {% endif %}
         </div>
         <div class="col-md-6">
-            <h1 class="h2 mb-2">{{ product.name }}</h1>
-            <p class="mb-1">
+            <h1>{{ product.name }}</h1>
+            <p>
                 <i class="fas fa-barcode"></i> SKU: {{ product.sku }}
                 {% if product.barcode %}
                 <span class="ms-3">
@@ -38,7 +461,7 @@
                 {% endif %}
             </p>
         </div>
-        <div class="col-md-4 text-end">
+        <div class="col-md-4 text-md-end">
             <div class="btn-group">
                 <a href="{% url 'product_update' product.pk %}" class="btn btn-light">
                     <i class="fas fa-edit"></i> Edit
@@ -46,7 +469,7 @@
                 <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="btn btn-light">
                     <i class="fas fa-shopping-cart"></i> Sell
                 </a>
-                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -72,18 +495,18 @@
     </div>
 </div>
 
-<div class="row">
+<div class="row g-3">
     <!-- Left Column: Product Info & Stats -->
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <!-- Stock Status -->
-        <div class="card">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-boxes"></i> Stock Information
                 </h5>
             </div>
             <div class="card-body">
-                <div class="row text-center mb-3">
+                <div class="row g-2 mb-3">
                     <div class="col-6">
                         <div class="stat-card light">
                             <div class="stat-value {% if product.quantity == 0 %}text-danger{% elif product.is_low_stock %}text-warning{% else %}text-success{% endif %}">
@@ -99,20 +522,20 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="progress mb-3" style="height: 20px;">
                     {% with stock_percentage=product.quantity|divide:product.reorder_quantity|multiply:100 %}
-                    <div class="progress-bar {% if product.quantity == 0 %}bg-danger{% elif product.is_low_stock %}bg-warning{% else %}bg-success{% endif %}" 
+                    <div class="progress-bar {% if product.quantity == 0 %}bg-danger{% elif product.is_low_stock %}bg-warning{% else %}bg-success{% endif %}"
                          style="width: {{ stock_percentage }}%;">
                         {{ product.quantity }} / {{ product.reorder_quantity }}
                     </div>
                     {% endwith %}
                 </div>
-                
+
                 {% if product.is_low_stock %}
                 <div class="alert alert-warning">
                     <i class="fas fa-exclamation-triangle"></i>
-                    <strong>Low Stock Alert!</strong> 
+                    <strong>Low Stock Alert!</strong>
                     Current stock ({{ product.quantity }}) is below reorder threshold ({{ product.low_stock_threshold }}).
                     {% if product.supplier %}
                     <br>Supplier: {{ product.supplier.name }}
@@ -124,7 +547,7 @@
                     <strong>Out of Stock!</strong> This product needs immediate restocking.
                 </div>
                 {% endif %}
-                
+
                 {% if product.expiry_date %}
                 <div class="alert {% if product.is_expired %}alert-danger{% elif product.is_expiring_soon %}alert-warning{% else %}alert-info{% endif %}">
                     <i class="fas fa-calendar"></i>
@@ -136,22 +559,22 @@
                     {% endif %}
                 </div>
                 {% endif %}
-                
+
                 {% if product.batch_number %}
-                <p><strong>Batch Number:</strong> {{ product.batch_number }}</p>
+                <p class="mb-0"><strong>Batch Number:</strong> {{ product.batch_number }}</p>
                 {% endif %}
             </div>
         </div>
-        
+
         <!-- Pricing -->
-        <div class="card mt-3">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-money-bill-wave"></i> Pricing Information
                 </h5>
             </div>
             <div class="card-body">
-                <table class="table table-sm">
+                <table class="table table-sm mb-0">
                     <tr>
                         <td>Cost Price:</td>
                         <td class="text-end">KES {{ product.cost_price|floatformat:2 }}</td>
@@ -183,9 +606,9 @@
                 </table>
             </div>
         </div>
-        
+
         <!-- Quick Actions -->
-        <div class="card mt-3">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-bolt"></i> Quick Actions
@@ -209,10 +632,10 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Right Column: History & Details -->
-    <div class="col-md-8">
-        <div class="card">
+    <div class="col-lg-8">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-info-circle"></i> Product Details
@@ -221,15 +644,19 @@
             <div class="card-body">
                 {% if product.description %}
                 <div class="mb-4">
-                    <h6>Description</h6>
-                    <p>{{ product.description|linebreaks }}</p>
+                    <h6 style="font-family:'Playfair Display',Georgia,serif; color: var(--ink-900); font-weight:600;">
+                        Description
+                    </h6>
+                    <p style="color: var(--ink-700);">{{ product.description|linebreaks }}</p>
                 </div>
                 {% endif %}
-                
-                <div class="row">
+
+                <div class="row g-3">
                     <div class="col-md-6">
-                        <h6>Product Information</h6>
-                        <table class="table table-sm">
+                        <h6 style="font-family:'Playfair Display',Georgia,serif; color: var(--ink-900); font-weight:600;">
+                            Product Information
+                        </h6>
+                        <table class="table table-sm mb-0">
                             <tr>
                                 <td>Type:</td>
                                 <td>{{ product.get_product_type_display }}</td>
@@ -259,8 +686,10 @@
                         </table>
                     </div>
                     <div class="col-md-6">
-                        <h6>Additional Information</h6>
-                        <table class="table table-sm">
+                        <h6 style="font-family:'Playfair Display',Georgia,serif; color: var(--ink-900); font-weight:600;">
+                            Additional Information
+                        </h6>
+                        <table class="table table-sm mb-0">
                             <tr>
                                 <td>Created:</td>
                                 <td>{{ product.created_at|date:"M d, Y" }}</td>
@@ -282,9 +711,9 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Recent Transactions -->
-        <div class="card mt-3">
+        <div class="info-card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-history"></i> Recent Stock Transactions
@@ -296,7 +725,7 @@
             <div class="card-body">
                 {% if transactions %}
                 <div class="table-responsive">
-                    <table class="table table-sm">
+                    <table class="table table-sm mb-0">
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -330,13 +759,13 @@
                     </table>
                 </div>
                 {% else %}
-                <p class="text-muted text-center">No recent transactions</p>
+                <p class="text-muted text-center mb-0">No recent transactions</p>
                 {% endif %}
             </div>
         </div>
-        
+
         <!-- Sales History -->
-        <div class="card mt-3">
+        <div class="info-card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-line"></i> Sales History
@@ -348,7 +777,7 @@
             <div class="card-body">
                 {% if sales_history %}
                 <div class="table-responsive">
-                    <table class="table table-sm">
+                    <table class="table table-sm mb-0">
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -378,7 +807,7 @@
                     </table>
                 </div>
                 {% else %}
-                <p class="text-muted text-center">No sales history</p>
+                <p class="text-muted text-center mb-0">No sales history</p>
                 {% endif %}
             </div>
         </div>
@@ -387,7 +816,7 @@
 
 <!-- Adjust Stock Modal -->
 <div class="modal fade" id="adjustStockModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Adjust Stock for {{ product.name }}</h5>
@@ -421,7 +850,7 @@
                             <option value="OTHER">Other</option>
                         </select>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-0">
                         <label class="form-label">Notes</label>
                         <textarea class="form-control" id="adjustmentNotes" rows="2"></textarea>
                     </div>
@@ -437,7 +866,7 @@
 
 <!-- Reorder Modal -->
 <div class="modal fade" id="reorderModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Reorder {{ product.name }}</h5>
@@ -452,24 +881,26 @@
                         <br>Supplier: {{ product.supplier.name }}
                         {% endif %}
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Reorder Quantity</label>
-                        <input type="number" class="form-control" 
-                               value="{{ product.reorder_quantity }}" 
+                        <input type="number" class="form-control"
+                               id="reorderQuantity"
+                               value="{{ product.reorder_quantity }}"
                                min="1" required>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Unit Cost</label>
-                        <input type="number" class="form-control" 
-                               value="{{ product.cost_price|floatformat:2 }}" 
+                        <input type="number" class="form-control"
+                               id="reorderUnitCost"
+                               value="{{ product.cost_price|floatformat:2 }}"
                                step="0.01" min="0" required>
                     </div>
-                    
-                    <div class="mb-3">
+
+                    <div class="mb-0">
                         <label class="form-label">Notes</label>
-                        <textarea class="form-control" rows="3" 
+                        <textarea class="form-control" id="reorderNotes" rows="3"
                                   placeholder="Any special instructions for this order..."></textarea>
                     </div>
                 </form>
@@ -484,90 +915,141 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script>
-$(document).ready(function() {
-    // Adjust Stock Form Logic
-    $('#adjustmentType').on('change', function() {
-        const type = $(this).val();
-        const currentStock = {{ product.quantity }};
-        
-        if (type === 'SET') {
-            $('#adjustmentQuantity').val(currentStock);
-        } else if (type === 'ADD') {
-            $('#adjustmentQuantity').val(1);
-        }
-    });
-    
+(function() {
+    // ============================================================
+    // Adjust Stock — update quantity input based on type
+    // ============================================================
+    const adjustmentType = document.getElementById('adjustmentType');
+    const adjustmentQuantity = document.getElementById('adjustmentQuantity');
+    const currentStock = {{ product.quantity|default:0 }};
+
+    if (adjustmentType && adjustmentQuantity) {
+        adjustmentType.addEventListener('change', function() {
+            const type = this.value;
+            if (type === 'SET') {
+                adjustmentQuantity.value = currentStock;
+            } else if (type === 'ADD') {
+                adjustmentQuantity.value = 1;
+            }
+        });
+    }
+
+    // ============================================================
     // Save Stock Adjustment
-    $('#saveAdjustment').on('click', function() {
-        const type = $('#adjustmentType').val();
-        const quantity = parseInt($('#adjustmentQuantity').val());
-        const reason = $('#adjustmentReason').val();
-        const notes = $('#adjustmentNotes').val();
-        
-        if (quantity <= 0) {
-            alert('Quantity must be greater than 0');
-            return;
-        }
-        
-        $.ajax({
-            url: '{% url "product_detail" product.pk %}',
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': getCSRFToken(),
-                'Content-Type': 'application/json'
-            },
-            data: JSON.stringify({
-                action: 'adjust_stock',
-                type: type,
-                quantity: quantity,
-                reason: reason,
-                notes: notes
-            }),
-            success: function(response) {
-                if (response.success) {
+    // ============================================================
+    const saveAdjustmentBtn = document.getElementById('saveAdjustment');
+    if (saveAdjustmentBtn) {
+        saveAdjustmentBtn.addEventListener('click', function() {
+            const type = adjustmentType ? adjustmentType.value : 'ADD';
+            const quantity = parseInt(adjustmentQuantity ? adjustmentQuantity.value : 0, 10);
+            const reasonEl = document.getElementById('adjustmentReason');
+            const notesEl = document.getElementById('adjustmentNotes');
+            const reason = reasonEl ? reasonEl.value : '';
+            const notes = notesEl ? notesEl.value : '';
+
+            if (!quantity || quantity <= 0) {
+                alert('Quantity must be greater than 0');
+                return;
+            }
+
+            const originalText = this.innerHTML;
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            fetch('{% url "product_detail" product.pk %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'adjust_stock',
+                    type: type,
+                    quantity: quantity,
+                    reason: reason,
+                    notes: notes
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
                     location.reload();
                 } else {
-                    alert(response.error);
+                    alert(data.error || 'Failed to adjust stock.');
+                    saveAdjustmentBtn.disabled = false;
+                    saveAdjustmentBtn.innerHTML = originalText;
                 }
-            }
+            })
+            .catch(error => {
+                console.error('Adjustment error:', error);
+                alert('Network error while adjusting stock.');
+                saveAdjustmentBtn.disabled = false;
+                saveAdjustmentBtn.innerHTML = originalText;
+            });
         });
-    });
-    
-    // Create Reorder
-    $('#createReorder').on('click', function() {
-        const quantity = parseInt($('#reorderForm input[type="number"]').first().val());
-        const unitCost = parseFloat($('#reorderForm input[type="number"]').last().val());
-        const notes = $('#reorderForm textarea').val();
-        
-        if (quantity <= 0 || unitCost <= 0) {
-            alert('Please enter valid quantity and unit cost');
-            return;
-        }
-        
-        $.ajax({
-            url: '{% url "purchase_order_create" %}',
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': getCSRFToken(),
-                'Content-Type': 'application/json'
-            },
-            data: JSON.stringify({
-                product_id: {{ product.id }},
-                quantity: quantity,
-                unit_cost: unitCost,
-                notes: notes
-            }),
-            success: function(response) {
-                if (response.success) {
-                    window.location.href = response.redirect_url;
+    }
+
+    // ============================================================
+    // Create Reorder (Purchase Order)
+    // ============================================================
+    const createReorderBtn = document.getElementById('createReorder');
+    if (createReorderBtn) {
+        createReorderBtn.addEventListener('click', function() {
+            const qtyEl = document.getElementById('reorderQuantity');
+            const costEl = document.getElementById('reorderUnitCost');
+            const notesEl = document.getElementById('reorderNotes');
+
+            const quantity = parseInt(qtyEl ? qtyEl.value : 0, 10);
+            const unitCost = parseFloat(costEl ? costEl.value : 0);
+            const notes = notesEl ? notesEl.value : '';
+
+            if (!quantity || quantity <= 0 || !unitCost || unitCost <= 0) {
+                alert('Please enter valid quantity and unit cost');
+                return;
+            }
+
+            const originalText = this.innerHTML;
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+            fetch('{% url "purchase_order_create" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    product_id: {{ product.id }},
+                    quantity: quantity,
+                    unit_cost: unitCost,
+                    notes: notes
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    } else {
+                        location.reload();
+                    }
                 } else {
-                    alert(response.error);
+                    alert(data.error || 'Failed to create purchase order.');
+                    createReorderBtn.disabled = false;
+                    createReorderBtn.innerHTML = originalText;
                 }
-            }
+            })
+            .catch(error => {
+                console.error('Reorder error:', error);
+                alert('Network error while creating purchase order.');
+                createReorderBtn.disabled = false;
+                createReorderBtn.innerHTML = originalText;
+            });
         });
-    });
-    
+    }
+
     function getCSRFToken() {
         const name = 'csrftoken';
         let cookieValue = null;
@@ -583,6 +1065,6 @@ $(document).ready(function() {
         }
         return cookieValue;
     }
-});
+})();
 </script>
 {% endblock %}

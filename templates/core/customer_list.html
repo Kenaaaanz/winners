@@ -2,41 +2,458 @@
 {% load widget_tweaks %}
 {% load custom_filters %}
 
-{% block title %}Customers - Winners Cosmetics{% endblock %}
+{% block title %}Customers - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PAGE HEADER
+       ============================================================ */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .page-head h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-head h1 i { color: var(--gold-500); }
+    .page-head .head-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+    .info-card .card-body { padding: 0; }
+
+    /* ============================================================
+       TABLE
+       ============================================================ */
+    .customers-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.88rem;
+    }
+    .customers-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.85rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+    }
+    .customers-table tbody td {
+        padding: 0.85rem 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .customers-table tbody tr:hover td { background: var(--burgundy-50); }
+    .customers-table tbody tr:last-child td { border-bottom: none; }
+    .customers-table h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin: 0;
+    }
+    .customers-table .text-muted { color: var(--ink-600) !important; font-size: 0.78rem; }
+    .customers-table .text-success { color: var(--success-color) !important; font-weight: 700; }
+
+    /* ============================================================
+       CUSTOMER AVATAR
+       ============================================================ */
     .customer-avatar {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
-        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        background: var(--burgundy-gradient);
+        border: 2px solid var(--gold-400);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-weight: bold;
+        color: var(--gold-100);
+        font-weight: 700;
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(139, 26, 43, 0.25);
     }
+
+    /* ============================================================
+       MEMBERSHIP BADGES — brand-mapped
+       ============================================================ */
     .membership-badge {
-        padding: 3px 8px;
+        display: inline-block;
+        padding: 0.3rem 0.65rem;
         border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 500;
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border: 1px solid;
+        white-space: nowrap;
     }
-    .membership-regular { background-color: #e3f2fd; color: #1976d2; }
-    .membership-silver { background-color: #f5f5f5; color: #757575; }
-    .membership-gold { background-color: #fff3e0; color: #f57c00; }
-    .membership-platinum { background-color: #e8eaf6; color: #3f51b5; }
-    .membership-vip { background-color: #fce4ec; color: #c2185b; }
+    .membership-regular {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+        border-color: rgba(74, 59, 63, 0.25);
+    }
+    .membership-silver {
+        background: var(--pearl-100);
+        color: var(--ink-600);
+        border-color: rgba(139, 122, 127, 0.3);
+    }
+    .membership-gold {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.55);
+    }
+    .membership-platinum {
+        background: linear-gradient(135deg, #f0f0f0 0%, #d8d8d8 100%);
+        color: var(--ink-800);
+        border-color: rgba(139, 122, 127, 0.4);
+    }
+    .membership-vip {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-color: var(--burgundy-600);
+    }
+    /* Fallback for unknown types */
+    .membership-other {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+        border-color: rgba(74, 59, 63, 0.25);
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-group-sm > .btn,
+    .btn-sm {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    .pagination { gap: 0.3rem; flex-wrap: wrap; }
+    .pagination .page-link {
+        color: var(--burgundy-600);
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 8px !important;
+        padding: 0.45rem 0.75rem;
+        font-weight: 500;
+        min-width: 38px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+    .pagination .page-link:hover {
+        background: var(--burgundy-50);
+        color: var(--burgundy-700);
+        border-color: var(--gold-400);
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       STAT CARDS
+       ============================================================ */
+    .stat-card {
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        color: var(--gold-100);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.10);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.18);
+    }
+    .stat-card h6 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    .stat-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.01em;
+    }
+    .stat-card.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .stat-card.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .stat-card.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .stat-card.bg-warning h6,
+    .stat-card.bg-warning h2 { color: var(--ink-900) !important; }
+    .stat-card.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state p { margin-bottom: 1rem; }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.4rem 1.35rem 1.25rem; }
+    .form-label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+    }
+    .form-control,
+    .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .page-head h1 { font-size: 1.5rem; }
+        .customers-table thead th,
+        .customers-table tbody td { padding: 0.7rem 0.55rem; font-size: 0.82rem; }
+        .customers-table thead th { font-size: 0.68rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-head .head-actions { width: 100%; }
+        .page-head .head-actions .btn { flex: 1; }
+        .customers-table thead th,
+        .customers-table tbody td { padding: 0.6rem 0.45rem; font-size: 0.78rem; }
+        .customers-table thead th { font-size: 0.62rem; }
+        .customer-avatar { width: 36px; height: 36px; font-size: 0.72rem; }
+        .stat-card h2 { font-size: 1.3rem; }
+        .stat-card { padding: 1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .page-head h1 { font-size: 1.3rem; }
+        .customers-table thead th,
+        .customers-table tbody td { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .customers-table thead th { font-size: 0.58rem; letter-spacing: 0.02em; }
+        .customer-avatar { width: 32px; height: 32px; font-size: 0.65rem; }
+        .stat-card h2 { font-size: 1.15rem; }
+        .stat-card { padding: 0.85rem; border-radius: 12px; }
+        .stat-card h6 { font-size: 0.64rem; letter-spacing: 0.1em; }
+        .membership-badge { font-size: 0.6rem; padding: 0.25rem 0.5rem; }
+        .btn-group-sm > .btn,
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .stat-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stat-card,
+        .stat-card:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3">
+<div class="page-head">
+    <h1>
         <i class="fas fa-users"></i> Customers
     </h1>
-    <div>
+    <div class="head-actions">
         <a href="{% url 'customer_create' %}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Add New Customer
         </a>
@@ -48,7 +465,7 @@
 
 <!-- Filter Modal -->
 <div class="modal fade" id="filterModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Filter Customers</h5>
@@ -86,10 +503,10 @@
 </div>
 
 <!-- Customers Table -->
-<div class="card">
+<div class="info-card">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table customers-table mb-0">
                 <thead>
                     <tr>
                         <th>Customer</th>
@@ -104,12 +521,12 @@
                     {% for customer in customers %}
                     <tr>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="customer-avatar me-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="customer-avatar">
                                     {{ customer.first_name.0 }}{{ customer.last_name.0 }}
                                 </div>
                                 <div>
-                                    <h6 class="mb-0">{{ customer.full_name }}</h6>
+                                    <h6>{{ customer.full_name }}</h6>
                                     <small class="text-muted">ID: {{ customer.customer_id|truncatechars:8 }}</small>
                                 </div>
                             </div>
@@ -131,7 +548,7 @@
                             <small class="text-muted">{{ customer.loyalty_points }} points</small>
                         </td>
                         <td>
-                            <span class="text-success fw-bold">KES {{ customer.total_spent|floatformat:2 }}</span>
+                            <span class="text-success">KES {{ customer.total_spent|floatformat:2 }}</span>
                             <br>
                             <small class="text-muted">{{ customer.purchase_count }} purchases</small>
                         </td>
@@ -146,13 +563,13 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-outline-primary">
+                                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{% url 'customer_update' customer.pk %}" class="btn btn-outline-secondary">
+                                <a href="{% url 'customer_update' customer.pk %}" class="btn btn-outline-secondary" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-outline-success">
+                                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-outline-success" title="New Sale">
                                     <i class="fas fa-shopping-cart"></i>
                                 </a>
                             </div>
@@ -160,9 +577,9 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" class="text-center py-4">
-                            <div class="text-muted">
-                                <i class="fas fa-users fa-2x mb-3"></i>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
                                 <p>No customers found</p>
                                 <a href="{% url 'customer_create' %}" class="btn btn-primary">
                                     <i class="fas fa-plus"></i> Add Your First Customer
@@ -174,24 +591,24 @@
                 </tbody>
             </table>
         </div>
-        
+
         <!-- Pagination -->
         {% if is_paginated %}
-        <nav aria-label="Page navigation" class="mt-3">
-            <ul class="pagination justify-content-center">
+        <nav aria-label="Page navigation" class="mt-3 px-3 pb-3">
+            <ul class="pagination justify-content-center mb-0">
                 {% if page_obj.has_previous %}
                 <li class="page-item">
-                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}" aria-label="First">
                         <i class="fas fa-angle-double-left"></i>
                     </a>
                 </li>
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}" aria-label="Previous">
                         <i class="fas fa-angle-left"></i>
                     </a>
                 </li>
                 {% endif %}
-                
+
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
                     <li class="page-item active">
@@ -203,15 +620,15 @@
                     </li>
                     {% endif %}
                 {% endfor %}
-                
+
                 {% if page_obj.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}" aria-label="Next">
                         <i class="fas fa-angle-right"></i>
                     </a>
                 </li>
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if membership %}&membership={{ membership }}{% endif %}" aria-label="Last">
                         <i class="fas fa-angle-double-right"></i>
                     </a>
                 </li>
@@ -223,70 +640,61 @@
 </div>
 
 <!-- Stats Cards -->
-<div class="row mt-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h6 class="card-title">Total Customers</h6>
-                <h2 class="mb-0">{{ page_obj.paginator.count }}</h2>
-            </div>
+<div class="row g-3 mt-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-primary">
+            <h6>Total Customers</h6>
+            <h2>{{ page_obj.paginator.count }}</h2>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h6 class="card-title">Active Customers</h6>
-                <h2 class="mb-0">
-                    {% with active_count=customers.count %}
-                        {{ active_count }}
-                    {% endwith %}
-                </h2>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-success">
+            <h6>Active Customers</h6>
+            <h2>{{ customers|length }}</h2>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <h6 class="card-title">Premium Members</h6>
-                <h2 class="mb-0">
-                    {% with premium_count=customers|filter_by_membership:"GOLD,PLATINUM,VIP"|length %}
-                        {{ premium_count }}
-                    {% endwith %}
-                </h2>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-warning">
+            <h6>Premium Members</h6>
+            <h2>{{ customers|filter_by_membership:"GOLD,PLATINUM,VIP"|length }}</h2>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6 class="card-title">Avg. Spend</h6>
-                <h2 class="mb-0">
-                    {% with premium_count=customers|filter_by_membership:"GOLD,PLATINUM,VIP"|length %}
-                        {{ premium_count }}
-                    {% endwith %}
-                </h2>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-info">
+            <h6>Avg. Spend</h6>
+            <h2>
+                {% if customers %}
+                    KES {{ customers|avg_spend|floatformat:2 }}
+                {% else %}
+                    KES 0.00
+                {% endif %}
+            </h2>
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script>
-$(document).ready(function() {
-    // Auto-submit filter form when filters change
-    $('select[name="membership"]').on('change', function() {
-        $('#filterForm').submit();
-    });
-    
-    // Search with debounce
-    let searchTimeout;
-    $('input[name="search"]').on('input', function() {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-            $('#filterForm').submit();
-        }, 500);
-    });
-});
+(function() {
+    // Auto-submit filter form on membership change
+    const membershipSelect = document.querySelector('select[name="membership"]');
+    const filterForm = document.getElementById('filterForm');
+
+    if (membershipSelect && filterForm) {
+        membershipSelect.addEventListener('change', () => filterForm.submit());
+    }
+
+    // Debounced search — submits after 500ms idle
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput && filterForm) {
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => filterForm.submit(), 500);
+        });
+    }
+})();
 </script>
 {% endblock %}

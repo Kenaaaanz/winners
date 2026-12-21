@@ -3,53 +3,695 @@
 {% load custom_filters %}
 {% get_product_counts as counts %}
 
-{% block title %}Products - Winners Cosmetics{% endblock %}
+{% block title %}Products - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
-    .product-card-list {
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        padding: 15px;
-        margin-bottom: 15px;
-        transition: transform 0.2s;
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
-    .product-card-list:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        border-color: #6c5ce7;
+
+    /* ============================================================
+       PAGE HEADER
+       ============================================================ */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
     }
-    .product-image {
-        width: 80px;
-        height: 80px;
+    .page-head h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-head h1 i { color: var(--gold-500); }
+    .page-head .head-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       STAT CARDS
+       ============================================================ */
+    .stat-card {
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        color: var(--gold-100);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.10);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.18);
+    }
+    .stat-card h6 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    .stat-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 0.15rem;
+        letter-spacing: 0.01em;
+    }
+    .stat-card small {
+        font-size: 0.78rem;
+        opacity: 0.88;
+        display: block;
+    }
+    .stat-card.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .stat-card.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .stat-card.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .stat-card.bg-warning h6,
+    .stat-card.bg-warning h2,
+    .stat-card.bg-warning small { color: var(--ink-900) !important; }
+    .stat-card.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+
+    /* ============================================================
+       PRODUCT TILES
+       ============================================================ */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1rem;
+    }
+
+    .product-tile {
+        position: relative;
+        display: block;
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        text-decoration: none;
+        color: inherit;
+        padding: 1rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        overflow: hidden;
+        outline: none;
+    }
+    .product-tile:hover,
+    .product-tile:focus {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(139, 26, 43, 0.18);
+        border-color: var(--burgundy-500);
+        color: inherit;
+    }
+    .product-tile:focus-visible {
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.55);
+    }
+
+    .tile-top {
+        display: flex;
+        gap: 0.85rem;
+        align-items: flex-start;
+        margin-bottom: 0.75rem;
+    }
+    .tile-img {
+        width: 72px;
+        height: 72px;
+        border-radius: 10px;
         object-fit: cover;
-        border-radius: 8px;
+        flex-shrink: 0;
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.2);
     }
-    .stock-badge {
-        padding: 3px 10px;
+    .tile-img-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-500);
+        font-size: 1.4rem;
+    }
+    .tile-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin: 0 0 0.25rem;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .tile-sku {
+        font-size: 0.74rem;
+        color: var(--ink-600);
+        letter-spacing: 0.02em;
+        margin-bottom: 0.35rem;
+    }
+    .tile-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+    }
+    .category-badge {
+        background: var(--pearl-200);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        padding: 0.15rem 0.55rem;
         border-radius: 20px;
-        font-size: 0.8rem;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+    .category-badge.brand {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .tile-price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 0.6rem;
+        padding-top: 0.5rem;
+        border-top: 1px dashed rgba(212, 175, 55, 0.25);
+    }
+    .tile-price {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+    }
+    .tile-price-label {
+        font-size: 0.68rem;
+        color: var(--ink-600);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .tile-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.3rem 0.65rem;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+    .stock-ok {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border: 1px solid rgba(47, 122, 78, 0.3);
+    }
+    .stock-low {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .stock-out {
+        background: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(139, 26, 43, 0.35);
+    }
+
+    .tile-actions {
+        display: flex;
+        gap: 0.3rem;
+    }
+    .tile-action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-50);
+        color: var(--ink-700);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .tile-action-btn:hover,
+    .tile-action-btn:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+        text-decoration: none;
+    }
+
+    /* ============================================================
+       FLOATING HOVER DETAIL PANEL
+       ============================================================ */
+    .product-hover-card {
+        position: fixed;
+        z-index: 1080;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        max-width: 340px;
+        width: max-content;
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        border-radius: 14px;
+        box-shadow:
+            0 22px 52px rgba(26, 20, 22, 0.24),
+            0 4px 10px rgba(26, 20, 22, 0.08);
+        padding: 1rem 1.1rem;
+        color: var(--ink-800);
+    }
+    .product-hover-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .product-hover-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gold-gradient);
+        border-radius: 14px 14px 0 0;
+    }
+    .hover-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        margin: 0 0 0.35rem;
+        letter-spacing: 0.01em;
+    }
+    .hover-sku {
+        font-size: 0.74rem;
+        color: var(--ink-600);
+        letter-spacing: 0.02em;
+        margin-bottom: 0.65rem;
+    }
+    .hover-divider {
+        border: none;
+        border-top: 1px dashed rgba(212, 175, 55, 0.4);
+        margin: 0.55rem 0;
+    }
+    .hover-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        padding: 0.18rem 0;
+    }
+    .hover-row .lbl {
+        color: var(--ink-600);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
         font-weight: 500;
     }
-    .stock-low { background-color: #fff3cd; color: #856404; }
-    .stock-out { background-color: #f8d7da; color: #721c24; }
-    .stock-ok { background-color: #d4edda; color: #155724; }
-    .category-badge {
-        background-color: #e3f2fd;
-        color: #1976d2;
-        padding: 2px 8px;
+    .hover-row .val {
+        color: var(--ink-900);
+        font-weight: 600;
+    }
+    .hover-row .val.price {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--burgundy-600);
+        font-size: 1.02rem;
+        font-weight: 700;
+    }
+    .hover-row .val.profit { color: var(--success-color); }
+    .hover-row .val.low { color: var(--gold-600); }
+    .hover-row .val.out { color: var(--burgundy-700); }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 3rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .empty-state p { margin-bottom: 1rem; }
+
+    /* ============================================================
+       LOW STOCK PANEL
+       ============================================================ */
+    .low-stock-panel {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-top: 1.75rem;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+    }
+    .low-stock-panel .panel-header {
+        background: var(--gold-gradient);
+        color: var(--ink-900);
+        padding: 0.95rem 1.25rem;
+    }
+    .low-stock-panel .panel-header h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.02rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+    .low-stock-panel .panel-body { padding: 1.25rem; }
+    .low-stock-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+    .low-stock-tile {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.35);
         border-radius: 10px;
-        font-size: 0.7rem;
+        padding: 0.85rem;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+    .low-stock-tile:hover {
+        border-color: var(--burgundy-500);
+        box-shadow: 0 4px 12px rgba(139, 26, 43, 0.12);
+        transform: translateY(-2px);
+    }
+    .low-stock-tile .name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.35rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.2em;
+    }
+    .low-stock-tile .qty {
+        color: var(--burgundy-600);
+        font-weight: 600;
+        font-size: 0.82rem;
+        margin-bottom: 0.5rem;
+    }
+    .low-stock-tile .view-link {
+        font-size: 0.75rem;
+        color: var(--burgundy-600);
+        text-decoration: none;
+        font-weight: 600;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease;
+    }
+    .low-stock-tile .view-link:hover {
+        border-bottom-color: var(--burgundy-600);
+        color: var(--burgundy-700);
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-warning {
+        color: var(--gold-600);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-warning:hover,
+    .btn-outline-warning:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    .pagination { gap: 0.3rem; flex-wrap: wrap; }
+    .pagination .page-link {
+        color: var(--burgundy-600);
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 8px !important;
+        padding: 0.45rem 0.75rem;
+        font-weight: 500;
+        min-width: 38px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+    .pagination .page-link:hover {
+        background: var(--burgundy-50);
+        color: var(--burgundy-700);
+        border-color: var(--gold-400);
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       MODAL & FORMS
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.5rem 1.35rem 1.25rem; }
+    .form-label { color: var(--ink-700); font-weight: 500; font-size: 0.88rem; }
+    .form-control,
+    .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .page-head h1 { font-size: 1.5rem; }
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .product-hover-card { max-width: 300px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-head .head-actions { width: 100%; }
+        .page-head .head-actions .btn { flex: 1; }
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+        .stat-card h2 { font-size: 1.3rem; }
+        .stat-card { padding: 1rem; }
+
+        /* Hide floating hover panel on touch devices (no hover) */
+        .product-hover-card { display: none; }
+    }
+
+    @media (max-width: 575.98px) {
+        .page-head h1 { font-size: 1.3rem; }
+        .products-grid { grid-template-columns: 1fr; }
+        .tile-top { gap: 0.65rem; }
+        .tile-img { width: 60px; height: 60px; }
+        .stat-card h2 { font-size: 1.15rem; }
+        .low-stock-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .product-hover-card { display: none !important; }
+        .btn { min-height: 44px; }
+        .tile-action-btn { width: 38px; height: 38px; }
+        .product-tile:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .product-tile,
+        .product-tile:hover,
+        .stat-card,
+        .stat-card:hover,
+        .product-hover-card { transition: none !important; transform: none !important; }
+        .product-hover-card { opacity: 1 !important; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3">
+<div class="page-head">
+    <h1>
         <i class="fas fa-box"></i> Products Inventory
     </h1>
-    <div>
+    <div class="head-actions">
         <a href="{% url 'product_create' %}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Add New Product
         </a>
@@ -67,7 +709,7 @@
 
 <!-- Filter Modal -->
 <div class="modal fade" id="filterModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Filter Products</h5>
@@ -75,57 +717,46 @@
             </div>
             <div class="modal-body">
                 <form method="GET" id="filterForm">
-                    <div class="row">
+                    <div class="row g-3">
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Search</label>
-                                <input type="text" class="form-control" name="search" value="{{ search_query }}" 
-                                       placeholder="Search by name, SKU, or barcode">
-                            </div>
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" name="search" value="{{ search_query }}"
+                                   placeholder="Search by name, SKU, or barcode">
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Stock Status</label>
-                                <select class="form-select" name="stock_status">
-                                    <option value="">All Stock</option>
-                                    <option value="low" {% if stock_status == 'low' %}selected{% endif %}>Low Stock</option>
-                                    <option value="out" {% if stock_status == 'out' %}selected{% endif %}>Out of Stock</option>
-                                    <option value="in" {% if stock_status == 'in' %}selected{% endif %}>In Stock</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Category</label>
-                                <select class="form-select" name="category">
-                                    <option value="">All Categories</option>
-                                    {% for category in categories %}
-                                    <option value="{{ category.id }}" {% if category_id == category.id %}selected{% endif %}>
-                                        {{ category.name }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+                            <label class="form-label">Stock Status</label>
+                            <select class="form-select" name="stock_status">
+                                <option value="">All Stock</option>
+                                <option value="low" {% if stock_status == 'low' %}selected{% endif %}>Low Stock</option>
+                                <option value="out" {% if stock_status == 'out' %}selected{% endif %}>Out of Stock</option>
+                                <option value="in" {% if stock_status == 'in' %}selected{% endif %}>In Stock</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Brand</label>
-                                <select class="form-select" name="brand">
-                                    <option value="">All Brands</option>
-                                    {% for brand in brands %}
-                                    <option value="{{ brand.id }}" {% if brand_id == brand.id %}selected{% endif %}>
-                                        {{ brand.name }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+                            <label class="form-label">Category</label>
+                            <select class="form-select" name="category">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if category_id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Brand</label>
+                            <select class="form-select" name="brand">
+                                <option value="">All Brands</option>
+                                {% for brand in brands %}
+                                <option value="{{ brand.id }}" {% if brand_id == brand.id %}selected{% endif %}>
+                                    {{ brand.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
                         </div>
                     </div>
-                    
-                    <div class="d-grid gap-2">
+
+                    <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-filter"></i> Apply Filters
                         </button>
@@ -140,148 +771,177 @@
 </div>
 
 <!-- Stats Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h6 class="card-title">Total Products</h6>
-                <h2 class="mb-0">{{ page_obj.paginator.count }}</h2>
-                <small>in inventory</small>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-primary">
+            <h6>Total Products</h6>
+            <h2>{{ page_obj.paginator.count }}</h2>
+            <small>in inventory</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h6 class="card-title">Active Products</h6>
-                <h2 class="mb-0">{{ counts.active }}</h2>
-                <small class="d-block">{{ counts.inactive }} inactive</small>
-                <small class="d-block">{{ counts.total }} total</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-success">
+            <h6>Active Products</h6>
+            <h2>{{ counts.active }}</h2>
+            <small>{{ counts.inactive }} inactive</small>
+            <small>{{ counts.total }} total</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <h6 class="card-title">Low Stock</h6>
-                <h2 class="mb-0">
-                    {% with low_stock_count=page_obj.object_list|filter_by_low_stock:True|length %}
-                        {{ low_stock_count }}
-                    {% endwith %}
-                </h2>
-                <small>needs reorder</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-warning">
+            <h6>Low Stock</h6>
+            <h2>
+                {% with low_stock_count=page_obj.object_list|filter_by_low_stock:True|length %}
+                    {{ low_stock_count }}
+                {% endwith %}
+            </h2>
+            <small>needs reorder</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6 class="card-title">Total Value</h6>
-                <h2 class="mb-0">
-                    {% with total_value=page_obj.object_list|sum:'total_value' %}
-                        KES {{ total_value|floatformat:2 }}
-                    {% endwith %}
-                </h2>
-                <small>at cost price</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-info">
+            <h6>Total Value</h6>
+            <h2>
+                {% with total_value=page_obj.object_list|sum:'total_value' %}
+                    KES {{ total_value|floatformat:2 }}
+                {% endwith %}
+            </h2>
+            <small>at cost price</small>
         </div>
     </div>
 </div>
 
-<!-- Products List -->
+<!-- Products Grid -->
+{% if page_obj %}
+<div class="products-grid" id="productsGrid">
+    {% for product in page_obj %}
+    <a href="{% url 'product_detail' product.pk %}"
+       class="product-tile"
+       data-product-id="{{ product.id }}"
+       data-name="{{ product.name }}"
+       data-sku="{{ product.sku }}"
+       data-barcode="{{ product.barcode|default:'' }}"
+       data-category="{{ product.category.name|default:'Uncategorized' }}"
+       data-brand="{{ product.brand.name|default:'' }}"
+       data-cost="{{ product.cost_price|floatformat:2 }}"
+       data-price="{{ product.selling_price|floatformat:2 }}"
+       data-quantity="{{ product.quantity }}"
+       data-reorder="{{ product.reorder_quantity }}"
+       data-total-value="{{ product.total_value|floatformat:2 }}"
+       data-margin="{{ product.profit_margin|floatformat:1 }}"
+       data-low="{% if product.is_low_stock %}1{% else %}0{% endif %}"
+       data-out="{% if product.quantity == 0 %}1{% else %}0{% endif %}">
+
+        <div class="tile-top">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="tile-img" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+                <div class="tile-img tile-img-placeholder">
+                    <i class="fas fa-box"></i>
+                </div>
+            {% endif %}
+            <div class="flex-grow-1 min-width-0">
+                <h3 class="tile-title">{{ product.name }}</h3>
+                <div class="tile-sku">SKU: {{ product.sku }}</div>
+                <div class="tile-badges">
+                    <span class="category-badge">{{ product.category.name|default:"Uncategorized" }}</span>
+                    {% if product.brand %}
+                        <span class="category-badge brand">{{ product.brand.name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tile-price-row">
+            <div>
+                <div class="tile-price-label">Selling Price</div>
+                <div class="tile-price">KES {{ product.selling_price|floatformat:2 }}</div>
+            </div>
+            <div class="text-end">
+                <div class="tile-price-label">Cost</div>
+                <div style="font-weight:600; color: var(--ink-800);">
+                    KES {{ product.cost_price|floatformat:2 }}
+                </div>
+            </div>
+        </div>
+
+        <div class="tile-footer">
+            <span class="stock-badge {% if product.quantity == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% else %}stock-ok{% endif %}">
+                {% if product.quantity == 0 %}
+                    <i class="fas fa-times-circle"></i> Out of Stock
+                {% elif product.is_low_stock %}
+                    <i class="fas fa-exclamation-triangle"></i> {{ product.quantity }} left
+                {% else %}
+                    <i class="fas fa-check-circle"></i> {{ product.quantity }} in stock
+                {% endif %}
+            </span>
+            <div class="tile-actions" onclick="event.preventDefault(); event.stopPropagation();">
+                <a href="{% url 'product_detail' product.pk %}" class="tile-action-btn" title="View details" onclick="event.stopPropagation();">
+                    <i class="fas fa-eye"></i>
+                </a>
+                <a href="{% url 'product_update' product.pk %}" class="tile-action-btn" title="Edit product" onclick="event.stopPropagation();">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="tile-action-btn" title="Add to POS" onclick="event.stopPropagation();">
+                    <i class="fas fa-cart-plus"></i>
+                </a>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="First">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Previous">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Next">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Last">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<!-- Empty State -->
 <div class="card">
     <div class="card-body">
-        {% if page_obj %}
-        <div class="list-group list-group-flush">
-            {% for product in page_obj %}
-            <a href="{% url 'product_detail' product.pk %}" class="list-group-item list-group-item-action p-0">
-                <div class="product-card-list">
-                    <div class="row align-items-center">
-                        <div class="col-md-1 text-center">
-                            {% if product.image %}
-                            <img src="{{ product.image.url }}" class="product-image" alt="{{ product.name }}">
-                            {% else %}
-                            <div class="product-image bg-light d-flex align-items-center justify-content-center">
-                                <i class="fas fa-box text-muted"></i>
-                            </div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-3">
-                            <h6 class="mb-1">{{ product.name }}</h6>
-                            <div class="d-flex flex-wrap gap-1 mb-1">
-                                <span class="category-badge">
-                                    {{ product.category.name|default:"Uncategorized" }}
-                                </span>
-                                {% if product.brand %}
-                                <span class="category-badge" style="background-color: #f3e5f5; color: #7b1fa2;">
-                                    {{ product.brand.name }}
-                                </span>
-                                {% endif %}
-                            </div>
-                            <small class="text-muted">
-                                SKU: {{ product.sku }}
-                                {% if product.barcode %}
-                                • Barcode: {{ product.barcode }}
-                                {% endif %}
-                            </small>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="mb-1">
-                                <small class="text-muted">Cost Price</small>
-                                <div>KES {{ product.cost_price|floatformat:2 }}</div>
-                            </div>
-                            <div>
-                                <small class="text-muted">Selling Price</small>
-                                <div class="text-success">KES {{ product.selling_price|floatformat:2 }}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="mb-1">
-                                <small class="text-muted">Current Stock</small>
-                                <div>
-                                    <span class="stock-badge {% if product.quantity == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% else %}stock-ok{% endif %}">
-                                        {{ product.quantity }} units
-                                    </span>
-                                </div>
-                            </div>
-                            <div>
-                                <small class="text-muted">Reorder At</small>
-                                <div>{{ product.reorder_quantity }} units</div>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="mb-1">
-                                <small class="text-muted">Stock Value</small>
-                                <div>KES {{ product.total_value|floatformat:2 }}</div>
-                            </div>
-                            <div>
-                                <small class="text-muted">Profit Margin</small>
-                                <div class="text-success">{{ product.profit_margin|floatformat:1 }}%</div>
-                            </div>
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <div class="btn-group">
-                                <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a href="{% url 'product_update' product.pk %}" class="btn btn-sm btn-outline-secondary">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="btn btn-sm btn-outline-success">
-                                    <i class="fas fa-cart-plus"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="text-center py-5">
-            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
             <h5>No Products Found</h5>
-            <p class="text-muted">
+            <p>
                 {% if search_query or category_id or brand_id or stock_status %}
                 Try changing your search or filters
                 {% else %}
@@ -290,7 +950,7 @@
             </p>
             {% if search_query or category_id or brand_id or stock_status %}
             <a href="{% url 'product_list' %}" class="btn btn-outline-primary">
-                Clear Filters
+                <i class="fas fa-times"></i> Clear Filters
             </a>
             {% else %}
             <a href="{% url 'product_create' %}" class="btn btn-primary">
@@ -298,87 +958,40 @@
             </a>
             {% endif %}
         </div>
-        {% endif %}
-        
-        <!-- Pagination -->
-        {% if page_obj.has_other_pages %}
-        <nav aria-label="Page navigation" class="mt-3">
-            <ul class="pagination justify-content-center">
-                {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">
-                        <i class="fas fa-angle-double-left"></i>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">
-                        <i class="fas fa-angle-left"></i>
-                    </a>
-                </li>
-                {% endif %}
-                
-                {% for num in page_obj.paginator.page_range %}
-                    {% if page_obj.number == num %}
-                    <li class="page-item active">
-                        <span class="page-link">{{ num }}</span>
-                    </li>
-                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">{{ num }}</a>
-                    </li>
-                    {% endif %}
-                {% endfor %}
-                
-                {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">
-                        <i class="fas fa-angle-right"></i>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">
-                        <i class="fas fa-angle-double-right"></i>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
     </div>
 </div>
+{% endif %}
 
 <!-- Low Stock Warning -->
 {% with low_stock_products=page_obj.object_list|filter_by_low_stock:True %}
     {% if low_stock_products and not stock_status %}
-    <div class="card border-warning mt-4">
-        <div class="card-header bg-warning text-dark">
-            <h5 class="card-title mb-0">
+    <div class="low-stock-panel">
+        <div class="panel-header">
+            <h5>
                 <i class="fas fa-exclamation-triangle"></i> Low Stock Alert
             </h5>
         </div>
-        <div class="card-body">
-            <p class="mb-3">The following products are running low on stock:</p>
-            <div class="row">
+        <div class="panel-body">
+            <p class="mb-3" style="color: var(--ink-700);">
+                The following products are running low on stock:
+            </p>
+            <div class="low-stock-grid">
                 {% for product in low_stock_products|slice:":6" %}
-                <div class="col-md-2">
-                    <div class="card border-warning">
-                        <div class="card-body text-center">
-                            <h6 class="card-title">{{ product.name|truncatechars:20 }}</h6>
-                            <div class="text-danger mb-2">
-                                <i class="fas fa-exclamation-circle"></i>
-                                {{ product.quantity }} left
-                            </div>
-                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-warning">
-                                View
-                            </a>
-                        </div>
+                <div class="low-stock-tile">
+                    <div class="name">{{ product.name|truncatechars:20 }}</div>
+                    <div class="qty">
+                        <i class="fas fa-exclamation-circle"></i> {{ product.quantity }} left
                     </div>
+                    <a href="{% url 'product_detail' product.pk %}" class="view-link">
+                        View &rarr;
+                    </a>
                 </div>
                 {% endfor %}
             </div>
             {% if low_stock_products|length > 6 %}
             <div class="text-center mt-3">
                 <a href="{% url 'low_stock' %}" class="btn btn-outline-warning">
+                    <i class="fas fa-list"></i>
                     View All {{ low_stock_products|length }} Low Stock Items
                 </a>
             </div>
@@ -387,88 +1000,174 @@
     </div>
     {% endif %}
 {% endwith %}
+
+<!-- Floating hover detail panel (hidden by default, positioned by JS) -->
+<div class="product-hover-card" id="productHoverCard" aria-hidden="true">
+    <div class="hover-title" id="hoverTitle"></div>
+    <div class="hover-sku" id="hoverSku"></div>
+    <div class="hover-row">
+        <span class="lbl">Category</span>
+        <span class="val" id="hoverCategory"></span>
+    </div>
+    <div class="hover-row" id="hoverBrandRow" style="display:none;">
+        <span class="lbl">Brand</span>
+        <span class="val" id="hoverBrand"></span>
+    </div>
+    <div class="hover-row">
+        <span class="lbl">Barcode</span>
+        <span class="val" id="hoverBarcode"></span>
+    </div>
+    <hr class="hover-divider">
+    <div class="hover-row">
+        <span class="lbl">Cost Price</span>
+        <span class="val" id="hoverCost"></span>
+    </div>
+    <div class="hover-row">
+        <span class="lbl">Selling Price</span>
+        <span class="val price" id="hoverPrice"></span>
+    </div>
+    <div class="hover-row">
+        <span class="lbl">Profit Margin</span>
+        <span class="val profit" id="hoverMargin"></span>
+    </div>
+    <hr class="hover-divider">
+    <div class="hover-row">
+        <span class="lbl">Stock</span>
+        <span class="val" id="hoverQuantity"></span>
+    </div>
+    <div class="hover-row">
+        <span class="lbl">Reorder At</span>
+        <span class="val" id="hoverReorder"></span>
+    </div>
+    <div class="hover-row">
+        <span class="lbl">Stock Value</span>
+        <span class="val" id="hoverValue"></span>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script>
-$(document).ready(function() {
-    // Auto-submit filter form when filters change
-    $('select[name="stock_status"], select[name="category"], select[name="brand"]').on('change', function() {
-        $('#filterForm').submit();
-    });
-    
-    // Search with debounce
-    let searchTimeout;
-    $('input[name="search"]').on('input', function() {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-            $('#filterForm').submit();
-        }, 500);
-    });
-    
-    // Quick add to cart
-    $('.btn-outline-success').on('click', function(e) {
-        e.preventDefault();
-        const productId = $(this).data('product-id');
-        if (productId) {
-            // Add to cart via AJAX
-            $.ajax({
-                url: '/pos/cart/add/',
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCSRFToken(),
-                    'Content-Type': 'application/json'
-                },
-                data: JSON.stringify({
-                    product_id: productId,
-                    quantity: 1
-                }),
-                success: function(response) {
-                    if (response.success) {
-                        showToast('Product added to cart', 'success');
-                    } else {
-                        showToast(response.error, 'error');
-                    }
-                }
-            });
-        }
-    });
-    
-    function getCSRFToken() {
-        const name = 'csrftoken';
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
-    
-    function showToast(message, type) {
-        // Create and show toast notification
-        const toast = $(`
-            <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
-                <div class="d-flex">
-                    <div class="toast-body">${message}</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            </div>
-        `);
-        
-        $('body').append(toast);
-        const bsToast = new bootstrap.Toast(toast[0]);
-        bsToast.show();
-        
-        toast.on('hidden.bs.toast', function() {
-            $(this).remove();
+(function() {
+    // ============================================================
+    // Floating hover detail panel
+    // ============================================================
+    const hoverCard = document.getElementById('productHoverCard');
+    const tiles = document.querySelectorAll('.product-tile');
+
+    // Only enable on devices with a real hover pointer
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (hoverCard && canHover) {
+        tiles.forEach(tile => {
+            tile.addEventListener('mouseenter', () => populateHover(tile));
+            tile.addEventListener('mousemove', (e) => positionHover(e));
+            tile.addEventListener('mouseleave', hideHover);
+            tile.addEventListener('focus', () => populateHover(tile));
+            tile.addEventListener('blur', hideHover);
         });
     }
-});
+
+    function populateHover(tile) {
+        const d = tile.dataset;
+
+        text('hoverTitle', d.name || '—');
+        text('hoverSku', d.sku ? ('SKU: ' + d.sku) : '');
+
+        text('hoverCategory', d.category || 'Uncategorized');
+
+        if (d.brand) {
+            show('hoverBrandRow');
+            text('hoverBrand', d.brand);
+        } else {
+            hide('hoverBrandRow');
+        }
+
+        text('hoverBarcode', d.barcode || '—');
+
+        text('hoverCost', 'KES ' + (d.cost || '0.00'));
+        text('hoverPrice', 'KES ' + (d.price || '0.00'));
+        text('hoverMargin', (d.margin || '0.0') + '%');
+
+        // Stock styling depends on out/low
+        const qtyEl = document.getElementById('hoverQuantity');
+        const qty = parseInt(d.quantity, 10);
+        if (qtyEl) {
+            qtyEl.classList.remove('low', 'out', 'profit');
+            if (d.out === '1' || qty === 0) {
+                qtyEl.classList.add('out');
+                qtyEl.textContent = 'Out of stock';
+            } else if (d.low === '1') {
+                qtyEl.classList.add('low');
+                qtyEl.textContent = qty + ' units (low)';
+            } else {
+                qtyEl.textContent = qty + ' units';
+            }
+        }
+
+        text('hoverReorder', (d.reorder || '0') + ' units');
+        text('hoverValue', 'KES ' + (d.totalValue || '0.00'));
+
+        hoverCard.classList.add('visible');
+        hoverCard.setAttribute('aria-hidden', 'false');
+    }
+
+    function positionHover(e) {
+        if (!hoverCard || !hoverCard.classList.contains('visible')) return;
+
+        const offset = 16;
+        const cardRect = hoverCard.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        let left = e.clientX + offset;
+        let top = e.clientY + offset;
+
+        // Flip left if it would overflow the right edge
+        if (left + cardRect.width > vw - 12) {
+            left = e.clientX - cardRect.width - offset;
+        }
+        // Flip up if it would overflow the bottom edge
+        if (top + cardRect.height > vh - 12) {
+            top = e.clientY - cardRect.height - offset;
+        }
+        // Clamp to viewport
+        if (left < 12) left = 12;
+        if (top < 12) top = 12;
+
+        hoverCard.style.left = left + 'px';
+        hoverCard.style.top = top + 'px';
+    }
+
+    function hideHover() {
+        hoverCard.classList.remove('visible');
+        hoverCard.setAttribute('aria-hidden', 'true');
+    }
+
+    function text(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    }
+    function show(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = '';
+    }
+    function hide(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    }
+
+    // ============================================================
+    // Filter modal — apply filters only on submit (removed the
+    // auto-submit-on-change that made the modal jump)
+    // ============================================================
+    // Intentionally no auto-submit; user clicks "Apply Filters"
+    // ============================================================
+
+    // ============================================================
+    // (Original "quick add to cart" handler removed — see notes)
+    // ============================================================
+})();
 </script>
 {% endblock %}

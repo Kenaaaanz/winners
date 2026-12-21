@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Winners Cosmetics | Management System{% endblock %}</title>
+    <title>{% block title %}Winnas Cosmetics | Management System{% endblock %}</title>
     
     <!-- Performance optimized assets -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -17,26 +17,51 @@
     <!-- Font Awesome 6 (Optimized) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
     
-    <!-- Google Fonts - Inter (Modern) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts - Inter (Modern) + Playfair Display for elegant headings -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     
     <!-- Critical CSS (Inlined for performance) -->
     <style>
         :root {
-            --primary-50: #eef2ff;
-            --primary-100: #e0e7ff;
-            --primary-500: #6366f1;
-            --primary-600: #4f46e5;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
+            /* Winnas Brand Palette */
+            --burgundy-50: #fdf2f4;
+            --burgundy-100: #fce7eb;
+            --burgundy-200: #f9c6d0;
+            --burgundy-300: #f09aab;
+            --burgundy-500: #8b1a2b;
+            --burgundy-600: #741423;
+            --burgundy-700: #5a0f1b;
+            --burgundy-800: #3d0a12;
+            
+            --gold-50: #fdf9ed;
+            --gold-100: #faf0d4;
+            --gold-200: #f5e0a8;
+            --gold-300: #e8c96e;
+            --gold-400: #d4af37;
+            --gold-500: #c5a028;
+            --gold-600: #a8851f;
+            
+            --pearl-50: #fcfbf7;
+            --pearl-100: #f8f5ef;
+            --pearl-200: #f2ede2;
+            --pearl-300: #e8e0d0;
+            
+            --ink-900: #1a1416;
+            --ink-800: #2d2326;
+            --ink-700: #4a3b3f;
+            --ink-600: #6b5a5f;
+            --ink-500: #8a7a7f;
+            
+            --success: #2f7a4e;
+            --warning: #b8860b;
+            --danger: #a5233a;
+            
             --sidebar-width: 260px;
-            --header-height: 64px;
+            --header-height: 68px;
+            --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+            --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+            --pearl-bg: #f8f5ef;
+            --pearl-surface: #fcfbf7;
         }
 
         * {
@@ -47,8 +72,8 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--gray-50);
-            color: var(--gray-900);
+            background: var(--pearl-bg);
+            color: var(--ink-900);
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -63,14 +88,14 @@
         /* Sidebar - Always full width on large screens */
         .sidebar {
             width: var(--sidebar-width);
-            background: white;
-            border-right: 1px solid var(--gray-200);
+            background: var(--ink-900);
+            border-right: 1px solid rgba(212, 175, 55, 0.18);
             position: fixed;
             height: 100vh;
             z-index: 100;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.18);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -80,8 +105,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid var(--gray-200);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
             flex-shrink: 0;
+            background: linear-gradient(180deg, rgba(139, 26, 43, 0.35) 0%, rgba(26, 20, 22, 0) 100%);
         }
 
         .logo {
@@ -89,27 +115,35 @@
             align-items: center;
             gap: 0.75rem;
             text-decoration: none;
-            color: var(--gray-900);
+            color: var(--gold-100);
             font-weight: 700;
             font-size: 1.25rem;
             white-space: nowrap;
+            letter-spacing: 0.01em;
         }
 
         .logo-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            width: 38px;
+            height: 38px;
+            background: var(--gold-gradient);
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 1.1rem;
+            color: var(--ink-900);
+            font-size: 1.05rem;
             flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.28);
         }
 
         .logo-text {
-            font-size: 1.25rem;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f5e0a8, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         /* Hide toggle button on large screens */
@@ -117,7 +151,7 @@
             display: none;
             background: none;
             border: none;
-            color: var(--gray-600);
+            color: var(--gold-200);
             width: 36px;
             height: 36px;
             border-radius: 8px;
@@ -130,8 +164,8 @@
         }
 
         .sidebar-toggle:hover {
-            background: var(--gray-100);
-            color: var(--gray-900);
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-100);
         }
 
         .sidebar-nav {
@@ -139,7 +173,7 @@
             padding: 1rem 0.75rem;
             overflow-y: auto;
             scrollbar-width: thin;
-            scrollbar-color: var(--gray-300) transparent;
+            scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
         }
 
         .sidebar-nav::-webkit-scrollbar {
@@ -151,18 +185,19 @@
         }
 
         .sidebar-nav::-webkit-scrollbar-thumb {
-            background: var(--gray-300);
+            background: rgba(212, 175, 55, 0.35);
             border-radius: 4px;
         }
 
         .nav-section {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.75rem;
+            padding: 0.75rem 0.75rem 0.35rem;
+            font-size: 0.68rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--gray-500);
+            letter-spacing: 0.12em;
+            color: var(--gold-400);
             margin-top: 0.5rem;
+            opacity: 0.8;
         }
 
         .nav-item {
@@ -175,29 +210,32 @@
             gap: 0.75rem;
             padding: 0.75rem;
             border-radius: 8px;
-            color: var(--gray-700);
+            color: #d9cfc7;
             text-decoration: none;
-            font-weight: 500;
+            font-weight: 400;
             transition: all 0.2s ease;
             white-space: nowrap;
         }
 
         .nav-link:hover {
-            background: var(--gray-100);
-            color: var(--gray-900);
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold-100);
         }
 
         .nav-link.active {
-            background: var(--primary-50);
-            color: var(--primary-600);
-            font-weight: 600;
+            background: linear-gradient(90deg, rgba(139, 26, 43, 0.65) 0%, rgba(90, 15, 27, 0.35) 100%);
+            color: var(--gold-200);
+            font-weight: 500;
+            box-shadow: inset 3px 0 0 var(--gold-400);
         }
 
         .nav-icon {
             width: 20px;
             text-align: center;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
+            color: var(--gold-400);
+            opacity: 0.9;
         }
 
         .nav-text {
@@ -205,21 +243,23 @@
         }
 
         .nav-badge {
-            background: var(--danger);
-            color: white;
-            font-size: 0.7rem;
+            background: var(--gold-gradient);
+            color: var(--ink-900);
+            font-size: 0.65rem;
+            font-weight: 700;
             padding: 0.2rem 0.5rem;
             border-radius: 10px;
             margin-left: auto;
             flex-shrink: 0;
+            letter-spacing: 0.02em;
         }
 
         /* Dropdown */
         .dropdown-menu {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 8px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            background: var(--pearl-surface);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(26, 20, 22, 0.18);
             padding: 0.5rem;
             min-width: 200px;
         }
@@ -227,15 +267,20 @@
         .dropdown-item {
             padding: 0.625rem 1rem;
             border-radius: 6px;
-            color: var(--gray-700);
+            color: var(--ink-800);
             text-decoration: none;
             display: block;
             transition: all 0.2s ease;
+            font-weight: 400;
         }
 
         .dropdown-item:hover {
-            background: var(--gray-100);
-            color: var(--gray-900);
+            background: var(--burgundy-50);
+            color: var(--burgundy-700);
+        }
+
+        .dropdown-divider {
+            border-color: rgba(212, 175, 55, 0.25);
         }
 
         /* Main Content */
@@ -250,8 +295,8 @@
         /* Top Header */
         .top-header {
             height: var(--header-height);
-            background: white;
-            border-bottom: 1px solid var(--gray-200);
+            background: var(--pearl-surface);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.28);
             padding: 0 1.5rem;
             display: flex;
             align-items: center;
@@ -260,13 +305,16 @@
             top: 0;
             z-index: 50;
             flex-shrink: 0;
+            box-shadow: 0 1px 12px rgba(26, 20, 22, 0.06) !important;
         }
 
         .page-title {
-            font-size: 1.25rem;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.35rem;
             font-weight: 600;
-            color: var(--gray-900);
+            color: var(--ink-900);
             margin: 0;
+            letter-spacing: 0.01em;
         }
 
         .header-actions {
@@ -277,42 +325,46 @@
 
         .user-menu .dropdown-toggle {
             background: none;
-            border: none;
-            padding: 0.5rem;
+            border: 1px solid transparent;
+            padding: 0.5rem 0.65rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            color: var(--gray-700);
+            color: var(--ink-800);
             cursor: pointer;
-            border-radius: 8px;
+            border-radius: 10px;
             transition: all 0.2s ease;
         }
 
         .user-menu .dropdown-toggle:hover {
-            background: var(--gray-100);
+            background: var(--pearl-200);
+            border-color: rgba(212, 175, 55, 0.3);
         }
 
         .user-avatar {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            width: 38px;
+            height: 38px;
+            background: var(--burgundy-gradient);
+            border: 1.5px solid var(--gold-400);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: var(--gold-200);
             font-weight: 600;
             font-size: 0.875rem;
+            box-shadow: 0 2px 8px rgba(139, 26, 43, 0.25);
         }
 
         .user-name {
             font-weight: 500;
+            color: var(--ink-800);
         }
 
         /* Content Area */
         .content-wrapper {
             flex: 1;
-            padding: 1.5rem;
+            padding: 1.75rem;
             overflow-y: auto;
         }
 
@@ -327,11 +379,26 @@
         }
 
         .alert {
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(26, 20, 22, 0.12);
             backdrop-filter: blur(10px);
             animation: slideIn 0.3s ease-out;
+            background: var(--pearl-surface);
+            color: var(--ink-900);
+        }
+
+        .alert-success {
+            border-left: 4px solid var(--success);
+        }
+        .alert-error, .alert-danger {
+            border-left: 4px solid var(--danger);
+        }
+        .alert-warning {
+            border-left: 4px solid var(--warning);
+        }
+        .alert-info {
+            border-left: 4px solid var(--gold-400);
         }
 
         @keyframes slideIn {
@@ -353,7 +420,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(26, 20, 22, 0.55);
             z-index: 90;
             backdrop-filter: blur(2px);
         }
@@ -362,10 +429,10 @@
         .mobile-toggle {
             display: none;
             background: none;
-            border: none;
-            color: var(--gray-600);
-            width: 36px;
-            height: 36px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--ink-700);
+            width: 38px;
+            height: 38px;
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -375,51 +442,51 @@
         }
 
         .mobile-toggle:hover {
-            background: var(--gray-100);
-            color: var(--gray-900);
+            background: var(--pearl-200);
+            color: var(--burgundy-600);
         }
 
         /* RESPONSIVE DESIGN */
         /* Large screens (≥ 992px) - Sidebar always visible */
         @media (min-width: 992px) {
             .sidebar {
-                transform: translateX(0) !important; /* Force visible on large screens */
+                transform: translateX(0) !important;
             }
             
             .main-content {
-                margin-left: var(--sidebar-width) !important; /* Force full width offset */
+                margin-left: var(--sidebar-width) !important;
             }
             
             .mobile-toggle {
-                display: none !important; /* Hide mobile toggle */
+                display: none !important;
             }
             
             .mobile-overlay {
-                display: none !important; /* Hide overlay */
+                display: none !important;
             }
         }
 
         /* Small screens (< 992px) - Collapsible sidebar */
         @media (max-width: 991.98px) {
             .sidebar {
-                transform: translateX(-100%); /* Hidden by default on mobile */
+                transform: translateX(-100%);
             }
 
             .sidebar.mobile-open {
-                transform: translateX(0); /* Show when toggled */
+                transform: translateX(0);
             }
 
             .main-content {
-                margin-left: 0 !important; /* No sidebar offset on mobile */
+                margin-left: 0 !important;
                 width: 100%;
             }
 
             .mobile-toggle {
-                display: flex; /* Show mobile toggle button */
+                display: flex;
             }
 
             .mobile-overlay.active {
-                display: block; /* Show overlay when sidebar is open */
+                display: block;
             }
         }
 
@@ -453,7 +520,81 @@
         }
 
         .shadow-sm {
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            box-shadow: 0 1px 3px rgba(26, 20, 22, 0.08) !important;
+        }
+
+        /* Winnas Gold accents for common elements */
+        .btn-gold {
+            background: var(--gold-gradient);
+            color: var(--ink-900);
+            border: none;
+            font-weight: 600;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #e8c96e 0%, #d4af37 100%);
+            color: var(--ink-900);
+        }
+        .btn-outline-burgundy {
+            border: 1px solid var(--burgundy-500);
+            color: var(--burgundy-600);
+        }
+        .btn-outline-burgundy:hover {
+            background: var(--burgundy-500);
+            color: var(--gold-100);
+        }
+
+        /* Card refinement for a classy look */
+        .card {
+            background: var(--pearl-surface);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(26, 20, 22, 0.05);
+        }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 600;
+            color: var(--ink-900);
+        }
+
+        /* Tables */
+        .table {
+            color: var(--ink-800);
+        }
+        .table thead th {
+            border-bottom-color: rgba(212, 175, 55, 0.4);
+            color: var(--burgundy-600);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .table-hover > tbody > tr:hover > * {
+            background-color: var(--burgundy-50);
+        }
+
+        /* Form controls */
+        .form-control, .form-select {
+            background: var(--pearl-50);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--ink-900);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold-400);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+            background: var(--pearl-surface);
+        }
+
+        /* Links */
+        a {
+            color: var(--burgundy-600);
+        }
+        a:hover {
+            color: var(--burgundy-500);
+        }
+
+        /* Subtle divider */
+        hr {
+            border-color: rgba(212, 175, 55, 0.3);
         }
     </style>
     
@@ -475,7 +616,7 @@
                     <div class="logo-icon">
                         <i class="fas fa-spa"></i>
                     </div>
-                    <span class="logo-text">Winners Cosmetics</span>
+                    <span class="logo-text">Winnas Cosmetics</span>
                 </a>
             </div>
 
@@ -501,7 +642,7 @@
                     <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-expanded="false">
                         <i class="fas fa-boxes nav-icon"></i>
                         <span class="nav-text">Inventory</span>
-                        <i class="fas fa-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
+                        <i class="fas fa-chevron-down ms-auto" style="font-size: 0.75rem; opacity:0.7;"></i>
                     </a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{% url 'product_list' %}">Products</a></li>
@@ -549,8 +690,8 @@
                 <div class="nav-item">
                     <form method="POST" action="{% url 'logout' %}" style="display: inline;">
                         {% csrf_token %}
-                        <button type="submit" class="nav-link text-danger border-0 bg-transparent w-100 text-start">
-                            <i class="fas fa-sign-out-alt nav-icon"></i>
+                        <button type="submit" class="nav-link text-danger border-0 bg-transparent w-100 text-start" style="color: #e8a0a8 !important;">
+                            <i class="fas fa-sign-out-alt nav-icon" style="color: #e8a0a8;"></i>
                             <span class="nav-text">Logout</span>
                         </button>
                     </form>

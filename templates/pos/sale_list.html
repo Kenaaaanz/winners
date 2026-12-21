@@ -3,45 +3,491 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Sales - Winners Cosmetics{% endblock %}
+{% block title %}Sales - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
-    .sale-status {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 500;
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+        --info-color: #8b1a2b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
-    .status-pending { background-color: #fff3cd; color: #856404; }
-    .status-completed { background-color: #d4edda; color: #155724; }
-    .status-cancelled { background-color: #f8d7da; color: #721c24; }
-    .status-refunded { background-color: #e2e3e5; color: #383d41; }
+
+    /* ============================================================
+       PAGE HEADER
+       ============================================================ */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .page-head h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-head h1 i { color: var(--gold-500); }
+    .page-head .head-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       SUMMARY CARDS
+       ============================================================ */
+    .summary-card {
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 14px;
+        padding: 1.25rem 1.25rem 1.1rem;
+        color: var(--gold-100);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.10);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .summary-card::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .summary-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.18);
+    }
+    .summary-card h6 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    .summary-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        letter-spacing: 0.01em;
+    }
+    .summary-card small {
+        font-size: 0.78rem;
+        opacity: 0.85;
+    }
+
+    .summary-card.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .summary-card.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .summary-card.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+    .summary-card.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .summary-card.bg-warning h6,
+    .summary-card.bg-warning h2,
+    .summary-card.bg-warning small {
+        color: var(--ink-900) !important;
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+    }
+    .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px 12px 0 0 !important;
+        padding: 1rem 1.25rem;
+    }
+    .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .card-header .card-title i { color: var(--gold-500); }
+    .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       TABLE
+       ============================================================ */
+    .table { color: var(--ink-800); margin-bottom: 0; }
+    .table thead th {
+        background: var(--pearl-100) !important;
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+        padding: 0.85rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+    }
+    .table tbody td {
+        padding: 0.8rem 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+    .table-hover > tbody > tr:hover > * {
+        background-color: var(--burgundy-50);
+    }
+    .table .text-success { color: var(--success-color) !important; }
+    .table .text-muted { color: var(--ink-600) !important; }
+
+    /* ============================================================
+       STATUS & PAYMENT BADGES
+       ============================================================ */
+    .sale-status,
     .payment-badge {
-        padding: 3px 8px;
+        display: inline-block;
+        padding: 0.3rem 0.7rem;
         border-radius: 20px;
-        font-size: 0.8rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
     }
-    .payment-cash { background-color: #fff3cd; color: #856404; }
-    .payment-mpesa { background-color: #d4edda; color: #155724; }
-    .payment-card { background-color: #cce5ff; color: #004085; }
-    .payment-bank { background-color: #d1ecf1; color: #0c5460; }
+
+    .status-pending {
+        background-color: var(--gold-100);
+        color: var(--gold-600);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .status-completed {
+        background-color: #e6f4ea;
+        color: var(--success-color);
+        border: 1px solid rgba(47, 122, 78, 0.3);
+    }
+    .status-cancelled {
+        background-color: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(139, 26, 43, 0.35);
+    }
+    .status-refunded {
+        background-color: var(--pearl-200);
+        color: var(--ink-700);
+        border: 1px solid rgba(74, 59, 63, 0.25);
+    }
+
+    .payment-cash {
+        background-color: var(--gold-100);
+        color: var(--gold-600);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+    .payment-mpesa {
+        background-color: #e6f4ea;
+        color: var(--success-color);
+        border: 1px solid rgba(47, 122, 78, 0.3);
+    }
+    .payment-card {
+        background-color: var(--pearl-200);
+        color: var(--ink-800);
+        border: 1px solid rgba(74, 59, 63, 0.25);
+    }
+    .payment-bank {
+        background-color: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(139, 26, 43, 0.35);
+    }
+    .payment-paystack {
+        background-color: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(139, 26, 43, 0.35);
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+
+    .btn-group-sm > .btn,
+    .btn-sm {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    .pagination { gap: 0.3rem; flex-wrap: wrap; }
+    .pagination .page-link {
+        color: var(--burgundy-600);
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 8px !important;
+        padding: 0.45rem 0.75rem;
+        font-weight: 500;
+        min-width: 38px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+    .pagination .page-link:hover {
+        background: var(--burgundy-50);
+        color: var(--burgundy-700);
+        border-color: var(--gold-400);
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .pagination .page-item.disabled .page-link {
+        color: var(--ink-500);
+        background: var(--pearl-200);
+        border-color: rgba(212, 175, 55, 0.2);
+    }
+
+    /* ============================================================
+       FORMS
+       ============================================================ */
+    .form-control,
+    .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .form-label { color: var(--ink-700); font-weight: 500; font-size: 0.88rem; }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-radius: 14px;
+    }
+    .modal-header { border-bottom-color: rgba(212, 175, 55, 0.25); }
+    .modal-footer { border-top-color: rgba(212, 175, 55, 0.25); }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state p { margin-bottom: 0.75rem; }
+
+    /* ============================================================
+       CHART
+       ============================================================ */
+    .chart-wrap {
+        position: relative;
+        height: 320px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .page-head h1 { font-size: 1.5rem; }
+        .summary-card h2 { font-size: 1.45rem; }
+        .chart-wrap { height: 280px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-head .head-actions { width: 100%; }
+        .page-head .head-actions .btn { flex: 1; }
+        .summary-card { padding: 1rem; }
+        .summary-card h2 { font-size: 1.3rem; }
+        .summary-card h6 { font-size: 0.7rem; }
+        .table thead th,
+        .table tbody td { padding: 0.6rem 0.5rem; font-size: 0.82rem; }
+        .chart-wrap { height: 240px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .page-head h1 { font-size: 1.3rem; }
+        .summary-card h2 { font-size: 1.2rem; }
+        .summary-card { padding: 0.85rem; border-radius: 12px; }
+        .summary-card h6 { letter-spacing: 0.08em; }
+        .card-body { padding: 0.85rem; }
+        .table thead th,
+        .table tbody td { padding: 0.5rem 0.4rem; font-size: 0.78rem; }
+        .btn-group-sm > .btn,
+        .btn-sm { padding: 0.3rem 0.45rem; font-size: 0.72rem; }
+        .sale-status,
+        .payment-badge { font-size: 0.65rem; padding: 0.25rem 0.55rem; }
+        .pagination .page-link { padding: 0.35rem 0.55rem; min-width: 32px; font-size: 0.8rem; }
+        .chart-wrap { height: 210px; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .summary-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .summary-card,
+        .summary-card:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3">
+<div class="page-head">
+    <h1>
         <i class="fas fa-receipt"></i> Sales History
     </h1>
-    <div>
+    <div class="head-actions">
         <a href="{% url 'pos_dashboard' %}" class="btn btn-primary">
             <i class="fas fa-cash-register"></i> New Sale
         </a>
         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal">
             <i class="fas fa-filter"></i> Filter
         </button>
-        <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}" 
+        <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}"
            class="btn btn-outline-success">
             <i class="fas fa-file-pdf"></i> Export PDF
         </a>
@@ -50,7 +496,7 @@
 
 <!-- Filter Modal -->
 <div class="modal fade" id="filterModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Filter Sales</h5>
@@ -72,7 +518,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -101,7 +547,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-filter"></i> Apply Filters
@@ -117,65 +563,52 @@
 </div>
 
 <!-- Summary Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h6 class="card-title">Total Sales</h6>
-                <h2 class="mb-0">KES {{ total_amount|floatformat:2 }}</h2>
-                <small>{{ total_count }} transactions</small>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="summary-card bg-primary">
+            <h6>Total Sales</h6>
+            <h2>KES {{ total_amount|floatformat:2 }}</h2>
+            <small>{{ total_count }} transactions</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h6 class="card-title">Today's Sales</h6>
-                <h2 class="mb-0">
-                    {% with today_sales=page_obj.object_list|filter_by_date:today %}
-                        KES {{ today_sales|sum:'total'|floatformat:2 }}
-                    {% endwith %}
-                </h2>
-                <small>{{ today_sales|length }} today</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-card bg-success">
+            <h6>Today's Sales</h6>
+            <h2>
+                {% with today_sales=page_obj.object_list|filter_by_date:today %}
+                    KES {{ today_sales|sum:'total'|floatformat:2 }}
+                {% endwith %}
+            </h2>
+            <small>{{ today_sales|length }} today</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6 class="card-title">Avg. Sale</h6>
-                <h2 class="mb-0">
-                    {% if total_count > 0 %}
-                        KES {{ total_amount|divide:total_count|floatformat:2 }}
-                    {% else %}
-                        KES 0.00
-                    {% endif %}
-                </h2>
-                <small>Per transaction</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-card bg-info">
+            <h6>Avg. Sale</h6>
+            <h2>
+                {% if total_count > 0 %}
+                    KES {{ total_amount|divide:total_count|floatformat:2 }}
+                {% else %}
+                    KES 0.00
+                {% endif %}
+            </h2>
+            <small>Per transaction</small>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <h6 class="card-title">Top Day</h6>
-                <h2 class="mb-0">
-                    {% comment %}
-                    <!-- Add logic for top day -->
-                    KES 15,230.00
-                    {% endcomment %}
-                </h2>
-                <small>Yesterday</small>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="summary-card bg-warning">
+            <h6>Top Day</h6>
+            <h2>—</h2>
+            <small>Coming soon</small>
         </div>
     </div>
 </div>
 
 <!-- Sales Table -->
 <div class="card">
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th>Invoice #</th>
@@ -194,7 +627,7 @@
                         <td>
                             <strong>{{ sale.invoice_number }}</strong>
                             {% if sale.notes %}
-                            <i class="fas fa-sticky-note text-muted ms-1" 
+                            <i class="fas fa-sticky-note text-muted ms-1"
                                title="{{ sale.notes }}"></i>
                             {% endif %}
                         </td>
@@ -232,14 +665,15 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-outline-primary">
+                                <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{% url 'print_receipt' sale.id %}" class="btn btn-outline-secondary" target="_blank">
+                                <a href="{% url 'print_receipt' sale.id %}" class="btn btn-outline-secondary" target="_blank" title="Print">
                                     <i class="fas fa-print"></i>
                                 </a>
                                 {% if sale.status == 'PENDING' %}
-                                <button class="btn btn-outline-success" title="Complete Sale">
+                                <button class="btn btn-outline-success complete-sale-btn" title="Complete Sale"
+                                        data-sale-id="{{ sale.pk }}">
                                     <i class="fas fa-check"></i>
                                 </button>
                                 {% endif %}
@@ -248,9 +682,9 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center py-4">
-                            <div class="text-muted">
-                                <i class="fas fa-receipt fa-2x mb-3"></i>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fas fa-receipt"></i>
                                 <p>No sales found</p>
                                 {% if start_date or end_date or status or payment_method %}
                                 <p>Try changing your filters</p>
@@ -269,24 +703,24 @@
                 </tbody>
             </table>
         </div>
-        
+
         <!-- Pagination -->
         {% if page_obj.has_other_pages %}
-        <nav aria-label="Page navigation" class="mt-3">
-            <ul class="pagination justify-content-center">
+        <nav aria-label="Page navigation" class="mt-3 px-3 pb-3">
+            <ul class="pagination justify-content-center mb-0">
                 {% if page_obj.has_previous %}
                 <li class="page-item">
-                    <a class="page-link" href="?page=1{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}">
+                    <a class="page-link" href="?page=1{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}" aria-label="First">
                         <i class="fas fa-angle-double-left"></i>
                     </a>
                 </li>
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}" aria-label="Previous">
                         <i class="fas fa-angle-left"></i>
                     </a>
                 </li>
                 {% endif %}
-                
+
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
                     <li class="page-item active">
@@ -298,15 +732,15 @@
                     </li>
                     {% endif %}
                 {% endfor %}
-                
+
                 {% if page_obj.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}" aria-label="Next">
                         <i class="fas fa-angle-right"></i>
                     </a>
                 </li>
                 <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_method %}&payment_method={{ payment_method }}{% endif %}" aria-label="Last">
                         <i class="fas fa-angle-double-right"></i>
                     </a>
                 </li>
@@ -325,57 +759,141 @@
         </h5>
     </div>
     <div class="card-body">
-        <canvas id="salesTrendChart" height="100"></canvas>
+        <div class="chart-wrap">
+            <canvas id="salesTrendChart"></canvas>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Sales Trend Chart
-    const ctx = document.getElementById('salesTrendChart').getContext('2d');
-    const salesChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{
-                label: 'Daily Sales (KES)',
-                data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
-                borderColor: '#6c5ce7',
-                backgroundColor: 'rgba(108, 92, 231, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Sales Trend Chart — re-themed to Winnas palette
+    // ============================================================
+    const canvas = document.getElementById('salesTrendChart');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        // Create a gold → burgundy gradient fill for the line
+        const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+        gradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
+        gradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Daily Sales (KES)',
+                    data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                    borderColor: '#8b1a2b',
+                    backgroundColor: gradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value;
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return 'KES ' + Number(context.parsed.y).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' },
+                        ticks: { color: '#6b5a5f', font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' },
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return 'KES ' + value.toLocaleString();
+                            }
                         }
                     }
                 }
             }
-        }
+        });
+    }
+
+    // ============================================================
+    // Complete Sale (PENDING → COMPLETED) via AJAX
+    // ============================================================
+    document.querySelectorAll('.complete-sale-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const saleId = this.dataset.saleId;
+            if (!confirm('Mark this sale as completed?')) return;
+
+            const originalHTML = this.innerHTML;
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            fetch(`/sales/${saleId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'action=complete'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to complete sale.');
+                    this.disabled = false;
+                    this.innerHTML = originalHTML;
+                }
+            })
+            .catch(err => {
+                alert('Network error: ' + err.message);
+                this.disabled = false;
+                this.innerHTML = originalHTML;
+            });
+        });
     });
-    
-    // Auto-submit filter form when filters change
-    $('#filterModal select').on('change', function() {
-        if ($(this).val()) {
-            $('#filterForm').submit();
+
+    function getCSRFToken() {
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
         }
-    });
+        return cookieValue;
+    }
 });
 </script>
 {% endblock %}

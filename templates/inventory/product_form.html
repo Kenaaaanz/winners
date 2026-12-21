@@ -1,12 +1,308 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}{% if product %}Edit {{ product.name }}{% else %}Add New Product{% endif %} - Winners Cosmetics{% endblock %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}Add New Product{% endif %} - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       FORM CARD
+       ============================================================ */
+    .form-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.32);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(26, 20, 22, 0.08);
+        overflow: hidden;
+        position: relative;
+    }
+    .form-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gold-gradient);
+        z-index: 1;
+    }
+    .form-card .card-header {
+        background: var(--burgundy-gradient);
+        border-bottom: none;
+        padding: 1.35rem 1.5rem;
+        border-radius: 0;
+    }
+    .form-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--gold-200);
+        font-weight: 600;
+        font-size: 1.25rem;
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0;
+    }
+    .form-card .card-header .card-title i { color: var(--gold-400); }
+    .form-card .card-body { padding: 1.75rem 1.5rem; }
+
+    /* ============================================================
+       CRISPY FORM THEMING
+       ============================================================ */
+    .form-card .form-control,
+    .form-card .form-select,
+    .form-card textarea {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.65rem 0.9rem;
+        transition: all 0.2s ease;
+        font-size: 0.92rem;
+    }
+    .form-card .form-control:focus,
+    .form-card .form-select:focus,
+    .form-card textarea:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+        outline: none;
+    }
+    .form-card .form-label,
+    .form-card label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+    }
+    .form-card .form-text {
+        color: var(--ink-600);
+        font-size: 0.78rem;
+    }
+    .form-card .asteriskField { color: var(--burgundy-500); }
+    .form-card .invalid-feedback { color: var(--danger-color); }
+    .form-card .form-check-input:checked {
+        background-color: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+    }
+    .form-card .form-check-input:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+    }
+    .form-card .form-check-label {
+        color: var(--ink-800);
+        font-weight: 500;
+    }
+    .form-card hr {
+        border-color: rgba(212, 175, 55, 0.25);
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       PROFIT CALCULATOR CARD
+       ============================================================ */
+    .calc-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.32);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(26, 20, 22, 0.08);
+        overflow: hidden;
+        margin-top: 1.5rem;
+    }
+    .calc-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.5rem;
+    }
+    .calc-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.02rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .calc-card .card-header .card-title i { color: var(--gold-500); }
+    .calc-card .card-body { padding: 1.35rem 1.5rem; }
+
+    .calc-card .input-group-text {
+        background: var(--pearl-200);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-700);
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.03em;
+    }
+    .calc-card .form-control {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        font-weight: 500;
+    }
+    .calc-card .form-control:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        outline: none;
+    }
+    .calc-card .form-control[readonly] {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 700;
+    }
+
+    .calc-result {
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        background: var(--pearl-100);
+        color: var(--ink-800);
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+    .calc-result strong {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--ink-600);
+        margin-bottom: 0.35rem;
+        font-weight: 600;
+    }
+    .calc-result .value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .calc-result.profit {
+        border-left: 4px solid var(--burgundy-500);
+    }
+    .calc-result.profit .value { color: var(--burgundy-600); }
+
+    .calc-result.stock {
+        border-left: 4px solid var(--success-color);
+    }
+    .calc-result.stock .value { color: var(--success-color); }
+
+    .calc-result.sales {
+        border-left: 4px solid var(--gold-400);
+    }
+    .calc-result.sales .value { color: var(--gold-600); }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .form-card .card-body { padding: 1.5rem 1.25rem; }
+        .form-card .card-header { padding: 1.15rem 1.25rem; }
+        .calc-card .card-body { padding: 1.2rem 1.25rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .form-card .card-header .card-title { font-size: 1.08rem; }
+        .form-card .card-body { padding: 1.25rem 1rem; }
+        .form-card .card-header { padding: 1rem 1rem; }
+        .calc-card .card-body { padding: 1rem; }
+        .calc-card .card-header { padding: 0.85rem 1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .form-card { border-radius: 12px; }
+        .calc-card { border-radius: 12px; }
+        .form-card .card-header .card-title { font-size: 0.98rem; }
+        .form-card .card-body { padding: 1rem 0.85rem; }
+        .calc-result .value { font-size: 1rem; }
+        .calc-result { padding: 0.7rem 0.85rem; }
+        .btn { font-size: 0.85rem; padding: 0.5rem 0.85rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-10">
-        <div class="card">
+    <div class="col-lg-10 col-xl-9">
+        <div class="form-card card">
             <div class="card-header">
                 <h4 class="card-title mb-0">
                     <i class="fas fa-box"></i>
@@ -16,8 +312,8 @@
             <div class="card-body">
                 <form method="POST" enctype="multipart/form-data">
                     {% csrf_token %}
-                    
-                    <div class="row">
+
+                    <div class="row g-3">
                         <div class="col-md-6">
                             {{ form.sku|as_crispy_field }}
                         </div>
@@ -25,10 +321,12 @@
                             {{ form.barcode|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    {{ form.name|as_crispy_field }}
-                    
-                    <div class="row">
+
+                    <div class="mt-3">
+                        {{ form.name|as_crispy_field }}
+                    </div>
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-4">
                             {{ form.category|as_crispy_field }}
                         </div>
@@ -39,10 +337,12 @@
                             {{ form.product_type|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    {{ form.description|as_crispy_field }}
-                    
-                    <div class="row">
+
+                    <div class="mt-3">
+                        {{ form.description|as_crispy_field }}
+                    </div>
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-6">
                             {{ form.cost_price|as_crispy_field }}
                         </div>
@@ -50,8 +350,8 @@
                             {{ form.selling_price|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    <div class="row">
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-4">
                             {{ form.quantity|as_crispy_field }}
                         </div>
@@ -62,8 +362,8 @@
                             {{ form.reorder_quantity|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    <div class="row">
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-6">
                             {{ form.expiry_date|as_crispy_field }}
                         </div>
@@ -71,8 +371,8 @@
                             {{ form.batch_number|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    <div class="row">
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-6">
                             {{ form.supplier|as_crispy_field }}
                         </div>
@@ -80,73 +380,77 @@
                             {{ form.image|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    <div class="row">
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-6">
                             {{ form.is_active|as_crispy_field }}
                         </div>
                     </div>
-                    
-                    <div class="d-flex justify-content-between mt-4">
-                        <a href="{% if product %}{% url 'product_detail' product.pk %}{% else %}{% url 'product_list' %}{% endif %}" 
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+                        <a href="{% if product %}{% url 'product_detail' product.pk %}{% else %}{% url 'product_list' %}{% endif %}"
                            class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left"></i> Cancel
                         </a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> {% if product %}Update Product{% else %}Create Product{% endif %}
+                            <i class="fas fa-save"></i>
+                            {% if product %}Update Product{% else %}Create Product{% endif %}
                         </button>
                     </div>
                 </form>
             </div>
         </div>
-        
+
         <!-- Profit Calculator -->
         {% if product %}
-        <div class="card mt-3">
+        <div class="calc-card card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-calculator"></i> Profit Calculator
                 </h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row g-3">
                     <div class="col-md-4">
-                        <div class="input-group mb-3">
+                        <div class="input-group">
                             <span class="input-group-text">Cost Price</span>
-                            <input type="number" class="form-control" id="costPrice" value="{{ product.cost_price|floatformat:2 }}" step="0.01">
+                            <input type="number" class="form-control" id="costPrice"
+                                   value="{{ product.cost_price|floatformat:2 }}" step="0.01">
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="input-group mb-3">
+                        <div class="input-group">
                             <span class="input-group-text">Selling Price</span>
-                            <input type="number" class="form-control" id="sellingPrice" value="{{ product.selling_price|floatformat:2 }}" step="0.01">
+                            <input type="number" class="form-control" id="sellingPrice"
+                                   value="{{ product.selling_price|floatformat:2 }}" step="0.01">
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="input-group mb-3">
-                            <span class="input-group-text">Profit Margin</span>
+                        <div class="input-group">
+                            <span class="input-group-text">Margin</span>
                             <input type="text" class="form-control" id="profitMargin" readonly>
                             <span class="input-group-text">%</span>
                         </div>
                     </div>
                 </div>
-                <div class="row">
+
+                <div class="row g-3 mt-0">
                     <div class="col-md-4">
-                        <div class="alert alert-info">
-                            <strong>Profit per Unit:</strong>
-                            <span id="profitPerUnit">KES {{ product.profit_per_unit|floatformat:2 }}</span>
+                        <div class="calc-result profit">
+                            <strong>Profit per Unit</strong>
+                            <span class="value" id="profitPerUnit">KES {{ product.profit_per_unit|floatformat:2 }}</span>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="alert alert-success">
-                            <strong>Total Stock Value:</strong>
-                            <span id="stockValue">KES {{ product.total_value|floatformat:2 }}</span>
+                        <div class="calc-result stock">
+                            <strong>Total Stock Value</strong>
+                            <span class="value" id="stockValue">KES {{ product.total_value|floatformat:2 }}</span>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="alert alert-warning">
-                            <strong>Total Sales Value:</strong>
-                            <span id="salesValue">KES {{ product.total_sales_value|floatformat:2 }}</span>
+                        <div class="calc-result sales">
+                            <strong>Total Sales Value</strong>
+                            <span class="value" id="salesValue">KES {{ product.total_sales_value|floatformat:2 }}</span>
                         </div>
                     </div>
                 </div>
@@ -158,52 +462,79 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script>
-$(document).ready(function() {
+(function() {
+    // ============================================================
     // Profit Calculator
+    // ============================================================
     function calculateProfit() {
-        const costPrice = parseFloat($('#costPrice').val()) || 0;
-        const sellingPrice = parseFloat($('#sellingPrice').val()) || 0;
-        const quantity = parseFloat($('input[name="quantity"]').val()) || 0;
-        
+        const costPriceEl = document.getElementById('costPrice');
+        const sellingPriceEl = document.getElementById('sellingPrice');
+        const qtyEl = document.querySelector('input[name="quantity"]');
+
+        const costPrice = parseFloat(costPriceEl ? costPriceEl.value : 0) || 0;
+        const sellingPrice = parseFloat(sellingPriceEl ? sellingPriceEl.value : 0) || 0;
+        const quantity = parseFloat(qtyEl ? qtyEl.value : 0) || 0;
+
+        const profitPerUnitEl = document.getElementById('profitPerUnit');
+        const profitMarginEl = document.getElementById('profitMargin');
+        const stockValueEl = document.getElementById('stockValue');
+        const salesValueEl = document.getElementById('salesValue');
+
         if (costPrice > 0 && sellingPrice > 0) {
             const profitPerUnit = sellingPrice - costPrice;
             const profitMargin = (profitPerUnit / costPrice) * 100;
             const stockValue = costPrice * quantity;
             const salesValue = sellingPrice * quantity;
-            
-            $('#profitPerUnit').text('KES ' + profitPerUnit.toFixed(2));
-            $('#profitMargin').val(profitMargin.toFixed(1));
-            $('#stockValue').text('KES ' + stockValue.toFixed(2));
-            $('#salesValue').text('KES ' + salesValue.toFixed(2));
+
+            if (profitPerUnitEl) profitPerUnitEl.textContent = 'KES ' + profitPerUnit.toFixed(2);
+            if (profitMarginEl) profitMarginEl.value = profitMargin.toFixed(1);
+            if (stockValueEl) stockValueEl.textContent = 'KES ' + stockValue.toFixed(2);
+            if (salesValueEl) salesValueEl.textContent = 'KES ' + salesValue.toFixed(2);
         }
     }
-    
-    // Update profit calculation on input change
-    $('#costPrice, #sellingPrice, input[name="quantity"]').on('input', calculateProfit);
-    
+
+    // Update on input change
+    document.querySelectorAll('#costPrice, #sellingPrice, input[name="quantity"]').forEach(el => {
+        if (el) el.addEventListener('input', calculateProfit);
+    });
+
     // Initial calculation
     calculateProfit();
-    
+
+    // ============================================================
     // Auto-generate SKU if empty
-    $('input[name="name"]').on('blur', function() {
-        const skuInput = $('input[name="sku"]');
-        if (!skuInput.val() && $(this).val()) {
-            const name = $(this).val().toUpperCase().replace(/[^A-Z0-9]/g, '');
-            const random = Math.random().toString(36).substr(2, 4).toUpperCase();
-            skuInput.val(name.substr(0, 6) + '-' + random);
-        }
-    });
-    
-    // Validate prices
-    $('input[name="selling_price"]').on('blur', function() {
-        const costPrice = parseFloat($('input[name="cost_price"]').val()) || 0;
-        const sellingPrice = parseFloat($(this).val()) || 0;
-        
-        if (sellingPrice > 0 && costPrice > 0 && sellingPrice < costPrice) {
-            alert('Warning: Selling price is less than cost price! This will result in a loss.');
-        }
-    });
-});
+    // ============================================================
+    const nameInput = document.querySelector('input[name="name"]');
+    const skuInput = document.querySelector('input[name="sku"]');
+
+    if (nameInput && skuInput) {
+        nameInput.addEventListener('blur', function() {
+            if (!skuInput.value && this.value) {
+                const name = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const random = Math.random().toString(36).substr(2, 4).toUpperCase();
+                skuInput.value = name.substr(0, 6) + '-' + random;
+            }
+        });
+    }
+
+    // ============================================================
+    // Validate prices — warn if selling < cost
+    // ============================================================
+    const sellingPriceInput = document.querySelector('input[name="selling_price"]');
+    const costPriceInput = document.querySelector('input[name="cost_price"]');
+
+    if (sellingPriceInput && costPriceInput) {
+        sellingPriceInput.addEventListener('blur', function() {
+            const costPrice = parseFloat(costPriceInput.value) || 0;
+            const sellingPrice = parseFloat(this.value) || 0;
+
+            if (sellingPrice > 0 && costPrice > 0 && sellingPrice < costPrice) {
+                alert('Warning: Selling price is less than cost price! This will result in a loss.');
+            }
+        });
+    }
+})();
 </script>
 {% endblock %}

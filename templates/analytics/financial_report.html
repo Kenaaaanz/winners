@@ -1,7 +1,523 @@
 {% extends 'base_dashboard.html' %}
 {% load custom_filters %}
 
-{% block title %}Financial Report - Winners Cosmetics{% endblock %}
+{% block title %}Financial Report - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       TOP METRIC CARDS
+       ============================================================ */
+    .metric-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+        border-top: 4px solid;
+    }
+    .metric-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+    }
+    .metric-card.mc-revenue { border-top-color: var(--burgundy-500); }
+    .metric-card.mc-profit { border-top-color: var(--success-color); }
+    .metric-card.mc-expenses { border-top-color: var(--gold-400); }
+    .metric-card.mc-margin { border-top-color: var(--danger-color); }
+
+    .metric-card .mc-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
+    }
+    .metric-card .mc-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.25rem;
+        line-height: 1.15;
+    }
+    .metric-card .mc-sub {
+        font-size: 0.78rem;
+        color: var(--ink-600);
+    }
+    .metric-card .mc-icon {
+        font-size: 2rem;
+        opacity: 0.18;
+        color: var(--ink-900);
+        position: absolute;
+        top: 1.25rem;
+        right: 1.35rem;
+    }
+    .metric-card.mc-revenue .mc-icon { color: var(--burgundy-600); opacity: 0.24; }
+    .metric-card.mc-profit .mc-icon { color: var(--success-color); opacity: 0.24; }
+    .metric-card.mc-expenses .mc-icon { color: var(--gold-600); opacity: 0.28; }
+    .metric-card.mc-margin .mc-icon { color: var(--danger-color); opacity: 0.24; }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header.bg-white {
+        background: var(--pearl-100) !important;
+    }
+    .info-card .card-header.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+        flex-wrap: wrap;
+    }
+    .info-card .card-header.bg-primary .card-title { color: var(--gold-200); }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-header.bg-primary .card-title i { color: var(--gold-400); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       INCOME STATEMENT
+       ============================================================ */
+    .statement-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem 0.5rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        font-size: 0.9rem;
+        color: var(--ink-800);
+        gap: 1rem;
+    }
+    .statement-row:last-child { border-bottom: none; }
+    .statement-row.total {
+        background: var(--pearl-100);
+        border-top: 2px solid rgba(212, 175, 55, 0.45);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.65rem;
+        margin: 0.35rem 0;
+        font-weight: 600;
+    }
+    .statement-row.net-profit {
+        background: var(--pearl-100);
+        border-top: 2px solid var(--gold-400);
+        padding: 1rem 0.85rem;
+        margin-top: 0.5rem;
+        border-radius: 10px;
+    }
+    .statement-row .ps-3 { padding-left: 1.25rem !important; color: var(--ink-700); }
+    .statement-row .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .statement-row .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+
+    .profit-positive {
+        color: var(--success-color) !important;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+    }
+    .profit-negative {
+        color: var(--danger-color) !important;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+    }
+
+    .income-header {
+        padding: 0.75rem 0.5rem;
+        margin-bottom: 0.5rem;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+    }
+    .income-header strong { color: var(--ink-900); font-size: 1rem; }
+
+    /* ============================================================
+       FINANCIAL METRIC CARDS
+       ============================================================ */
+    .financial-metric {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        text-align: center;
+        margin-bottom: 0;
+        height: 100%;
+        transition: all 0.2s ease;
+    }
+    .financial-metric:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(139, 26, 43, 0.14);
+        border-color: var(--gold-400);
+    }
+    .financial-metric .metric-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+        letter-spacing: 0.01em;
+        margin-bottom: 0.35rem;
+        line-height: 1.15;
+    }
+    .financial-metric .metric-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+        color: var(--ink-700);
+        margin-bottom: 0.25rem;
+    }
+    .financial-metric small {
+        color: var(--ink-600);
+        font-size: 0.72rem;
+    }
+
+    /* ============================================================
+       EXPENSE ANALYSIS
+       ============================================================ */
+    .expense-category {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 10px;
+        padding: 1rem 1.15rem;
+        height: 100%;
+        transition: all 0.2s ease;
+    }
+    .expense-category:hover {
+        border-color: var(--gold-400);
+        box-shadow: 0 4px 12px rgba(139, 26, 43, 0.1);
+    }
+    .expense-category h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.35rem;
+    }
+    .expense-category strong { color: var(--danger-color); font-size: 0.95rem; }
+    .expense-category small { color: var(--ink-600); font-size: 0.78rem; }
+
+    .expense-category .progress {
+        background-color: var(--pearl-200);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .expense-category .progress-bar {
+        border-radius: 6px;
+        transition: width 0.4s ease;
+    }
+
+    /* ============================================================
+       INSIGHT BOXES
+       ============================================================ */
+    .insight-box {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        border-left: 4px solid;
+        height: 100%;
+    }
+    .insight-box.ib-info { border-left-color: var(--burgundy-500); }
+    .insight-box.ib-success { border-left-color: var(--success-color); }
+    .insight-box.ib-warning { border-left-color: var(--gold-400); }
+
+    .insight-box h6 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.5rem;
+    }
+    .insight-box p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--ink-800);
+        line-height: 1.5;
+    }
+    .insight-box p strong { color: var(--ink-900); }
+    .insight-box p small { color: var(--ink-600); font-size: 0.75rem; }
+
+    /* ============================================================
+       KPI ROW
+       ============================================================ */
+    .kpi-mini {
+        text-align: center;
+        padding: 0.65rem 0.5rem;
+    }
+    .kpi-mini .h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+        margin-bottom: 0.2rem;
+    }
+    .kpi-mini small {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 500;
+        color: var(--ink-600);
+    }
+
+    /* ============================================================
+       RECOMMENDATIONS
+       ============================================================ */
+    .info-card .rec-section h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.75rem;
+    }
+    .info-card .rec-section h6 i { margin-right: 0.35rem; }
+    .info-card .rec-section ul {
+        padding-left: 1.15rem;
+        color: var(--ink-700);
+        font-size: 0.85rem;
+        line-height: 1.55;
+        margin-bottom: 0;
+    }
+    .info-card .rec-section ul li { margin-bottom: 0.35rem; }
+    .info-card .rec-section ul li:last-child { margin-bottom: 0; }
+
+    .rec-action-card {
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        height: 100%;
+        border-left: 4px solid;
+    }
+    .rec-action-card.rac-success { border-left-color: var(--success-color); }
+    .rec-action-card.rac-warning { border-left-color: var(--gold-400); }
+    .rec-action-card.rac-info { border-left-color: var(--burgundy-500); }
+
+    .rec-action-card h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin-bottom: 0.5rem;
+    }
+    .rec-action-card ul {
+        padding-left: 1rem;
+        color: var(--ink-700);
+        font-size: 0.78rem;
+        line-height: 1.55;
+        margin-bottom: 0;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-info {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-info:hover,
+    .btn-outline-info:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-warning {
+        color: var(--gold-600);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-warning:hover,
+    .btn-outline-warning:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* ============================================================
+       FORM (date filters)
+       ============================================================ */
+    .form-control {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.82rem;
+    }
+    .form-control:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.18rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+        outline: none;
+    }
+
+    /* ============================================================
+       CHART CONTAINER
+       ============================================================ */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .metric-card .mc-value { font-size: 1.35rem; }
+        .metric-card .mc-icon { font-size: 1.6rem; }
+        .chart-container { height: 260px; }
+        .financial-metric .metric-value { font-size: 1.25rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .metric-card { padding: 1rem; }
+        .metric-card .mc-value { font-size: 1.25rem; }
+        .metric-card .mc-icon { font-size: 1.4rem; top: 1rem; right: 1rem; }
+        .metric-card .mc-label { font-size: 0.66rem; letter-spacing: 0.1em; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .statement-row { font-size: 0.84rem; padding: 0.5rem 0.35rem; }
+        .statement-row.total { padding: 0.65rem 0.55rem; }
+        .financial-metric .metric-value { font-size: 1.15rem; }
+        .financial-metric { padding: 0.75rem 0.9rem; }
+        .chart-container { height: 230px; }
+        .kpi-mini .h5 { font-size: 1.15rem; }
+        .kpi-mini small { font-size: 0.66rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .metric-card .mc-value { font-size: 1.15rem; }
+        .metric-card .mc-icon { font-size: 1.25rem; }
+        .metric-card { padding: 0.85rem; border-radius: 12px; }
+        .statement-row { font-size: 0.78rem; }
+        .statement-row .ps-3 { padding-left: 0.85rem !important; }
+        .financial-metric .metric-value { font-size: 1rem; }
+        .financial-metric { padding: 0.65rem 0.7rem; border-radius: 10px; }
+        .chart-container { height: 200px; }
+        .expense-category { padding: 0.75rem 0.9rem; }
+        .insight-box { padding: 0.7rem 0.85rem; }
+        .rec-action-card { padding: 0.7rem 0.85rem; }
+        .btn { font-size: 0.82rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .metric-card:hover,
+        .financial-metric:hover,
+        .expense-category:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .metric-card,
+        .metric-card:hover,
+        .financial-metric,
+        .financial-metric:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-chart-pie"></i> Financial Performance Report
@@ -31,140 +547,96 @@
 
 {% block dashboard_content %}
 <!-- Financial Metrics -->
-<div class="row mb-4 g-3">
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #3b82f6;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Revenue</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ total_revenue|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ sales_count }} sales</small>
-                    </div>
-                    <i class="fas fa-money-bill-wave text-info" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-revenue">
+            <i class="fas fa-money-bill-wave mc-icon"></i>
+            <div class="mc-label">Total Revenue</div>
+            <div class="mc-value">KES {{ total_revenue|floatformat:2 }}</div>
+            <div class="mc-sub">{{ sales_count }} sales</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #10b981;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Net Profit</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ net_profit|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ profit_margin|floatformat:1 }}% margin</small>
-                    </div>
-                    <i class="fas fa-coins text-success" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-profit">
+            <i class="fas fa-coins mc-icon"></i>
+            <div class="mc-label">Net Profit</div>
+            <div class="mc-value">KES {{ net_profit|floatformat:2 }}</div>
+            <div class="mc-sub">{{ profit_margin|floatformat:1 }}% margin</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #f59e0b;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Total Expenses</p>
-                        <h3 class="font-weight-bold mb-1">KES {{ total_expenses|floatformat:2 }}</h3>
-                        <small class="text-muted">{{ expenses_count }} expenses</small>
-                    </div>
-                    <i class="fas fa-receipt text-warning" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-expenses">
+            <i class="fas fa-receipt mc-icon"></i>
+            <div class="mc-label">Total Expenses</div>
+            <div class="mc-value">KES {{ total_expenses|floatformat:2 }}</div>
+            <div class="mc-sub">{{ expenses_count }} expenses</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-top: 4px solid #ef4444;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <p class="text-muted small mb-2">Gross Margin</p>
-                        <h3 class="font-weight-bold mb-1">{{ gross_profit_margin|floatformat:1 }}%</h3>
-                        <small class="text-muted">KES {{ gross_profit|floatformat:2 }}</small>
-                    </div>
-                    <i class="fas fa-percentage text-danger" style="font-size: 2rem; opacity: 0.2;"></i>
-                </div>
-            </div>
+    <div class="col-6 col-lg-3">
+        <div class="metric-card mc-margin">
+            <i class="fas fa-percentage mc-icon"></i>
+            <div class="mc-label">Gross Margin</div>
+            <div class="mc-value">{{ gross_profit_margin|floatformat:1 }}%</div>
+            <div class="mc-sub">KES {{ gross_profit|floatformat:2 }}</div>
         </div>
     </div>
 </div>
 
 <!-- Income Statement -->
-<div class="card mb-4 border-0 shadow-sm">
-    <div class="card-header bg-white border-bottom">
+<div class="info-card">
+    <div class="card-header">
         <h5 class="card-title mb-0">
-            <i class="fas fa-file-invoice-dollar text-primary"></i> Income Statement
+            <i class="fas fa-file-invoice-dollar"></i> Income Statement
         </h5>
     </div>
     <div class="card-body">
         <!-- Revenue Section -->
-        <div class="row mb-3 pb-3 border-bottom">
-            <div class="col-6">
-                <strong>Revenue</strong>
+        <div class="income-header d-flex justify-content-between">
+            <strong>Revenue</strong>
+            <strong class="text-success">KES {{ total_revenue|floatformat:2 }}</strong>
+        </div>
+
+        <div class="statement-row">
+            <div class="ps-3"><small>Cost of Goods Sold (COGS)</small></div>
+            <div class="text-danger">KES {{ cogs|floatformat:2 }}</div>
+        </div>
+
+        <!-- Gross Profit -->
+        <div class="statement-row total">
+            <div><strong>Gross Profit</strong></div>
+            <div class="text-success"><strong>KES {{ gross_profit|floatformat:2 }}</strong></div>
+        </div>
+
+        <!-- Expenses Section -->
+        <div class="statement-row">
+            <div><strong>Operating Expenses</strong></div>
+            <div class="text-danger"><strong>KES {{ total_expenses|floatformat:2 }}</strong></div>
+        </div>
+
+        <!-- Expense Breakdown -->
+        {% for expense in expense_breakdown %}
+        <div class="statement-row">
+            <div class="ps-3"><small>{{ expense.category }}</small></div>
+            <div>KES {{ expense.total|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+
+        <!-- Net Profit -->
+        <div class="statement-row net-profit">
+            <div>
+                <h5 class="mb-0" style="font-family:'Playfair Display',Georgia,serif; color: var(--ink-900); font-weight:700;">Net Profit</h5>
+                <small class="text-muted">Before taxes</small>
             </div>
-            <div class="col-6 text-end text-success">
-                <strong>KES {{ total_revenue|floatformat:2 }}</strong>
+            <div class="text-end">
+                <h4 class="mb-0 {% if net_profit >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+                    KES {{ net_profit|floatformat:2 }}
+                </h4>
+                <small class="text-muted">{{ profit_margin|floatformat:1 }}% profit margin</small>
             </div>
         </div>
-            <div class="statement-row">
-                <div class="ps-3">
-                    <small>Cost of Goods Sold (COGS)</small>
-                </div>
-                <div class="text-danger">
-                    KES {{ cogs|floatformat:2 }}
-                </div>
-            </div>
-            
-            <!-- Gross Profit -->
-            <div class="statement-row total">
-                <div>
-                    <strong>Gross Profit</strong>
-                </div>
-                <div class="text-success">
-                    <strong>KES {{ gross_profit|floatformat:2 }}</strong>
-                </div>
-            </div>
-            
-            <!-- Expenses Section -->
-            <div class="statement-row">
-                <div>
-                    <strong>Operating Expenses</strong>
-                </div>
-                <div class="text-danger">
-                    <strong>KES {{ total_expenses|floatformat:2 }}</strong>
-                </div>
-            </div>
-            
-            <!-- Expense Breakdown -->
-            {% for expense in expense_breakdown %}
-            <div class="statement-row">
-                <div class="ps-3">
-                    <small>{{ expense.category }}</small>
-                </div>
-                <div>
-                    KES {{ expense.total|floatformat:2 }}
-                </div>
-            </div>
-            {% endfor %}
-            
-            <!-- Net Profit -->
-            <div class="statement-row net-profit">
-                <div>
-                    <h5 class="mb-0">Net Profit</h5>
-                    <small class="text-muted">Before taxes</small>
-                </div>
-                <div>
-                    <h4 class="mb-0 {% if net_profit >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
-                        KES {{ net_profit|floatformat:2 }}
-                    </h4>
-                    <small class="text-muted">{{ profit_margin|floatformat:1 }}% profit margin</small>
-                </div>
-            </div>
-        </div>
-        
+
         <!-- Profitability Metrics -->
-        <div class="row mt-4">
+        <div class="row g-3 mt-4">
             <div class="col-md-4">
                 <div class="financial-metric">
                     <div class="metric-value">{{ profit_margin|floatformat:1 }}%</div>
@@ -191,9 +663,9 @@
 </div>
 
 <!-- Charts Row -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card">
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-pie"></i> Expense Breakdown
@@ -206,8 +678,8 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-line"></i> Profit Trend
@@ -223,88 +695,80 @@
 </div>
 
 <!-- Expense Analysis -->
-<div class="card mb-4">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-receipt"></i> Detailed Expense Analysis
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
+        <div class="row g-3">
             {% for expense in expense_breakdown %}
-            <div class="col-md-6 mb-3">
-                <div class="expense-category category-{{ expense.category|lower|cut:' ' }}">
-                    <div class="d-flex justify-content-between">
+            <div class="col-md-6">
+                <div class="expense-category">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
                         <h6>{{ expense.category }}</h6>
-                        <strong class="text-danger">KES {{ expense.total|floatformat:2 }}</strong>
+                        <strong>KES {{ expense.total|floatformat:2 }}</strong>
                     </div>
-                    <small class="text-muted">
-                        {{ expense.percentage|floatformat:1 }}% of total expenses
-                    </small>
+                    <small class="text-muted">{{ expense.percentage|floatformat:1 }}% of total expenses</small>
                     <div class="mt-2">
                         <div class="progress" style="height: 8px;">
-                            <div class="progress-bar" 
-                                 style="width: {{ expense.percentage }}%; 
-                                        background-color: 
-                                        {% if expense.category == 'RENT' %}#667eea
-                                        {% elif expense.category == 'UTILITIES' %}#1dd1a1
-                                        {% elif expense.category == 'SALARIES' %}#f368e0
-                                        {% elif expense.category == 'MARKETING' %}#ff9f43
-                                        {% else %}#6c757d{% endif %}">
+                            <div class="progress-bar"
+                                 style="width: {{ expense.percentage }}%;
+                                        background-color:
+                                        {% if expense.category == 'RENT' %}var(--burgundy-500)
+                                        {% elif expense.category == 'UTILITIES' %}var(--success-color)
+                                        {% elif expense.category == 'SALARIES' %}var(--gold-400)
+                                        {% elif expense.category == 'MARKETING' %}var(--burgundy-600)
+                                        {% else %}var(--ink-600){% endif %}">
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             {% empty %}
-            <div class="col-12 text-center py-4">
-                <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
-                <p class="text-muted">No expenses recorded for this period</p>
+            <div class="col-12">
+                <div class="text-center py-4" style="color: var(--ink-600);">
+                    <i class="fas fa-receipt" style="font-size: 2.5rem; color: var(--gold-300); display: block; margin-bottom: 0.75rem;"></i>
+                    <p class="mb-0">No expenses recorded for this period</p>
+                </div>
             </div>
             {% endfor %}
         </div>
-        
+
         <!-- Expense Insights -->
         {% if expense_breakdown %}
         <div class="mt-4">
-            <h6>Expense Insights:</h6>
-            <div class="row">
+            <h6 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; color: var(--ink-900); margin-bottom: 1rem;">
+                Expense Insights:
+            </h6>
+            <div class="row g-3">
                 <div class="col-md-4">
-                    <div class="card border-info">
-                        <div class="card-body">
-                            <h6 class="card-title">Largest Expense</h6>
-                            <p class="card-text">
-                                <strong>{{ largest_expense.category }}</strong>
-                                <br>
-                                KES {{ largest_expense.total|floatformat:2 }}
-                                <br>
-                                <small>{{ largest_expense.percentage|floatformat:1 }}% of total</small>
-                            </p>
-                        </div>
+                    <div class="insight-box ib-info">
+                        <h6>Largest Expense</h6>
+                        <p>
+                            <strong>{{ largest_expense.category }}</strong><br>
+                            KES {{ largest_expense.total|floatformat:2 }}<br>
+                            <small>{{ largest_expense.percentage|floatformat:1 }}% of total</small>
+                        </p>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-success">
-                        <div class="card-body">
-                            <h6 class="card-title">Avg. Daily Expense</h6>
-                            <p class="card-text">
-                                <strong>KES {{ avg_daily_expense|floatformat:2 }}</strong>
-                                <br>
-                                <small>Based on {{ days_in_period }} days</small>
-                            </p>
-                        </div>
+                    <div class="insight-box ib-success">
+                        <h6>Avg. Daily Expense</h6>
+                        <p>
+                            <strong>KES {{ avg_daily_expense|floatformat:2 }}</strong><br>
+                            <small>Based on {{ days_in_period }} days</small>
+                        </p>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-warning">
-                        <div class="card-body">
-                            <h6 class="card-title">Expense Reduction Target</h6>
-                            <p class="card-text">
-                                <strong>KES {{ expense_reduction_target|floatformat:2 }}</strong>
-                                <br>
-                                <small>10% reduction could save this amount</small>
-                            </p>
-                        </div>
+                    <div class="insight-box ib-warning">
+                        <h6>Expense Reduction Target</h6>
+                        <p>
+                            <strong>KES {{ expense_reduction_target|floatformat:2 }}</strong><br>
+                            <small>10% reduction could save this amount</small>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -314,14 +778,14 @@
 </div>
 
 <!-- Financial Ratios & KPIs -->
-<div class="card mb-4">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
-            <i class="fas fa-chart-bar"></i> Financial Ratios & Key Performance Indicators
+            <i class="fas fa-chart-bar"></i> Financial Ratios &amp; Key Performance Indicators
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
+        <div class="row g-3">
             <div class="col-md-4">
                 <div class="financial-metric">
                     <div class="metric-value">
@@ -362,31 +826,31 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Additional Ratios -->
-        <div class="row mt-3">
-            <div class="col-md-3">
-                <div class="text-center">
+        <div class="row g-2 mt-3">
+            <div class="col-6 col-md-3">
+                <div class="kpi-mini">
                     <div class="h5">{{ current_ratio|floatformat:2 }}</div>
-                    <small class="text-muted">Current Ratio</small>
+                    <small>Current Ratio</small>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="text-center">
+            <div class="col-6 col-md-3">
+                <div class="kpi-mini">
                     <div class="h5">{{ quick_ratio|floatformat:2 }}</div>
-                    <small class="text-muted">Quick Ratio</small>
+                    <small>Quick Ratio</small>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="text-center">
+            <div class="col-6 col-md-3">
+                <div class="kpi-mini">
                     <div class="h5">{{ debt_to_equity|floatformat:2 }}</div>
-                    <small class="text-muted">Debt to Equity</small>
+                    <small>Debt to Equity</small>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="text-center">
+            <div class="col-6 col-md-3">
+                <div class="kpi-mini">
                     <div class="h5">{{ operating_margin|floatformat:1 }}%</div>
-                    <small class="text-muted">Operating Margin</small>
+                    <small>Operating Margin</small>
                 </div>
             </div>
         </div>
@@ -394,15 +858,15 @@
 </div>
 
 <!-- Recommendations -->
-<div class="card border-primary">
-    <div class="card-header bg-primary text-white">
+<div class="info-card">
+    <div class="card-header bg-primary">
         <h5 class="card-title mb-0">
             <i class="fas fa-lightbulb"></i> Financial Recommendations
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
+        <div class="row g-3">
+            <div class="col-md-6 rec-section">
                 <h6><i class="fas fa-arrow-up text-success"></i> Strengths</h6>
                 <ul>
                     {% if profit_margin > 20 %}
@@ -419,7 +883,7 @@
                     {% endif %}
                 </ul>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-6 rec-section">
                 <h6><i class="fas fa-arrow-down text-warning"></i> Areas for Improvement</h6>
                 <ul>
                     {% if profit_margin < 10 %}
@@ -437,45 +901,41 @@
                 </ul>
             </div>
         </div>
-        
+
         <!-- Action Items -->
         <div class="mt-4">
-            <h6>Recommended Actions:</h6>
-            <div class="row">
+            <h6 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; color: var(--ink-900); margin-bottom: 1rem;">
+                Recommended Actions:
+            </h6>
+            <div class="row g-3">
                 <div class="col-md-4">
-                    <div class="card border-success">
-                        <div class="card-body">
-                            <h6 class="card-title">Increase Revenue</h6>
-                            <ul class="small">
-                                <li>Upsell to existing customers</li>
-                                <li>Introduce new products</li>
-                                <li>Increase marketing efforts</li>
-                            </ul>
-                        </div>
+                    <div class="rec-action-card rac-success">
+                        <h6>Increase Revenue</h6>
+                        <ul>
+                            <li>Upsell to existing customers</li>
+                            <li>Introduce new products</li>
+                            <li>Increase marketing efforts</li>
+                        </ul>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-warning">
-                        <div class="card-body">
-                            <h6 class="card-title">Reduce Costs</h6>
-                            <ul class="small">
-                                <li>Negotiate with suppliers</li>
-                                <li>Optimize inventory levels</li>
-                                <li>Review utility expenses</li>
-                            </ul>
-                        </div>
+                    <div class="rec-action-card rac-warning">
+                        <h6>Reduce Costs</h6>
+                        <ul>
+                            <li>Negotiate with suppliers</li>
+                            <li>Optimize inventory levels</li>
+                            <li>Review utility expenses</li>
+                        </ul>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card border-info">
-                        <div class="card-body">
-                            <h6 class="card-title">Improve Efficiency</h6>
-                            <ul class="small">
-                                <li>Automate processes</li>
-                                <li>Train staff on upselling</li>
-                                <li>Implement inventory management</li>
-                            </ul>
-                        </div>
+                    <div class="rec-action-card rac-info">
+                        <h6>Improve Efficiency</h6>
+                        <ul>
+                            <li>Automate processes</li>
+                            <li>Train staff on upselling</li>
+                            <li>Implement inventory management</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -485,97 +945,178 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Expense Chart
-    const expenseCtx = document.getElementById('expenseChart').getContext('2d');
-    const expenseChart = new Chart(expenseCtx, {
-        type: 'doughnut',
-        data: {
-            labels: [
-                {% for expense in expense_breakdown %}
-                "{{ expense.category }}"{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            datasets: [{
-                data: [
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Expense Breakdown Doughnut — Winnas palette
+    // ============================================================
+    const expenseCanvas = document.getElementById('expenseChart');
+    if (expenseCanvas) {
+        const expenseCtx = expenseCanvas.getContext('2d');
+        new Chart(expenseCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [
                     {% for expense in expense_breakdown %}
-                    {{ expense.total|default:0 }}{% if not forloop.last %},{% endif %}
+                    "{{ expense.category|escapejs }}"{% if not forloop.last %},{% endif %}
                     {% endfor %}
                 ],
-                backgroundColor: [
-                    '#667eea', '#1dd1a1', '#f368e0', '#ff9f43', '#6c757d',
-                    '#ff6b6b', '#48dbfb', '#6c5ce7', '#00cec9', '#fd79a8'
-                ],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'right'
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.parsed;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = Math.round((value / total) * 100);
-                            return `${label}: KES ${value.toLocaleString()} (${percentage}%)`;
-                        }
-                    }
-                }
-            }
-        }
-    });
-    
-    // Profit Trend Chart (example data - would need actual trend data)
-    const profitCtx = document.getElementById('profitTrendChart').getContext('2d');
-    const profitChart = new Chart(profitCtx, {
-        type: 'line',
-        data: {
-            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-            datasets: [{
-                label: 'Revenue',
-                data: [15000, 18000, 22000, 25000],
-                borderColor: '#667eea',
-                backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }, {
-                label: 'Net Profit',
-                data: [3000, 4000, 5500, 6000],
-                borderColor: '#1dd1a1',
-                backgroundColor: 'rgba(29, 209, 161, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top'
-                }
+                datasets: [{
+                    data: [
+                        {% for expense in expense_breakdown %}
+                        {{ expense.total|default:0 }}{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        '#8b1a2b',   // burgundy
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#4a3b3f',   // ink-700
+                        '#741423',   // burgundy-600
+                        '#c5a028',   // gold-500
+                        '#a5233a',   // danger burgundy
+                        '#1e5a36',   // deep green
+                        '#5a0f1b',   // burgundy-700
+                        '#a8851f'    // gold-600
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value;
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                return `${label}: KES ${Number(value).toLocaleString()} (${percentage}%)`;
+                            }
                         }
                     }
                 }
             }
-        }
-    });
+        });
+    }
+
+    // ============================================================
+    // Profit Trend Line — mock data preserved from original
+    // ============================================================
+    const profitCanvas = document.getElementById('profitTrendChart');
+    if (profitCanvas) {
+        const profitCtx = profitCanvas.getContext('2d');
+
+        const revenueGradient = profitCtx.createLinearGradient(0, 0, 0, 300);
+        revenueGradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
+        revenueGradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+
+        const profitGradient = profitCtx.createLinearGradient(0, 0, 0, 300);
+        profitGradient.addColorStop(0, 'rgba(47, 122, 78, 0.28)');
+        profitGradient.addColorStop(1, 'rgba(47, 122, 78, 0.02)');
+
+        new Chart(profitCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [15000, 18000, 22000, 25000],
+                    borderColor: '#8b1a2b',
+                    backgroundColor: revenueGradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }, {
+                    label: 'Net Profit',
+                    data: [3000, 4000, 5500, 6000],
+                    borderColor: '#2f7a4e',
+                    backgroundColor: profitGradient,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#c5a028',
+                    pointBorderColor: '#2f7a4e',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 14,
+                            color: '#2d2326',
+                            font: { size: 12, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return (context.dataset.label || '') + ': KES ' + Number(context.parsed.y).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return 'KES ' + Number(value).toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' }
+                    },
+                    x: {
+                        ticks: { color: '#6b5a5f', font: { size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

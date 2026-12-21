@@ -1,88 +1,490 @@
 {% extends 'base_dashboard.html' %}
 {% load static %}
 
-{% block title %}Paystack Transaction History{% endblock %}
+{% block title %}Paystack Transaction History - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       PAGE SHELL
+       ============================================================ */
+    .tx-history-shell { padding: 1.5rem 0 2rem; }
+
+    .tx-history-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .tx-history-head h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .tx-history-head h2 i { color: var(--gold-500); }
+
+    /* ============================================================
+       STAT CARDS
+       ============================================================ */
+    .stat-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.25rem 1.1rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.18) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.14);
+    }
+    .stat-card h6 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.6rem;
+    }
+    .stat-card h3 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.01em;
+    }
+    .stat-card .stat-label { font-size: 0.78rem; color: var(--ink-600); margin-top: 0.3rem; }
+
+    .stat-card h3.text-primary { color: var(--burgundy-600) !important; }
+    .stat-card h3.text-success { color: var(--success-color) !important; }
+    .stat-card h3.text-warning { color: var(--gold-600) !important; }
+    .stat-card h3.text-danger { color: var(--danger-color) !important; }
+
+    /* ============================================================
+       FILTER CARD
+       ============================================================ */
+    .filter-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .filter-card form {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .filter-card .filter-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-700);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-right: 0.25rem;
+    }
+    .filter-card .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.55rem 0.9rem;
+        font-size: 0.88rem;
+        min-width: 200px;
+        max-width: 100%;
+    }
+    .filter-card .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        outline: none;
+    }
+
+    /* ============================================================
+       TABLE CARD
+       ============================================================ */
+    .table-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+    }
+
+    .tx-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.9rem;
+    }
+    .tx-table thead th {
+        background: var(--pearl-100) !important;
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.85rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+    }
+    .tx-table tbody td {
+        padding: 0.8rem 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .tx-table tbody tr:last-child td { border-bottom: none; }
+    .tx-table tbody tr:hover td { background: var(--burgundy-50); }
+
+    .tx-table code {
+        background: var(--pearl-200);
+        color: var(--burgundy-700);
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        word-break: break-all;
+    }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.35rem 0.65rem;
+        font-weight: 600;
+        font-size: 0.68rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+    .badge.badge-success {
+        background: var(--success-color) !important;
+        color: var(--gold-100) !important;
+    }
+    .badge.badge-warning {
+        background: var(--gold-400) !important;
+        color: var(--ink-900) !important;
+    }
+    .badge.badge-danger {
+        background: var(--danger-color) !important;
+        color: var(--gold-100) !important;
+    }
+    .badge.badge-info {
+        background: var(--burgundy-500) !important;
+        color: var(--gold-100) !important;
+    }
+    .badge.badge-secondary {
+        background: var(--pearl-200) !important;
+        color: var(--ink-700) !important;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn-info {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-info:hover,
+    .btn-info:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(139, 26, 43, 0.28);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.32);
+    }
+    .btn-danger {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-danger:hover,
+    .btn-danger:focus {
+        background: #741423;
+        border-color: #741423;
+        color: var(--gold-100);
+    }
+    .btn-secondary {
+        background: var(--pearl-200);
+        border-color: rgba(212, 175, 55, 0.4);
+        color: var(--ink-800);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state p { margin: 0.5rem 0 0; }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.5rem 1.35rem 1.25rem; color: var(--ink-800); }
+    .modal-footer {
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 0.9rem 1.35rem;
+    }
+    .form-label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+    }
+    .form-control {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--ink-900);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+    }
+    .form-control:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+    .form-text { color: var(--ink-600); font-size: 0.8rem; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .tx-history-head h2 { font-size: 1.5rem; }
+        .stat-card h3 { font-size: 1.55rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .tx-history-shell { padding: 1rem 0 1.5rem; }
+        .tx-history-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .tx-history-head h2 { font-size: 1.3rem; }
+        .tx-history-head .btn { width: 100%; }
+        .stat-card { padding: 1rem; }
+        .stat-card h3 { font-size: 1.35rem; }
+        .stat-card h6 { font-size: 0.68rem; }
+        .filter-card form { flex-direction: column; align-items: stretch; }
+        .filter-card .form-select { width: 100%; }
+        .tx-table thead th,
+        .tx-table tbody td { padding: 0.6rem 0.5rem; font-size: 0.82rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .tx-history-head h2 { font-size: 1.15rem; }
+        .stat-card h3 { font-size: 1.2rem; }
+        .stat-card { padding: 0.9rem 0.75rem; border-radius: 12px; }
+        .stat-card h6 { font-size: 0.64rem; letter-spacing: 0.1em; }
+        .filter-card { padding: 0.85rem 1rem; }
+        .tx-table thead th,
+        .tx-table tbody td { padding: 0.5rem 0.4rem; font-size: 0.75rem; }
+        .tx-table thead th { font-size: 0.68rem; }
+        .badge { font-size: 0.62rem; padding: 0.25rem 0.5rem; }
+        .btn-sm { padding: 0.3rem 0.5rem; font-size: 0.72rem; }
+        .modal-header, .modal-body, .modal-footer { padding: 1rem 1.1rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .stat-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stat-card,
+        .stat-card:hover,
+        .btn { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container-fluid mt-4">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h2><i class="fas fa-history"></i> Paystack Transaction History</h2>
-                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
-            </div>
-        </div>
+<div class="container-fluid tx-history-shell">
+    <!-- Header -->
+    <div class="tx-history-head">
+        <h2>
+            <i class="fas fa-history"></i> Paystack Transaction History
+        </h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
     </div>
-    
+
     <!-- Statistics Row -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Total Transactions</h6>
-                    <h3 class="text-primary">{{ transactions.count }}</h3>
-                </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Total Transactions</h6>
+                <h3 class="text-primary">{{ transactions.count }}</h3>
+                <div class="stat-label">All records</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Successful</h6>
-                    <h3 class="text-success">
-                        {% with success_count=transactions|dictsort:"status"|length %}
-                            {% for txn in transactions %}
-                                {% if txn.status == 'SUCCESS' %}
-                                    {% cycle '' %}
-                                {% endif %}
-                            {% endfor %}
-                        {% endwith %}
-                        {{ transactions|dictsort:"status"|length }}
-                    </h3>
-                </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Successful</h6>
+                <h3 class="text-success">{{ success_count }}</h3>
+                <div class="stat-label">Completed payments</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Total Amount</h6>
-                    <h3 class="text-success">KES{{ total_amount|floatformat:2 }}</h3>
-                </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Total Amount</h6>
+                <h3 class="text-success">KES {{ total_amount|floatformat:2 }}</h3>
+                <div class="stat-label">Sum of transactions</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Pending</h6>
-                    <h3 class="text-warning">
-                        {% with pending_count=transactions|dictsort:"status"|length %}
-                            0
-                        {% endwith %}
-                    </h3>
-                </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Pending</h6>
+                <h3 class="text-warning">{{ pending_count }}</h3>
+                <div class="stat-label">Awaiting confirmation</div>
             </div>
         </div>
     </div>
-    
+
     <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="form-inline">
-                <select name="status" class="form-control mr-2" onchange="this.form.submit();">
-                    <option value="">All Statuses</option>
-                    <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Success</option>
-                    <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
-                    <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Failed</option>
-                    <option value="REFUNDED" {% if status_filter == 'REFUNDED' %}selected{% endif %}>Refunded</option>
-                </select>
-            </form>
-        </div>
+    <div class="filter-card">
+        <form method="get">
+            <label for="statusFilter" class="filter-label">Filter by status</label>
+            <select name="status" id="statusFilter" class="form-select" onchange="this.form.submit();">
+                <option value="">All Statuses</option>
+                <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Success</option>
+                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Failed</option>
+                <option value="REFUNDED" {% if status_filter == 'REFUNDED' %}selected{% endif %}>Refunded</option>
+            </select>
+        </form>
     </div>
-    
+
     <!-- Transactions Table -->
-    <div class="card">
+    <div class="table-card">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="bg-light">
+            <table class="table tx-table mb-0">
+                <thead>
                     <tr>
                         <th>Reference</th>
                         <th>Amount</th>
@@ -100,7 +502,7 @@
                                 <code>{{ transaction.reference }}</code>
                             </td>
                             <td>
-                                <strong>KES{{ transaction.amount|floatformat:2 }}</strong>
+                                <strong>KES {{ transaction.amount|floatformat:2 }}</strong>
                             </td>
                             <td>{{ transaction.email }}</td>
                             <td>
@@ -118,51 +520,28 @@
                             </td>
                             <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
                             <td>
-                                <a href="{% url 'paystack:transaction_detail' transaction.pk %}" class="btn btn-sm btn-info">
-                                    <i class="fas fa-eye"></i> View
-                                </a>
-                                {% if transaction.status == 'SUCCESS' %}
-                                <button type="button" class="btn btn-sm btn-warning" data-toggle="modal" data-target="#refundModal{{ transaction.pk }}">
-                                    <i class="fas fa-undo"></i> Refund
-                                </button>
-                                {% endif %}
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <a href="{% url 'paystack:transaction_detail' transaction.pk %}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% if transaction.status == 'SUCCESS' %}
+                                    <button type="button" class="btn btn-sm btn-warning refund-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#refundModal{{ transaction.pk }}">
+                                        <i class="fas fa-undo"></i> Refund
+                                    </button>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
-                        
-                        <!-- Refund Modal -->
-                        {% if transaction.status == 'SUCCESS' %}
-                        <div class="modal fade" id="refundModal{{ transaction.pk }}" tabindex="-1" role="dialog" aria-labelledby="refundModalLabel{{ transaction.pk }}" aria-hidden="true">
-                            <div class="modal-dialog" role="document">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="refundModalLabel{{ transaction.pk }}">Refund Transaction</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <form id="refundForm{{ transaction.pk }}">
-                                        <div class="modal-body">
-                                            <div class="form-group">
-                                                <label for="refundAmount{{ transaction.pk }}">Refund Amount</label>
-                                                <input type="number" step="0.01" class="form-control" id="refundAmount{{ transaction.pk }}" name="amount" value="{{ transaction.amount }}" max="{{ transaction.amount }}">
-                                                <small class="form-text text-muted">Maximum: KES{{ transaction.amount|floatformat:2 }}</small>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                            <button type="button" class="btn btn-danger" onclick="processRefund({{ transaction.pk }})">Process Refund</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        {% endif %}
                         {% endfor %}
                     {% else %}
                     <tr>
-                        <td colspan="6" class="text-center py-4">
-                            <i class="fas fa-inbox text-muted" style="font-size: 2rem;"></i>
-                            <p class="text-muted mt-2">No transactions found</p>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>No transactions found</p>
+                            </div>
                         </td>
                     </tr>
                     {% endif %}
@@ -172,42 +551,113 @@
     </div>
 </div>
 
+<!-- Refund Modals (rendered outside the table for valid HTML) -->
+{% if transactions %}
+    {% for transaction in transactions %}
+        {% if transaction.status == 'SUCCESS' %}
+        <div class="modal fade" id="refundModal{{ transaction.pk }}" tabindex="-1" role="dialog" aria-labelledby="refundModalLabel{{ transaction.pk }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="refundModalLabel{{ transaction.pk }}">Refund Transaction</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="refundForm{{ transaction.pk }}">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="refundAmount{{ transaction.pk }}" class="form-label">Refund Amount</label>
+                                <input type="number" step="0.01"
+                                       class="form-control"
+                                       id="refundAmount{{ transaction.pk }}"
+                                       name="amount"
+                                       value="{{ transaction.amount }}"
+                                       max="{{ transaction.amount }}"
+                                       min="0">
+                                <small class="form-text text-muted">
+                                    Maximum: KES {{ transaction.amount|floatformat:2 }}
+                                </small>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Reference</label>
+                                <p class="mb-0"><code>{{ transaction.reference }}</code></p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-danger refund-confirm-btn"
+                                    data-txn-id="{{ transaction.pk }}">
+                                <i class="fas fa-undo"></i> Process Refund
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
 <script>
-    function processRefund(transactionId) {
-        const amount = document.getElementById('refundAmount' + transactionId).value;
-        
-        if (!amount || amount <= 0) {
-            alert('Please enter a valid refund amount');
+(function() {
+    // ------------------------------------------------------------
+    // Refund processing (event delegation on confirm buttons)
+    // ------------------------------------------------------------
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.refund-confirm-btn');
+        if (!btn) return;
+
+        const transactionId = btn.dataset.txnId;
+        const amountInput = document.getElementById('refundAmount' + transactionId);
+        if (!amountInput) return;
+
+        const amount = parseFloat(amountInput.value);
+        const max = parseFloat(amountInput.max) || 0;
+
+        if (!amount || isNaN(amount) || amount <= 0) {
+            alert('Please enter a valid refund amount.');
             return;
         }
-        
-        if (confirm(`Are you sure you want to refund KES${amount}?`)) {
-            fetch(`/api/paystack/refund/${transactionId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: `amount=${amount}`
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status) {
-                    alert('Refund processed successfully');
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred during refund processing');
-            });
-            
-            $(`#refundModal${transactionId}`).modal('hide');
+        if (max && amount > max) {
+            alert('Refund amount cannot exceed KES ' + max.toFixed(2));
+            return;
         }
-    }
-    
+
+        if (!confirm(`Are you sure you want to refund KES ${amount.toFixed(2)}?`)) return;
+
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        fetch(`/api/paystack/refund/${transactionId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: `amount=${encodeURIComponent(amount)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status) {
+                alert('Refund processed successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + (data.message || 'Refund failed.'));
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        })
+        .catch(error => {
+            console.error('Refund error:', error);
+            alert('An error occurred during refund processing.');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+    });
+
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -222,5 +672,6 @@
         }
         return cookieValue;
     }
+})();
 </script>
 {% endblock %}

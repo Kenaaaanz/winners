@@ -5,6 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Receipt - {{ sale.invoice_number }}</title>
     <style>
+        /* ============================================================
+           Winnas Cosmetics — Receipt (80mm thermal)
+           Palette: burgundy / gold / ink / pearl
+           ============================================================ */
+        :root {
+            --burgundy-500: #8b1a2b;
+            --burgundy-600: #741423;
+            --burgundy-700: #5a0f1b;
+            --gold-400: #d4af37;
+            --gold-500: #c5a028;
+            --gold-600: #a8851f;
+            --pearl-50: #fcfbf7;
+            --pearl-100: #f8f5ef;
+            --ink-900: #1a1416;
+            --ink-800: #2d2326;
+            --ink-700: #4a3b3f;
+            --ink-600: #6b5a5f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         @media print {
             @page {
                 size: 80mm 200mm;
@@ -16,235 +41,410 @@
                 padding: 0;
                 font-family: 'Courier New', monospace;
                 font-size: 12px;
+                color: #000;
+                background: #fff;
             }
             .no-print {
                 display: none !important;
             }
+            /* Force crisp black ink on thermal printers */
+            .receipt-header,
+            .receipt-info,
+            .items-table,
+            .totals,
+            .receipt-footer,
+            .barcode,
+            .thank-you {
+                color: #000 !important;
+                border-color: #000 !important;
+            }
+            .receipt-title {
+                color: #000 !important;
+            }
+            .grand-total-row {
+                border-top: 2px solid #000 !important;
+            }
         }
-        
+
         body {
             width: 80mm;
             margin: 0 auto;
             padding: 10px;
             font-family: 'Courier New', monospace;
             font-size: 12px;
-            line-height: 1.4;
+            line-height: 1.45;
+            color: var(--ink-900);
+            background: var(--pearl-50);
         }
-        
+
+        .receipt {
+            width: 100%;
+        }
+
+        /* Header */
         .receipt-header {
             text-align: center;
-            margin-bottom: 15px;
-            border-bottom: 1px dashed #000;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--gold-400);
             padding-bottom: 10px;
         }
-        
+
         .receipt-title {
             font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+            color: var(--burgundy-600);
         }
-        
+
+        .receipt-header .sub {
+            font-size: 11px;
+            color: var(--ink-700);
+            margin: 1px 0;
+        }
+
+        .receipt-header .vat {
+            font-size: 10px;
+            color: var(--ink-600);
+            margin-top: 2px;
+            letter-spacing: 0.02em;
+        }
+
+        /* Info block */
         .receipt-info {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            font-size: 11.5px;
         }
-        
+
         .receipt-info p {
             margin: 2px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
         }
-        
+
+        .receipt-info p strong {
+            color: var(--ink-700);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .receipt-info p span {
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* Items table */
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+            font-size: 11.5px;
         }
-        
+
         .items-table th {
             text-align: left;
-            border-bottom: 1px solid #000;
-            padding: 3px 0;
+            border-bottom: 1px solid var(--gold-400);
+            padding: 4px 0;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--burgundy-600);
         }
-        
+
+        .items-table th:nth-child(2),
+        .items-table td:nth-child(2) {
+            text-align: center;
+            width: 32px;
+        }
+
+        .items-table th:nth-child(3),
+        .items-table td:nth-child(3),
+        .items-table th:nth-child(4),
+        .items-table td:nth-child(4) {
+            text-align: right;
+            white-space: nowrap;
+        }
+
         .items-table td {
-            padding: 3px 0;
-            border-bottom: 1px dashed #ccc;
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.4);
+            vertical-align: top;
         }
-        
+
+        .items-table td:first-child {
+            word-break: break-word;
+            padding-right: 4px;
+        }
+
         .items-table .total-row {
-            border-top: 2px solid #000;
-            font-weight: bold;
+            border-top: 2px solid var(--gold-500);
+            font-weight: 700;
         }
-        
+
+        /* Totals */
         .totals {
-            margin-top: 15px;
-            border-top: 2px solid #000;
+            margin-top: 10px;
+            border-top: 2px solid var(--gold-500);
             padding-top: 10px;
         }
-        
+
         .totals .row {
             display: flex;
             justify-content: space-between;
             margin: 3px 0;
+            font-size: 11.5px;
         }
-        
-        .totals .total {
-            font-weight: bold;
+
+        .totals .row.total,
+        .totals .grand-total-row {
+            font-weight: 700;
             font-size: 14px;
+            color: var(--burgundy-600);
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 2px solid var(--gold-500);
         }
-        
-        .receipt-footer {
-            text-align: center;
-            margin-top: 20px;
-            padding-top: 10px;
-            border-top: 1px dashed #000;
-            font-size: 10px;
+
+        .totals .row .label {
+            color: var(--ink-700);
         }
-        
+
+        .totals .row.total .label {
+            color: var(--burgundy-600);
+        }
+
+        .totals .muted {
+            color: var(--ink-600);
+        }
+
+        /* Barcode */
         .barcode {
             text-align: center;
-            margin: 10px 0;
+            margin: 12px 0;
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+            color: var(--ink-900);
         }
-        
+
+        /* Thank you */
         .thank-you {
             text-align: center;
-            font-weight: bold;
-            margin: 15px 0;
+            font-weight: 700;
+            margin: 12px 0;
+            letter-spacing: 0.04em;
+            color: var(--burgundy-600);
+            font-size: 12px;
         }
-        
+
+        /* Footer */
+        .receipt-footer {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--gold-400);
+            font-size: 10px;
+            color: var(--ink-600);
+            line-height: 1.5;
+        }
+
+        .receipt-footer p {
+            margin: 1px 0;
+        }
+
+        /* Print / Close buttons (screen only) */
         .print-button {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 22px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
-        
+
         button {
             padding: 10px 20px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
+            background: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+            color: #faf0d4;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 9px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
         }
-        
-        button:hover {
-            background: #0056b3;
+
+        button:hover,
+        button:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(139, 26, 43, 0.32);
+            color: #faf0d4;
+            outline: none;
+        }
+
+        button.btn-close-window {
+            background: var(--pearl-100);
+            color: var(--ink-800);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+        }
+
+        button.btn-close-window:hover,
+        button.btn-close-window:focus {
+            background: var(--gold-400);
+            color: var(--ink-900);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.32);
+        }
+
+        /* Responsive screen preview */
+        @media (max-width: 420px) {
+            body {
+                width: 100%;
+                padding: 8px;
+            }
+            .print-button {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            button {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button,
+            button:hover {
+                transition: none !important;
+                transform: none !important;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="receipt-header">
-        <div class="receipt-title">WINNERS COSMETICS SHOP</div>
-        <div>123 Winners Avenue, Nairobi</div>
-        <div>Phone: +254 700 000 000</div>
-        <div>Email: info@winnerscosmetics.co.ke</div>
-        <div>VAT: PENDING123456</div>
+    <div class="receipt">
+        <!-- Header -->
+        <div class="receipt-header">
+            <div class="receipt-title">WINNAS COSMETICS</div>
+            <div class="sub">123 Winnas Avenue, Nairobi</div>
+            <div class="sub">Phone: +254 700 000 000</div>
+            <div class="sub">Email: info@winnascosmetics.co.ke</div>
+            <div class="vat">VAT: PENDING123456</div>
+        </div>
+
+        <!-- Info -->
+        <div class="receipt-info">
+            <p><strong>INVOICE</strong> <span>{{ sale.invoice_number }}</span></p>
+            <p><strong>DATE</strong> <span>{{ sale.created_at|date:"Y-m-d H:i" }}</span></p>
+            <p><strong>CASHIER</strong> <span>{{ sale.cashier.get_full_name|default:sale.cashier.username }}</span></p>
+            {% if sale.customer %}
+            <p><strong>CUSTOMER</strong> <span>{{ sale.customer.full_name }}</span></p>
+            {% endif %}
+        </div>
+
+        <!-- Items -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>ITEM</th>
+                    <th>QTY</th>
+                    <th>PRICE</th>
+                    <th>TOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sale.items.all %}
+                <tr>
+                    <td>{{ item.product_name|truncatechars:20 }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>KES {{ item.unit_price|floatformat:2 }}</td>
+                    <td>KES {{ item.total_price|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align:center; color:#6b5a5f;">No items on this sale</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals">
+            <div class="row">
+                <span class="label">Subtotal</span>
+                <span>KES {{ sale.subtotal|floatformat:2 }}</span>
+            </div>
+
+            {% if sale.discount_amount > 0 %}
+            <div class="row">
+                <span class="label">Discount</span>
+                <span>-KES {{ sale.discount_amount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <span class="label">Tax ({{ sale.tax_rate }}%)</span>
+                <span>KES {{ sale.tax_amount|floatformat:2 }}</span>
+            </div>
+
+            <div class="row total grand-total-row">
+                <span class="label">TOTAL</span>
+                <span>KES {{ sale.total|floatformat:2 }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">PAID</span>
+                <span>KES {{ sale.amount_paid|floatformat:2 }}</span>
+            </div>
+
+            {% if sale.change_given > 0 %}
+            <div class="row">
+                <span class="label">CHANGE</span>
+                <span>KES {{ sale.change_given|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <span class="label">PAYMENT</span>
+                <span>{{ sale.get_payment_method_display }}</span>
+            </div>
+
+            {% if sale.mpesa_receipt %}
+            <div class="row">
+                <span class="label">MPESA RECEIPT</span>
+                <span>{{ sale.mpesa_receipt }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Barcode text -->
+        <div class="barcode">*{{ sale.invoice_number }}*</div>
+
+        <!-- Thank you -->
+        <div class="thank-you">THANK YOU FOR YOUR BUSINESS!</div>
+
+        <!-- Footer -->
+        <div class="receipt-footer">
+            <p>Items cannot be returned after 7 days</p>
+            <p>Original receipt required for returns</p>
+            <p>*** {{ sale.created_at|date:"YmdHis" }} ***</p>
+        </div>
     </div>
-    
-    <div class="receipt-info">
-        <p><strong>INVOICE:</strong> {{ sale.invoice_number }}</p>
-        <p><strong>DATE:</strong> {{ sale.created_at|date:"Y-m-d H:i" }}</p>
-        <p><strong>CASHIER:</strong> {{ sale.cashier.get_full_name|default:sale.cashier.username }}</p>
-        {% if sale.customer %}
-        <p><strong>CUSTOMER:</strong> {{ sale.customer.full_name }}</p>
-        {% endif %}
-    </div>
-    
-    <table class="items-table">
-        <thead>
-            <tr>
-                <th>ITEM</th>
-                <th>QTY</th>
-                <th>PRICE</th>
-                <th>TOTAL</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in sale.items.all %}
-            <tr>
-                <td>{{ item.product_name|truncatechars:20 }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>KES {{ item.unit_price|floatformat:2 }}</td>
-                <td>KES {{ item.total_price|floatformat:2 }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    
-    <div class="totals">
-        <div class="row">
-            <span>Subtotal:</span>
-            <span>KES {{ sale.subtotal|floatformat:2 }}</span>
-        </div>
-        
-        {% if sale.discount_amount > 0 %}
-        <div class="row">
-            <span>Discount:</span>
-            <span>-KES {{ sale.discount_amount|floatformat:2 }}</span>
-        </div>
-        {% endif %}
-        
-        <div class="row">
-            <span>Tax ({{ sale.tax_rate }}%):</span>
-            <span>KES {{ sale.tax_amount|floatformat:2 }}</span>
-        </div>
-        
-        <div class="row total">
-            <span>TOTAL:</span>
-            <span>KES {{ sale.total|floatformat:2 }}</span>
-        </div>
-        
-        <div class="row">
-            <span>PAID:</span>
-            <span>KES {{ sale.amount_paid|floatformat:2 }}</span>
-        </div>
-        
-        {% if sale.change_given > 0 %}
-        <div class="row">
-            <span>CHANGE:</span>
-            <span>KES {{ sale.change_given|floatformat:2 }}</span>
-        </div>
-        {% endif %}
-        
-        <div class="row">
-            <span>PAYMENT:</span>
-            <span>{{ sale.get_payment_method_display }}</span>
-        </div>
-        
-        {% if sale.mpesa_receipt %}
-        <div class="row">
-            <span>MPESA RECEIPT:</span>
-            <span>{{ sale.mpesa_receipt }}</span>
-        </div>
-        {% endif %}
-    </div>
-    
-    <div class="barcode">
-        *{{ sale.invoice_number }}*
-    </div>
-    
-    <div class="thank-you">
-        THANK YOU FOR YOUR BUSINESS!
-    </div>
-    
-    <div class="receipt-footer">
-        <p>Items cannot be returned after 7 days</p>
-        <p>Original receipt required for returns</p>
-        <p>*** {{ sale.created_at|date:"YmdHis" }} ***</p>
-    </div>
-    
+
+    <!-- Buttons (screen only) -->
     <div class="print-button no-print">
-        <button onclick="window.print()">Print Receipt</button>
-        <button onclick="window.close()" style="background: #6c757d; margin-left: 10px;">Close</button>
+        <button type="button" onclick="window.print()">Print Receipt</button>
+        <button type="button" class="btn-close-window" onclick="window.close()">Close</button>
     </div>
-    
+
     <script>
-        // Auto-print on load
+        // Auto-print on load (unchanged behavior)
         window.onload = function() {
             setTimeout(function() {
                 window.print();
             }, 500);
         };
-        
-        // Close window after print
+
+        // Close window after print (unchanged behavior)
         window.onafterprint = function() {
             setTimeout(function() {
                 window.close();

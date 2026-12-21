@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ order.po_number }} - Winners Cosmetics{% endblock %}
+{% block title %}{{ order.po_number }} - Winnas Cosmetics{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-shopping-cart"></i> Purchase Order #{{ order.po_number }}
@@ -18,34 +18,303 @@
 </div>
 {% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       KEY / VALUE BLOCKS
+       ============================================================ */
+    .kv-label {
+        display: block;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+        color: var(--ink-600);
+        margin-bottom: 0.3rem;
+    }
+    .kv-value {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--ink-900);
+        margin: 0;
+        letter-spacing: 0.01em;
+    }
+    .kv-value.strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.05rem; }
+    .kv-value.muted { color: var(--ink-600); font-weight: 500; font-size: 0.88rem; }
+
+    /* ============================================================
+       TABLE
+       ============================================================ */
+    .items-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.9rem;
+    }
+    .items-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.85rem 0.75rem;
+        white-space: nowrap;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+    }
+    .items-table tbody td {
+        padding: 0.75rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .items-table tbody tr:hover td { background: var(--burgundy-50); }
+    .items-table tbody tr:last-child td { border-bottom: 1px solid rgba(212, 175, 55, 0.18); }
+    .items-table tfoot td {
+        padding: 0.85rem 0.75rem;
+        background: var(--pearl-100);
+        border-top: 2px solid rgba(212, 175, 55, 0.45);
+        font-weight: 700;
+        color: var(--burgundy-600);
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.02rem;
+    }
+    .items-table tfoot td:first-child {
+        font-family: inherit;
+        font-size: 0.85rem;
+        color: var(--ink-700);
+        letter-spacing: 0.02em;
+    }
+
+    /* ============================================================
+       STATUS BADGE
+       ============================================================ */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.85rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1px solid;
+    }
+    .status-badge i { font-size: 1rem; }
+
+    /* Status colour mapping — brand tokens */
+    .status-badge.bg-draft {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+        border-color: rgba(74, 59, 63, 0.25);
+    }
+    .status-badge.bg-pending {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .status-badge.bg-approved {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border-color: rgba(47, 122, 78, 0.3);
+    }
+    .status-badge.bg-ordered {
+        background: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border-color: rgba(139, 26, 43, 0.35);
+    }
+    .status-badge.bg-received {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%);
+        color: var(--gold-100);
+        border-color: rgba(47, 122, 78, 0.4);
+    }
+    .status-badge.bg-completed {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-color: var(--burgundy-600);
+    }
+    .status-badge.bg-cancelled {
+        background: var(--pearl-200);
+        color: var(--burgundy-700);
+        border-color: rgba(139, 26, 43, 0.35);
+        text-decoration: line-through;
+    }
+    /* Fallback for other status values */
+    .status-badge.bg-other {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+        border-color: rgba(74, 59, 63, 0.25);
+    }
+
+    /* ============================================================
+       NOTES
+       ============================================================ */
+    .notes-body {
+        color: var(--ink-700);
+        font-size: 0.92rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        margin: 0;
+    }
+
+    /* ============================================================
+       BUTTONS (page_actions overrides)
+       ============================================================ */
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .info-card .card-body { padding: 1.1rem 1.15rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .items-table thead th,
+        .items-table tbody td,
+        .items-table tfoot td { padding: 0.6rem 0.5rem; font-size: 0.82rem; }
+        .items-table thead th { font-size: 0.66rem; }
+        .items-table tfoot td { font-size: 0.92rem; }
+        .items-table tfoot td:first-child { font-size: 0.78rem; }
+        .status-badge { font-size: 0.85rem; padding: 0.7rem 1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .kv-value.strong { font-size: 0.95rem; }
+        .items-table thead th,
+        .items-table tbody td { padding: 0.5rem 0.4rem; font-size: 0.76rem; }
+        .items-table thead th { font-size: 0.62rem; letter-spacing: 0.02em; }
+        .items-table tfoot td { font-size: 0.85rem; padding: 0.65rem 0.5rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn:hover { transition: none !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row">
+<div class="row g-3">
     <div class="col-lg-8">
         <!-- Order Header -->
-        <div class="card mb-3">
+        <div class="info-card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Order Information</h5>
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-invoice"></i> Order Information
+                </h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row g-3">
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="text-muted small">Order Number</label>
-                            <h6>{{ order.po_number }}</h6>
+                            <span class="kv-label">Order Number</span>
+                            <p class="kv-value strong">{{ order.po_number }}</p>
                         </div>
-                        <div class="mb-3">
-                            <label class="text-muted small">Supplier</label>
-                            <h6>{{ order.supplier.name }}</h6>
+                        <div class="mb-0">
+                            <span class="kv-label">Supplier</span>
+                            <p class="kv-value">{{ order.supplier.name }}</p>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="text-muted small">Order Date</label>
-                            <h6>{{ order.order_date|date:"M d, Y" }}</h6>
+                            <span class="kv-label">Order Date</span>
+                            <p class="kv-value">{{ order.order_date|date:"M d, Y" }}</p>
                         </div>
-                        <div class="mb-3">
-                            <label class="text-muted small">Expected Delivery</label>
-                            <h6>{{ order.expected_date|date:"M d, Y" }}</h6>
+                        <div class="mb-0">
+                            <span class="kv-label">Expected Delivery</span>
+                            <p class="kv-value">{{ order.expected_date|date:"M d, Y" }}</p>
                         </div>
                     </div>
                 </div>
@@ -53,13 +322,15 @@
         </div>
 
         <!-- Order Items -->
-        <div class="card mb-3">
+        <div class="info-card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Order Items</h5>
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-boxes"></i> Order Items
+                </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table items-table mb-0">
                         <thead>
                             <tr>
                                 <th>Product</th>
@@ -78,14 +349,17 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">No items in this order</td>
+                                <td colspan="4" class="text-center py-4" style="color: var(--ink-600);">
+                                    <i class="fas fa-inbox" style="font-size: 1.6rem; display:block; margin-bottom: 0.5rem; color: var(--gold-300);"></i>
+                                    No items in this order
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="3" class="text-end fw-bold">Order Total:</td>
-                                <td class="text-end fw-bold">KES {{ order.total_amount|floatformat:2 }}</td>
+                                <td colspan="3" class="text-end">Order Total:</td>
+                                <td class="text-end">KES {{ order.total_amount|floatformat:2 }}</td>
                             </tr>
                         </tfoot>
                     </table>
@@ -95,12 +369,14 @@
 
         <!-- Order Notes -->
         {% if order.notes %}
-        <div class="card mb-3">
+        <div class="info-card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Notes</h5>
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-sticky-note"></i> Notes
+                </h5>
             </div>
             <div class="card-body">
-                <p>{{ order.notes }}</p>
+                <p class="notes-body">{{ order.notes }}</p>
             </div>
         </div>
         {% endif %}
@@ -109,12 +385,14 @@
     <!-- Sidebar -->
     <div class="col-lg-4">
         <!-- Status Badge -->
-        <div class="card mb-3">
+        <div class="info-card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Order Status</h5>
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clipboard-check"></i> Order Status
+                </h5>
             </div>
             <div class="card-body text-center">
-                <span class="badge bg-{{ order.status|lower }} p-3" style="font-size: 1rem;">
+                <span class="status-badge bg-{{ order.status|lower }}">
                     {% if order.status == 'DRAFT' %}
                         <i class="fas fa-file"></i> Draft
                     {% elif order.status == 'PENDING' %}
@@ -130,33 +408,35 @@
                     {% elif order.status == 'CANCELLED' %}
                         <i class="fas fa-ban"></i> Cancelled
                     {% else %}
-                        {{ order.status }}
+                        <i class="fas fa-question-circle"></i> {{ order.status }}
                     {% endif %}
                 </span>
             </div>
         </div>
 
         <!-- Order Details -->
-        <div class="card">
+        <div class="info-card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Details</h5>
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Details
+                </h5>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label class="text-muted small">Status</label>
-                    <p class="mb-0">{{ order.get_status_display }}</p>
+                    <span class="kv-label">Status</span>
+                    <p class="kv-value">{{ order.get_status_display }}</p>
                 </div>
                 <div class="mb-3">
-                    <label class="text-muted small">Created By</label>
-                    <p class="mb-0">{{ order.created_by.get_full_name|default:order.created_by }}</p>
+                    <span class="kv-label">Created By</span>
+                    <p class="kv-value">{{ order.created_by.get_full_name|default:order.created_by }}</p>
                 </div>
                 <div class="mb-3">
-                    <label class="text-muted small">Created At</label>
-                    <p class="mb-0">{{ order.created_at|date:"M d, Y H:i" }}</p>
+                    <span class="kv-label">Created At</span>
+                    <p class="kv-value">{{ order.created_at|date:"M d, Y H:i" }}</p>
                 </div>
                 <div class="mb-0">
-                    <label class="text-muted small">Last Updated</label>
-                    <p class="mb-0">{{ order.updated_at|date:"M d, Y H:i" }}</p>
+                    <span class="kv-label">Last Updated</span>
+                    <p class="kv-value">{{ order.updated_at|date:"M d, Y H:i" }}</p>
                 </div>
             </div>
         </div>

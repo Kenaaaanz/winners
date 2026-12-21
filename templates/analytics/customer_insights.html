@@ -1,61 +1,650 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
 
-{% block title %}Customer Insights - Winners Cosmetics{% endblock %}
+{% block title %}Customer Insights - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
-    .insight-card {
-        border-radius: 10px;
-        padding: 20px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
+
+    /* ============================================================
+       PAGE HEADER
+       ============================================================ */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .page-head h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1.75rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-head h1 i { color: var(--gold-500); }
+    .page-head .head-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       SUMMARY CARDS
+       ============================================================ */
+    .insight-card {
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 0;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        color: var(--gold-100);
+        height: 100%;
+    }
+    .insight-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .insight-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+    }
+    .insight-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.01em;
+        line-height: 1.1;
+    }
+    .insight-card small {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    .insight-card .fa-2x {
+        font-size: 1.5rem;
+        opacity: 0.85;
+    }
+
+    .insight-card.bg-primary {
+        background: var(--burgundy-gradient) !important;
+        color: var(--gold-100) !important;
+    }
+    .insight-card.bg-success {
+        background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+        color: var(--gold-100) !important;
+    }
+    .insight-card.bg-info {
+        background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
+        color: var(--gold-200) !important;
+    }
+    .insight-card.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+    }
+    .insight-card.bg-warning small { color: var(--ink-900); }
+
+    /* ============================================================
+       SEGMENT CARDS (in segmentation overview)
+       ============================================================ */
     .segment-card {
         border-left: 4px solid;
-        padding: 15px;
-        margin-bottom: 15px;
-        border-radius: 0 8px 8px 0;
+        padding: 0.85rem 1rem;
+        border-radius: 0 10px 10px 0;
+        height: 100%;
+        background: var(--pearl-50);
+        border-top: 1px solid rgba(212, 175, 55, 0.18);
+        border-right: 1px solid rgba(212, 175, 55, 0.18);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .segment-champions { border-color: #28a745; background-color: rgba(40, 167, 69, 0.1); }
-    .segment-loyal { border-color: #17a2b8; background-color: rgba(23, 162, 184, 0.1); }
-    .segment-potential { border-color: #ffc107; background-color: rgba(255, 193, 7, 0.1); }
-    .segment-risk { border-color: #fd7e14; background-color: rgba(253, 126, 20, 0.1); }
-    .segment-lost { border-color: #dc3545; background-color: rgba(220, 53, 69, 0.1); }
+    .segment-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(26, 20, 22, 0.1);
+    }
+    .segment-card h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        color: var(--ink-900);
+        font-size: 0.92rem;
+        margin-bottom: 0.35rem;
+    }
+    .segment-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        margin-bottom: 0.25rem;
+    }
+    .segment-card small { color: var(--ink-600); font-size: 0.75rem; }
+
+    .segment-champions {
+        border-left-color: var(--success-color);
+        background: linear-gradient(90deg, #e6f4ea 0%, var(--pearl-50) 100%);
+    }
+    .segment-loyal {
+        border-left-color: var(--burgundy-500);
+        background: linear-gradient(90deg, var(--burgundy-50) 0%, var(--pearl-50) 100%);
+    }
+    .segment-potential {
+        border-left-color: var(--gold-400);
+        background: linear-gradient(90deg, var(--gold-50) 0%, var(--pearl-50) 100%);
+    }
+    .segment-atrisk {
+        border-left-color: var(--warning-color);
+        background: linear-gradient(90deg, var(--gold-50) 0%, var(--pearl-50) 100%);
+    }
+    .segment-lostcustomers {
+        border-left-color: var(--danger-color);
+        background: linear-gradient(90deg, var(--burgundy-50) 0%, var(--pearl-50) 100%);
+    }
+    /* Fallback */
+    .segment-other {
+        border-left-color: var(--ink-600);
+        background: linear-gradient(90deg, var(--pearl-200) 0%, var(--pearl-50) 100%);
+    }
+
+    /* ============================================================
+       RFM BADGES
+       ============================================================ */
     .rfm-badge {
-        padding: 4px 10px;
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
         border-radius: 20px;
-        font-size: 0.8rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1.35;
+        text-align: center;
+        border: 1px solid;
+        white-space: nowrap;
+    }
+    .rfm-badge small {
+        display: block;
+        font-size: 0.62rem;
         font-weight: 500;
+        opacity: 0.85;
+        letter-spacing: 0.02em;
     }
-    .rfm-high { background-color: #28a745; color: white; }
-    .rfm-medium { background-color: #ffc107; color: #856404; }
-    .rfm-low { background-color: #dc3545; color: white; }
-    .chart-container {
-        position: relative;
-        height: 300px;
-        margin-bottom: 20px;
+    .rfm-high {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border-color: rgba(47, 122, 78, 0.35);
     }
+    .rfm-medium {
+        background: var(--gold-100);
+        color: var(--gold-600);
+        border-color: rgba(212, 175, 55, 0.5);
+    }
+    .rfm-low {
+        background: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border-color: rgba(139, 26, 43, 0.35);
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+        flex-wrap: wrap;
+    }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .insights-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.86rem;
+    }
+    .insights-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.6rem;
+        white-space: nowrap;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+    }
+    .insights-table tbody td {
+        padding: 0.75rem 0.6rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .insights-table tbody tr:hover td { background: var(--burgundy-50); }
+    .insights-table tbody tr:last-child td { border-bottom: none; }
+    .insights-table .text-muted { color: var(--ink-600) !important; font-size: 0.75rem; }
+    .insights-table .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .insights-table h4 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+        margin: 0;
+    }
+
+    /* ============================================================
+       CUSTOMER AVATAR
+       ============================================================ */
     .customer-avatar {
         width: 40px;
         height: 40px;
         border-radius: 50%;
-        background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        background: var(--burgundy-gradient);
+        border: 2px solid var(--gold-400);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-weight: bold;
+        color: var(--gold-100);
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(139, 26, 43, 0.25);
+    }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+    .badge.bg-light { background: var(--pearl-200) !important; color: var(--ink-800) !important; }
+    .badge.rounded-pill { border-radius: 20px !important; padding: 0.3rem 0.65rem; }
+
+    /* ============================================================
+       SEGMENT DETAIL LIST
+       ============================================================ */
+    .info-card .list-group-item {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        padding: 0.75rem 0.5rem;
+        transition: background 0.2s ease;
+        border-radius: 0;
+    }
+    .info-card .list-group-item:last-child { border-bottom: none; }
+    .info-card .list-group-item:hover {
+        background: var(--burgundy-50);
+        color: inherit;
+    }
+    .info-card .list-group-item h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-bottom: 0.15rem;
+    }
+    .info-card .list-group-item .text-success {
+        color: var(--success-color) !important;
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+    .info-card .list-group-item .text-muted {
+        color: var(--ink-600) !important;
+        font-size: 0.75rem;
+    }
+
+    /* Segment characteristics lists */
+    .info-card ul {
+        color: var(--ink-700);
+        font-size: 0.85rem;
+        padding-left: 1.15rem;
+        margin-bottom: 0.75rem;
+    }
+    .info-card ul li { margin-bottom: 0.35rem; line-height: 1.5; }
+    .info-card ul li:last-child { margin-bottom: 0; }
+
+    .info-card h6.section-sub {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin-bottom: 0.6rem;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+        border-radius: 9px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(139, 26, 43, 0.32);
+    }
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-success {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-success:hover,
+    .btn-success:focus {
+        background: #1e5a36;
+        border-color: #1e5a36;
+        color: var(--gold-100);
+    }
+    .btn-warning {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-warning:hover,
+    .btn-warning:focus {
+        background: var(--gold-500);
+        border-color: var(--gold-500);
+        color: var(--ink-900);
+    }
+    .btn-info {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-info:hover,
+    .btn-info:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-sm { padding: 0.35rem 0.55rem; font-size: 0.78rem; border-radius: 8px; }
+
+    /* ============================================================
+       CHART CONTAINER
+       ============================================================ */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 0;
+        width: 100%;
+    }
+
+    /* ============================================================
+       MODAL
+       ============================================================ */
+    .modal-content {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .modal-header {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border-bottom: none;
+        padding: 1.1rem 1.35rem;
+    }
+    .modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+    .modal-header .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.85;
+    }
+    .modal-body { padding: 1.25rem 1.35rem; }
+
+    /* ============================================================
+       RFM SCORING GUIDE
+       ============================================================ */
+    .rfm-guide h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.85rem;
+    }
+    .rfm-guide strong {
+        color: var(--burgundy-600);
+        font-size: 0.88rem;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+    .rfm-guide .text-muted {
+        color: var(--ink-600) !important;
+        font-size: 0.75rem;
+        display: block;
+        margin-bottom: 0.4rem;
+    }
+    .rfm-guide ul {
+        padding-left: 1.15rem;
+        margin-bottom: 0.85rem;
+        color: var(--ink-700);
+        font-size: 0.82rem;
+        line-height: 1.65;
+    }
+    .rfm-guide ul li { margin-bottom: 0.15rem; }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 2.5rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+
+    /* ============================================================
+       TOASTS
+       ============================================================ */
+    .toast {
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.25);
+    }
+    .toast.text-white.bg-success { background: var(--success-color) !important; }
+    .toast.text-white.bg-danger { background: var(--danger-color) !important; }
+    .toast.text-white.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .toast.text-white.bg-info { background: var(--burgundy-500) !important; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .page-head h1 { font-size: 1.5rem; }
+        .insight-card h2 { font-size: 1.45rem; }
+        .chart-container { height: 260px; }
+        .segment-card h2 { font-size: 1.35rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-head {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .page-head .head-actions { width: 100%; }
+        .page-head .head-actions .btn { flex: 1; }
+        .insight-card { padding: 1rem; }
+        .insight-card h2 { font-size: 1.3rem; }
+        .insight-card small { font-size: 0.66rem; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .insights-table thead th,
+        .insights-table tbody td { padding: 0.55rem 0.45rem; font-size: 0.78rem; }
+        .insights-table thead th { font-size: 0.62rem; }
+        .chart-container { height: 230px; }
+        .customer-avatar { width: 34px; height: 34px; font-size: 0.7rem; }
+        .info-card .card-header .card-title { font-size: 0.92rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .page-head h1 { font-size: 1.3rem; }
+        .insight-card h2 { font-size: 1.15rem; }
+        .insight-card { padding: 0.85rem; border-radius: 12px; }
+        .insight-card small { font-size: 0.62rem; letter-spacing: 0.06em; }
+        .insights-table thead th,
+        .insights-table tbody td { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .insights-table thead th { font-size: 0.58rem; letter-spacing: 0.02em; }
+        .chart-container { height: 200px; }
+        .customer-avatar { width: 30px; height: 30px; font-size: 0.65rem; }
+        .rfm-badge { font-size: 0.65rem; padding: 0.25rem 0.55rem; }
+        .segment-card { padding: 0.7rem 0.85rem; }
+        .segment-card h2 { font-size: 1.2rem; }
+        .segment-card h6 { font-size: 0.85rem; }
+        .btn-sm { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .insight-card:hover,
+        .segment-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .insight-card,
+        .insight-card:hover,
+        .segment-card,
+        .segment-card:hover,
+        .btn { transition: none !important; transform: none !important; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3">
-        <i class="fas fa-users"></i> Customer Insights & RFM Analysis
+<div class="page-head">
+    <h1>
+        <i class="fas fa-users"></i> Customer Insights &amp; RFM Analysis
     </h1>
-    <div>
+    <div class="head-actions">
         <a href="{% url 'export_report_pdf' %}?report_type=customers" class="btn btn-primary">
             <i class="fas fa-file-pdf"></i> Export PDF
         </a>
@@ -66,54 +655,54 @@
 </div>
 
 <!-- Customer Summary -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="insight-card bg-primary text-white">
-            <div class="d-flex align-items-center">
-                <div class="me-3">
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="insight-card bg-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div>
                     <i class="fas fa-users fa-2x"></i>
                 </div>
                 <div>
-                    <h2 class="mb-0">{{ total_customers }}</h2>
+                    <h2>{{ total_customers }}</h2>
                     <small>Total Customers</small>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="insight-card bg-success text-white">
-            <div class="d-flex align-items-center">
-                <div class="me-3">
+    <div class="col-6 col-lg-3">
+        <div class="insight-card bg-success">
+            <div class="d-flex align-items-center gap-3">
+                <div>
                     <i class="fas fa-chart-line fa-2x"></i>
                 </div>
                 <div>
-                    <h2 class="mb-0">{{ avg_rfm_score|floatformat:1 }}</h2>
+                    <h2>{{ avg_rfm_score|floatformat:1 }}</h2>
                     <small>Avg. RFM Score</small>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="insight-card bg-info text-white">
-            <div class="d-flex align-items-center">
-                <div class="me-3">
+    <div class="col-6 col-lg-3">
+        <div class="insight-card bg-info">
+            <div class="d-flex align-items-center gap-3">
+                <div>
                     <i class="fas fa-crown fa-2x"></i>
                 </div>
                 <div>
-                    <h2 class="mb-0">{{ segments.Champions|length|default:0 }}</h2>
+                    <h2>{{ segments.Champions|length|default:0 }}</h2>
                     <small>Champions</small>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="insight-card bg-warning text-white">
-            <div class="d-flex align-items-center">
-                <div class="me-3">
+    <div class="col-6 col-lg-3">
+        <div class="insight-card bg-warning">
+            <div class="d-flex align-items-center gap-3">
+                <div>
                     <i class="fas fa-exclamation-triangle fa-2x"></i>
                 </div>
                 <div>
-                    <h2 class="mb-0">{{ segments.At_Risk|length|default:0 }}</h2>
+                    <h2>{{ segments.At_Risk|length|default:0 }}</h2>
                     <small>At Risk</small>
                 </div>
             </div>
@@ -122,28 +711,28 @@
 </div>
 
 <!-- Segmentation Overview -->
-<div class="card mb-4">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-chart-pie"></i> Customer Segmentation Overview
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
+        <div class="row g-3">
+            <div class="col-lg-6">
                 <div class="chart-container">
                     <canvas id="segmentationChart"></canvas>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="row">
+            <div class="col-lg-6">
+                <div class="row g-3">
                     {% for segment_name, segment_customers in segments.items %}
                     {% if segment_customers %}
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-6">
                         <div class="segment-card segment-{{ segment_name|lower|cut:' ' }}">
-                            <h6 class="mb-2">{{ segment_name }}</h6>
-                            <h2 class="mb-1">{{ segment_customers|length }}</h2>
-                            <small class="text-muted">
+                            <h6>{{ segment_name }}</h6>
+                            <h2>{{ segment_customers|length }}</h2>
+                            <small>
                                 {% widthratio segment_customers|length total_customers 100 %}% of customers
                             </small>
                             <div class="mt-2">
@@ -162,15 +751,15 @@
 </div>
 
 <!-- RFM Analysis Table -->
-<div class="card mb-4">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-table"></i> RFM Analysis Details
         </h5>
     </div>
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table insights-table mb-0">
                 <thead>
                     <tr>
                         <th>Customer</th>
@@ -187,8 +776,8 @@
                     {% for customer in customers %}
                     <tr id="customer-{{ customer.id }}">
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="customer-avatar me-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="customer-avatar">
                                     {{ customer.full_name|slice:"0:2"|upper }}
                                 </div>
                                 <div>
@@ -199,41 +788,38 @@
                             </div>
                         </td>
                         <td>
-                            <span class="rfm-badge 
+                            <span class="rfm-badge
                                 {% if customer.recency_score >= 4 %}rfm-high
                                 {% elif customer.recency_score >= 2 %}rfm-medium
                                 {% else %}rfm-low{% endif %}">
                                 {{ customer.recency }} days
-                                <br>
                                 <small>Score: {{ customer.recency_score }}</small>
                             </span>
                         </td>
                         <td>
-                            <span class="rfm-badge 
+                            <span class="rfm-badge
                                 {% if customer.frequency_score >= 4 %}rfm-high
                                 {% elif customer.frequency_score >= 2 %}rfm-medium
                                 {% else %}rfm-low{% endif %}">
                                 {{ customer.frequency }} purchases
-                                <br>
                                 <small>Score: {{ customer.frequency_score }}</small>
                             </span>
                         </td>
                         <td>
-                            <span class="rfm-badge 
+                            <span class="rfm-badge
                                 {% if customer.monetary_score >= 4 %}rfm-high
                                 {% elif customer.monetary_score >= 2 %}rfm-medium
                                 {% else %}rfm-low{% endif %}">
                                 KES {{ customer.monetary|floatformat:2 }}
-                                <br>
                                 <small>Score: {{ customer.monetary_score }}</small>
                             </span>
                         </td>
                         <td>
-                            <h4 class="mb-0">{{ customer.total_score }}</h4>
+                            <h4>{{ customer.total_score }}</h4>
                             <small class="text-muted">Total RFM</small>
                         </td>
                         <td>
-                            <span class="badge 
+                            <span class="badge
                                 {% if customer.segment_name == 'Champions' %}bg-success
                                 {% elif customer.segment_name == 'Loyal Customers' %}bg-info
                                 {% elif customer.segment_name == 'Potential Loyalists' %}bg-warning
@@ -253,11 +839,11 @@
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'customer_detail' customer.customer_id %}" class="btn btn-outline-primary">
+                                <a href="{% url 'customer_detail' customer.customer_id %}" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <button class="btn btn-outline-success" 
-                                        onclick="createCampaign('{{ customer.segment_name }}', '{{ customer.email }}')">
+                                <button class="btn btn-outline-success" title="Create campaign"
+                                        onclick="createCampaign('{{ customer.segment_name|escapejs }}', '{{ customer.email|escapejs }}')">
                                     <i class="fas fa-envelope"></i>
                                 </button>
                             </div>
@@ -265,11 +851,11 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center py-4">
-                            <div class="text-muted">
-                                <i class="fas fa-users fa-2x mb-3"></i>
-                                <p>No customer data available for RFM analysis</p>
-                                <p>Customers need to have purchase history to appear here</p>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <p class="mb-1">No customer data available for RFM analysis</p>
+                                <p class="mb-0 text-muted small">Customers need to have purchase history to appear here</p>
                             </div>
                         </td>
                     </tr>
@@ -283,20 +869,20 @@
 <!-- Segment Details -->
 {% for segment_name, segment_customers in segments.items %}
 {% if segment_customers %}
-<div class="card mb-4" id="{{ segment_name|slugify }}">
-    <div class="card-header d-flex justify-content-between align-items-center">
+<div class="info-card" id="{{ segment_name|slugify }}">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h5 class="card-title mb-0">
             <i class="fas fa-user-tag"></i> {{ segment_name }} Segment
             <span class="badge bg-primary ms-2">{{ segment_customers|length }} customers</span>
         </h5>
-        <button class="btn btn-sm btn-outline-primary" onclick="createSegmentCampaign('{{ segment_name }}')">
+        <button class="btn btn-sm btn-outline-primary" onclick="createSegmentCampaign('{{ segment_name|escapejs }}')">
             <i class="fas fa-bullhorn"></i> Create Campaign
         </button>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <h6>Segment Characteristics:</h6>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <h6 class="section-sub">Segment Characteristics:</h6>
                 <ul>
                     {% if segment_name == 'Champions' %}
                     <li>Recent, frequent, high-value customers</li>
@@ -320,33 +906,33 @@
                     <li>Consider win-back campaigns only if cost-effective</li>
                     {% endif %}
                 </ul>
-                
+
                 <div class="mt-3">
-                    <h6>Recommended Actions:</h6>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-success" onclick="emailSegment('{{ segment_name }}')">
+                    <h6 class="section-sub">Recommended Actions:</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-success" onclick="emailSegment('{{ segment_name|escapejs }}')">
                             <i class="fas fa-envelope"></i> Email Campaign
                         </button>
-                        <button class="btn btn-sm btn-warning" onclick="smsSegment('{{ segment_name }}')">
+                        <button class="btn btn-sm btn-warning" onclick="smsSegment('{{ segment_name|escapejs }}')">
                             <i class="fas fa-sms"></i> SMS Campaign
                         </button>
-                        <button class="btn btn-sm btn-info" onclick="createOffer('{{ segment_name }}')">
+                        <button class="btn btn-sm btn-info" onclick="createOffer('{{ segment_name|escapejs }}')">
                             <i class="fas fa-gift"></i> Special Offer
                         </button>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <h6>Top Customers in this Segment:</h6>
-                <div class="list-group">
+            <div class="col-lg-6">
+                <h6 class="section-sub">Top Customers in this Segment:</h6>
+                <div class="list-group list-group-flush">
                     {% for customer in segment_customers|slice:":5" %}
                     <a href="{% url 'customer_detail' customer.customer_id %}" class="list-group-item list-group-item-action">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">{{ customer.full_name }}</h6>
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <h6 class="mb-0">{{ customer.full_name }}</h6>
                             <small class="text-success">KES {{ customer.monetary|floatformat:2 }}</small>
                         </div>
-                        <p class="mb-1">
-                            Last purchase: 
+                        <p class="mb-1" style="color: var(--ink-600); font-size: 0.78rem;">
+                            Last purchase:
                             {% if customer.last_purchase %}
                             {{ customer.last_purchase|timesince }} ago
                             {% else %}
@@ -372,36 +958,36 @@
 {% endfor %}
 
 <!-- RFM Score Distribution -->
-<div class="card">
+<div class="info-card">
     <div class="card-header">
         <h5 class="card-title mb-0">
             <i class="fas fa-chart-bar"></i> RFM Score Distribution
         </h5>
     </div>
     <div class="card-body">
-        <div class="row">
-            <div class="col-md-8">
+        <div class="row g-3">
+            <div class="col-lg-8">
                 <div class="chart-container">
                     <canvas id="rfmDistributionChart"></canvas>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-lg-4 rfm-guide">
                 <h6>RFM Scoring Guide:</h6>
                 <div class="mb-3">
                     <strong>Recency (R):</strong>
-                    <small class="text-muted">Days since last purchase</small>
-                    <ul class="small">
+                    <span class="text-muted">Days since last purchase</span>
+                    <ul>
                         <li>5: ≤ 30 days</li>
                         <li>4: 31-60 days</li>
                         <li>3: 61-90 days</li>
                         <li>2: 91-180 days</li>
-                        <li>1: >180 days</li>
+                        <li>1: &gt;180 days</li>
                     </ul>
                 </div>
                 <div class="mb-3">
                     <strong>Frequency (F):</strong>
-                    <small class="text-muted">Number of purchases</small>
-                    <ul class="small">
+                    <span class="text-muted">Number of purchases</span>
+                    <ul>
                         <li>5: ≥ 20 purchases</li>
                         <li>4: 10-19 purchases</li>
                         <li>3: 5-9 purchases</li>
@@ -409,15 +995,15 @@
                         <li>1: 1 purchase</li>
                     </ul>
                 </div>
-                <div class="mb-3">
+                <div>
                     <strong>Monetary (M):</strong>
-                    <small class="text-muted">Total amount spent</small>
-                    <ul class="small">
+                    <span class="text-muted">Total amount spent</span>
+                    <ul>
                         <li>5: ≥ KES 50,000</li>
                         <li>4: KES 20,000-49,999</li>
                         <li>3: KES 10,000-19,999</li>
                         <li>2: KES 5,000-9,999</li>
-                        <li>1: < KES 5,000</li>
+                        <li>1: &lt; KES 5,000</li>
                     </ul>
                 </div>
             </div>
@@ -427,17 +1013,17 @@
 
 <!-- Filter Modal -->
 <div class="modal fade" id="segmentModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Filter by Segment</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="list-group">
+            <div class="modal-body p-0">
+                <div class="list-group list-group-flush">
                     {% for segment_name, segment_customers in segments.items %}
                     {% if segment_customers %}
-                    <a href="#{{ segment_name|slugify }}" class="list-group-item list-group-item-action" 
+                    <a href="#{{ segment_name|slugify }}" class="list-group-item list-group-item-action"
                        data-bs-dismiss="modal">
                         <div class="d-flex w-100 justify-content-between">
                             <strong>{{ segment_name }}</strong>
@@ -462,135 +1048,192 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-$(document).ready(function() {
-    // Segmentation Chart
-    const segmentCtx = document.getElementById('segmentationChart').getContext('2d');
-    const segmentChart = new Chart(segmentCtx, {
-        type: 'doughnut',
-        data: {
-            labels: [
-                {% for segment_name, segment_customers in segments.items %}
-                {% if segment_customers %}
-                "{{ segment_name }}"{% if not forloop.last %},{% endif %}
-                {% endif %}
-                {% endfor %}
-            ],
-            datasets: [{
-                data: [
+document.addEventListener('DOMContentLoaded', function() {
+    // ============================================================
+    // Segmentation Chart — Winnas palette
+    // ============================================================
+    const segmentCanvas = document.getElementById('segmentationChart');
+    if (segmentCanvas) {
+        const segmentCtx = segmentCanvas.getContext('2d');
+        new Chart(segmentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [
                     {% for segment_name, segment_customers in segments.items %}
                     {% if segment_customers %}
-                    {{ segment_customers|length }}{% if not forloop.last %},{% endif %}
+                    "{{ segment_name|escapejs }}"{% if not forloop.last %},{% endif %}
                     {% endif %}
                     {% endfor %}
                 ],
-                backgroundColor: [
-                    '#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#dc3545', '#6c757d'
-                ],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'right'
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.parsed;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = Math.round((value / total) * 100);
-                            return `${label}: ${value} customers (${percentage}%)`;
+                datasets: [{
+                    data: [
+                        {% for segment_name, segment_customers in segments.items %}
+                        {% if segment_customers %}
+                        {{ segment_customers|length }}{% if not forloop.last %},{% endif %}
+                        {% endif %}
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        '#2f7a4e',   // brand green
+                        '#8b1a2b',   // burgundy
+                        '#d4af37',   // gold
+                        '#c5a028',   // gold-500
+                        '#a5233a',   // danger burgundy
+                        '#4a3b3f',   // ink-700
+                        '#741423',   // burgundy-600
+                        '#a8851f'    // gold-600
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fcfbf7'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 12,
+                            color: '#2d2326',
+                            font: { size: 11, weight: '500' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                return `${label}: ${value} customers (${percentage}%)`;
+                            }
                         }
                     }
                 }
             }
-        }
-    });
-    
-    // RFM Distribution Chart
-    const rfmCtx = document.getElementById('rfmDistributionChart').getContext('2d');
-    const rfmChart = new Chart(rfmCtx, {
-        type: 'bar',
-        data: {
-            labels: ['3-5', '6-8', '9-11', '12-14', '15'],
-            datasets: [{
-                label: 'Number of Customers',
-                data: [
-                    {{ customers|filter_by_score:'3-5'|length }},
-                    {{ customers|filter_by_score:'6-8'|length }},
-                    {{ customers|filter_by_score:'9-11'|length }},
-                    {{ customers|filter_by_score:'12-14'|length }},
-                    {{ customers|filter_by_score:'15'|length }}
-                ],
-                backgroundColor: [
-                    '#dc3545', '#fd7e14', '#ffc107', '#20c997', '#198754'
-                ],
-                borderWidth: 1,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
+        });
+    }
+
+    // ============================================================
+    // RFM Distribution Chart — Winnas palette
+    // ============================================================
+    const rfmCanvas = document.getElementById('rfmDistributionChart');
+    if (rfmCanvas) {
+        const rfmCtx = rfmCanvas.getContext('2d');
+        new Chart(rfmCtx, {
+            type: 'bar',
+            data: {
+                labels: ['3-5', '6-8', '9-11', '12-14', '15'],
+                datasets: [{
+                    label: 'Number of Customers',
+                    data: [
+                        {{ customers|filter_by_score:'3-5'|length }},
+                        {{ customers|filter_by_score:'6-8'|length }},
+                        {{ customers|filter_by_score:'9-11'|length }},
+                        {{ customers|filter_by_score:'12-14'|length }},
+                        {{ customers|filter_by_score:'15'|length }}
+                    ],
+                    backgroundColor: [
+                        '#a5233a',   // danger burgundy — low
+                        '#c5a028',   // gold-500
+                        '#d4af37',   // gold
+                        '#2f7a4e',   // brand green
+                        '#1e5a36'    // deep green — high
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 6,
+                    barThickness: 34
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Number of Customers'
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10
                     }
                 },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'RFM Score Range'
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
+                            precision: 0
+                        },
+                        grid: { color: 'rgba(212, 175, 55, 0.12)' },
+                        title: {
+                            display: true,
+                            text: 'Number of Customers',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        }
+                    },
+                    x: {
+                        ticks: { color: '#6b5a5f', font: { size: 11 } },
+                        grid: { display: false },
+                        title: {
+                            display: true,
+                            text: 'RFM Score Range',
+                            color: '#6b5a5f',
+                            font: { size: 12, weight: '600' }
+                        }
                     }
                 }
             }
-        }
-    });
-    
-    // Campaign functions
+        });
+    }
+
+    // ============================================================
+    // Campaign helpers — exposed as window functions
+    // ============================================================
     window.createCampaign = function(segment, email) {
         const message = `Create campaign for customer in ${segment} segment?`;
         if (confirm(message)) {
-            // Implement campaign creation logic
             showToast(`Campaign created for ${email}`, 'success');
         }
     };
-    
+
     window.createSegmentCampaign = function(segment) {
         const message = `Create email campaign for all customers in ${segment} segment?`;
         if (confirm(message)) {
-            // Implement segment campaign logic
             showToast(`Campaign created for ${segment} segment`, 'success');
         }
     };
-    
+
     window.emailSegment = function(segment) {
         const message = `Send email to all customers in ${segment} segment?`;
         if (confirm(message)) {
             showToast(`Email campaign sent to ${segment} segment`, 'success');
         }
     };
-    
+
     window.smsSegment = function(segment) {
         const message = `Send SMS to all customers in ${segment} segment?`;
         if (confirm(message)) {
             showToast(`SMS campaign sent to ${segment} segment`, 'success');
         }
     };
-    
+
     window.createOffer = function(segment) {
         const message = `Create special offer for ${segment} segment?`;
         if (confirm(message)) {
@@ -600,33 +1243,54 @@ $(document).ready(function() {
             }
         }
     };
-    
+
+    // ============================================================
+    // Toast helper (vanilla JS — no jQuery dependency)
+    // ============================================================
     function showToast(message, type = 'info') {
-        // Create toast element
-        const toast = $(`
-            <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
-                <div class="d-flex">
-                    <div class="toast-body">${message}</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            </div>
-        `);
-        
-        // Add to container
-        const container = $('#toastContainer');
-        if (!container.length) {
-            $('body').append('<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>');
+        let container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
         }
-        $('#toastContainer').append(toast);
-        
-        // Show toast
-        const bsToast = new bootstrap.Toast(toast[0]);
+
+        const toast = document.createElement('div');
+        const colorMap = {
+            success: 'text-white bg-success',
+            danger: 'text-white bg-danger',
+            error: 'text-white bg-danger',
+            warning: 'text-white bg-warning',
+            info: 'text-white bg-info'
+        };
+        toast.className = `toast align-items-center ${colorMap[type] || 'text-white bg-info'} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${escapeHtml(message)}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
         bsToast.show();
-        
-        // Remove after hidden
-        toast.on('hidden.bs.toast', function () {
-            $(this).remove();
+
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
         });
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 });
 </script>

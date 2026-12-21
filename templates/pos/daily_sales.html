@@ -2,7 +2,281 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Daily Sales Report - Winners Cosmetics{% endblock %}
+{% block title %}Daily Sales Report - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        /* Winnas Brand Palette */
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    }
+
+    /* ============================================================
+       SUMMARY CARDS — re-themed to Winnas
+       ============================================================ */
+    .report-summary-card {
+        border: none;
+        border-radius: 14px;
+        color: var(--gold-100);
+        box-shadow: 0 4px 18px rgba(26, 20, 22, 0.14);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .report-summary-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(26, 20, 22, 0.2);
+    }
+    .report-summary-card::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 140px;
+        height: 140px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .report-summary-card .card-title {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        opacity: 0.9;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .report-summary-card h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+    .report-summary-card small {
+        opacity: 0.85;
+        letter-spacing: 0.02em;
+    }
+
+    .card-revenue { background: var(--burgundy-gradient); color: var(--gold-100); }
+    .card-average { background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%); color: var(--gold-100); }
+    .card-items   { background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%); color: var(--gold-200); }
+    .card-profit  { background: linear-gradient(135deg, #d4af37 0%, #a8851f 100%); color: var(--ink-900); }
+    .card-profit .card-title { color: var(--burgundy-700); }
+    .card-profit small { color: var(--burgundy-700); }
+
+    /* ============================================================
+       CARDS / TABLES / BADGES (override base_dashboard defaults)
+       ============================================================ */
+    .card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+    }
+    .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px 12px 0 0;
+    }
+    .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        color: var(--ink-900);
+    }
+    .card-header .card-title i { color: var(--gold-500); }
+
+    .table { color: var(--ink-800); }
+    .table thead th {
+        background: var(--pearl-100);
+        border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .table tbody td {
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .table-hover > tbody > tr:hover > * {
+        background-color: var(--burgundy-50);
+    }
+    .table tfoot .table-primary,
+    .table-primary {
+        background-color: rgba(139, 26, 43, 0.06) !important;
+    }
+    .table tfoot .table-primary td {
+        border-top: 2px solid rgba(212, 175, 55, 0.4);
+        color: var(--ink-900);
+    }
+
+    .badge {
+        border-radius: 8px;
+        padding: 0.45rem 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-size: 0.75rem;
+    }
+    .badge.bg-primary { background: var(--burgundy-500) !important; color: var(--gold-100); }
+    .badge.bg-secondary { background: var(--ink-600) !important; color: var(--gold-100); }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100); }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100); }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900); }
+    .badge.bg-info { background: var(--burgundy-600) !important; color: var(--gold-100); }
+
+    .text-success { color: var(--success-color) !important; }
+    .text-warning { color: var(--warning-color) !important; }
+    .text-danger { color: var(--danger-color) !important; }
+    .text-muted { color: var(--ink-600) !important; }
+
+    .btn-outline-primary {
+        color: var(--burgundy-600);
+        border-color: var(--burgundy-500);
+    }
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+    .btn-outline-success:hover,
+    .btn-outline-success:focus {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        color: var(--gold-100);
+    }
+    .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: var(--gold-400);
+    }
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .btn-outline-danger:hover,
+    .btn-outline-danger:focus {
+        background: var(--danger-color);
+        border-color: var(--danger-color);
+        color: var(--gold-100);
+    }
+    .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+    }
+
+    /* Progress bars within payment breakdown */
+    .progress {
+        background-color: var(--pearl-200);
+        border-radius: 8px;
+        height: 10px;
+        overflow: hidden;
+    }
+    .progress-bar { border-radius: 8px; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .report-summary-card h2 { font-size: 1.5rem; }
+        .card-header .card-title { font-size: 0.95rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .report-summary-card {
+            margin-bottom: 0.75rem;
+        }
+        .report-summary-card h2 { font-size: 1.35rem; }
+        .table { font-size: 0.85rem; }
+        .table thead th { padding: 0.65rem 0.5rem; font-size: 0.78rem; }
+        .table tbody td { padding: 0.65rem 0.5rem; }
+        .card-body { padding: 1rem; }
+        .badge { font-size: 0.7rem; padding: 0.35rem 0.55rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .report-summary-card h2 { font-size: 1.2rem; }
+        .report-summary-card .card-title { font-size: 0.72rem; }
+        .table { font-size: 0.78rem; }
+        .table thead th { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .table tbody td { padding: 0.5rem 0.35rem; }
+        .btn-sm { font-size: 0.75rem; padding: 0.3rem 0.55rem; }
+    }
+
+    @media (max-width: 360px) {
+        .table { font-size: 0.72rem; }
+        .report-summary-card h2 { font-size: 1.1rem; }
+    }
+
+    /* Touch-friendly */
+    @media (hover: none) and (pointer: coarse) {
+        .report-summary-card:hover { transform: none; }
+        .btn-sm { min-height: 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .report-summary-card,
+        .report-summary-card:hover {
+            transition: none !important;
+            transform: none !important;
+        }
+    }
+
+    /* Print styles */
+    @media print {
+        .btn, .btn-group, .card-header .btn { display: none !important; }
+        .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+        .report-summary-card { color: #000 !important; background: #fff !important; border: 1px solid #ccc !important; }
+        .report-summary-card::after { display: none; }
+        .report-summary-card h2, .report-summary-card .card-title, .report-summary-card small { color: #000 !important; }
+    }
+</style>
+{% endblock %}
 
 {% block page_title %}
 <i class="fas fa-calendar-day"></i> Daily Sales Report - {{ today|date:"F d, Y" }}
@@ -13,7 +287,7 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
         <i class="fas fa-print"></i> Print
     </button>
-    <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ today|date:'Y-m-d' }}&end_date={{ today|date:'Y-m-d' }}" 
+    <a href="{% url 'export_report_pdf' %}?report_type=sales&start_date={{ today|date:'Y-m-d' }}&end_date={{ today|date:'Y-m-d' }}"
        class="btn btn-sm btn-outline-danger">
         <i class="fas fa-file-pdf"></i> Export PDF
     </a>
@@ -25,18 +299,18 @@
 
 {% block dashboard_content %}
 <!-- Summary Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
+<div class="row mb-4 g-3">
+    <div class="col-6 col-lg-3">
+        <div class="card report-summary-card card-revenue">
             <div class="card-body">
                 <h6 class="card-title">Today's Revenue</h6>
-                <h2 class="mb-0">KES {{ total_sales|floatformat:2 }}</h2>
-                <small>{{ total_transactions }} transactions</small>
+                <h2 class="mb-0" id="totalSalesCard">KES {{ total_sales|floatformat:2 }}</h2>
+                <small id="totalTransactionsCard">{{ total_transactions }} transactions</small>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
+    <div class="col-6 col-lg-3">
+        <div class="card report-summary-card card-average">
             <div class="card-body">
                 <h6 class="card-title">Average Sale</h6>
                 <h2 class="mb-0">
@@ -50,8 +324,8 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
+    <div class="col-6 col-lg-3">
+        <div class="card report-summary-card card-items">
             <div class="card-body">
                 <h6 class="card-title">Items Sold</h6>
                 <h2 class="mb-0">
@@ -63,8 +337,8 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
+    <div class="col-6 col-lg-3">
+        <div class="card report-summary-card card-profit">
             <div class="card-body">
                 <h6 class="card-title">Estimated Profit</h6>
                 <h2 class="mb-0">
@@ -79,8 +353,8 @@
 </div>
 
 <!-- Hourly Sales Chart -->
-<div class="row mb-4">
-    <div class="col-md-8">
+<div class="row mb-4 g-3">
+    <div class="col-lg-8">
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
@@ -92,7 +366,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <div class="card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
@@ -140,9 +414,9 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="progress flex-grow-1 me-2" style="height: 10px;">
-                                            <div class="progress-bar" 
-                                                 style="width: {% widthratio payment.total total_sales 100 %}%; 
-                                                        background-color: {% if payment.payment_method == 'MPESA' %}#28a745{% elif payment.payment_method == 'CASH' %}#ffc107{% else %}#17a2b8{% endif %}">
+                                            <div class="progress-bar"
+                                                 style="width: {% widthratio payment.total total_sales 100 %}%;
+                                                        background: {% if payment.payment_method == 'MPESA' %}linear-gradient(135deg,#2f7a4e,#1e5a36){% elif payment.payment_method == 'CASH' %}linear-gradient(135deg,#d4af37,#a8851f){% else %}linear-gradient(135deg,#8b1a2b,#5a0f1b){% endif %};">
                                             </div>
                                         </div>
                                         <span>{% widthratio payment.total total_sales 100 %}%</span>
@@ -190,7 +464,7 @@
 <div class="row mb-4">
     <div class="col-md-12">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-fire"></i> Top Selling Products Today
                 </h5>
@@ -240,19 +514,19 @@
                                     {% endwith %}
                                 </td>
                                 <td>
-                                    {% if product.quantity <= product.low_stock_threshold %}
-                                        <span class="badge bg-warning">Low ({{ product.quantity }})</span>
-                                    {% elif product.quantity == 0 %}
+                                    {% if product.quantity == 0 %}
                                         <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif product.quantity <= product.low_stock_threshold %}
+                                        <span class="badge bg-warning">Low ({{ product.quantity }})</span>
                                     {% else %}
                                         <span class="badge bg-success">Good ({{ product.quantity }})</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-primary" title="View product">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="btn btn-sm btn-outline-success">
+                                    <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="btn btn-sm btn-outline-success" title="Add to sale">
                                         <i class="fas fa-cart-plus"></i>
                                     </a>
                                 </td>
@@ -390,40 +664,46 @@ $(document).ready(function() {
                     const index = context.dataIndex;
                     const value = context.dataset.data[index];
                     const max = Math.max(...context.dataset.data);
+                    if (!max) return '#8b1a2b';
                     const ratio = value / max;
-                    
-                    if (ratio > 0.8) return '#28a745';
-                    if (ratio > 0.5) return '#ffc107';
-                    if (ratio > 0.3) return '#17a2b8';
-                    return '#6c757d';
+
+                    if (ratio > 0.8) return '#2f7a4e';
+                    if (ratio > 0.5) return '#d4af37';
+                    if (ratio > 0.3) return '#8b1a2b';
+                    return '#6b5a5f';
                 },
-                borderWidth: 1
+                borderWidth: 1,
+                borderColor: 'rgba(212,175,55,0.4)'
             }]
         },
         options: {
             responsive: true,
             plugins: {
-                legend: {
-                    display: false
-                },
+                legend: { display: false },
                 title: {
                     display: true,
-                    text: 'Sales by Hour'
+                    text: 'Sales by Hour',
+                    color: '#1a1416',
+                    font: { family: "'Playfair Display', Georgia, serif", size: 14, weight: '600' }
                 }
             },
             scales: {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        callback: function(value) {
-                            return 'KES ' + value;
-                        }
-                    }
+                        color: '#6b5a5f',
+                        callback: function(value) { return 'KES ' + value; }
+                    },
+                    grid: { color: 'rgba(212,175,55,0.15)' }
+                },
+                x: {
+                    ticks: { color: '#6b5a5f' },
+                    grid: { display: false }
                 }
             }
         }
     });
-    
+
     // Payment Method Chart
     const paymentCtx = document.getElementById('paymentChart').getContext('2d');
     const paymentChart = new Chart(paymentCtx, {
@@ -433,29 +713,28 @@ $(document).ready(function() {
             datasets: [{
                 data: {{ payment_summary|map:'total'|safe }},
                 backgroundColor: [
-                    '#ffc107', // CASH
-                    '#28a745', // MPESA
-                    '#007bff', // CARD
-                    '#17a2b8', // BANK
-                    '#6c757d'  // OTHERS
+                    '#d4af37', // CASH — gold
+                    '#2f7a4e', // MPESA — green
+                    '#8b1a2b', // CARD — burgundy
+                    '#4a3b3f', // BANK — ink
+                    '#a8851f'  // OTHERS — dark gold
                 ],
                 borderWidth: 2,
-                borderColor: '#fff'
+                borderColor: '#fcfbf7'
             }]
         },
         options: {
             responsive: true,
             plugins: {
                 legend: {
-                    position: 'bottom'
+                    position: 'bottom',
+                    labels: { color: '#4a3b3f', font: { size: 12 } }
                 },
                 tooltip: {
                     callbacks: {
                         label: function(context) {
                             let label = context.label || '';
-                            if (label) {
-                                label += ': ';
-                            }
+                            if (label) label += ': ';
                             label += 'KES ' + context.parsed;
                             return label;
                         }
@@ -464,22 +743,25 @@ $(document).ready(function() {
             }
         }
     });
-    
+
     // Auto-refresh every 5 minutes
     setInterval(function() {
         $.ajax({
             url: window.location.href,
             method: 'GET',
             success: function(response) {
-                // Update summary cards
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(response, 'text/html');
-                
-                // Update cards with new data
-                $('#totalSales').text(doc.querySelector('.card:first-child .mb-0').textContent);
-                $('#totalTransactions').text(doc.querySelector('.card:first-child small').textContent);
-                
+
+                const newRevenue = doc.querySelector('#totalSalesCard');
+                const newTx = doc.querySelector('#totalTransactionsCard');
+                if (newRevenue) $('#totalSalesCard').text(newRevenue.textContent);
+                if (newTx) $('#totalTransactionsCard').text(newTx.textContent);
+
                 console.log('Daily sales report refreshed');
+            },
+            error: function() {
+                console.warn('Daily sales report auto-refresh failed');
             }
         });
     }, 300000); // 5 minutes

@@ -2,59 +2,336 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Dashboard - Winners Cosmetics{% endblock %}
+{% block title %}Dashboard - Winnas Cosmetics{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 <style>
-    /* Add any dashboard-specific styles here */
-    .stat-card {
-        background: white;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 20px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-        border-left: 4px solid;
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
+
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
+
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
+        --warning-color: #b8860b;
+
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
 
-    .stat-card.card-1 { border-left-color: #ff6b6b; }
-    .stat-card.card-2 { border-left-color: #48dbfb; }
-    .stat-card.card-3 { border-left-color: #1dd1a1; }
-    .stat-card.card-4 { border-left-color: #f368e0; }
+    /* ============================================================
+       STAT CARDS
+       ============================================================ */
+    .stat-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        padding: 1.25rem 1.3rem;
+        margin-bottom: 0;
+        box-shadow: 0 4px 16px rgba(26, 20, 22, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 4px;
+        border-radius: 14px 0 0 14px;
+    }
+
+    .stat-card.card-1::before { background: var(--burgundy-gradient); }
+    .stat-card.card-2::before { background: var(--gold-gradient); }
+    .stat-card.card-3::before { background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%); }
+    .stat-card.card-4::before { background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%); }
 
     .stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
+        border-color: rgba(212, 175, 55, 0.5);
     }
 
     .stat-icon {
-        font-size: 24px;
-        margin-bottom: 10px;
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .stat-card.card-1 .stat-icon { color: #ff6b6b; }
-    .stat-card.card-2 .stat-icon { color: #48dbfb; }
-    .stat-card.card-3 .stat-icon { color: #1dd1a1; }
-    .stat-card.card-4 .stat-icon { color: #f368e0; }
+    .stat-card.card-1 .stat-icon {
+        background: var(--burgundy-100);
+        color: var(--burgundy-600);
+    }
+    .stat-card.card-2 .stat-icon {
+        background: var(--gold-100);
+        color: var(--gold-600);
+    }
+    .stat-card.card-3 .stat-icon {
+        background: #e6f4ea;
+        color: var(--success-color);
+    }
+    .stat-card.card-4 .stat-icon {
+        background: var(--pearl-200);
+        color: var(--ink-700);
+    }
 
     .stat-value {
-        font-size: 24px;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.55rem;
         font-weight: 700;
-        color: #2d3436;
-        margin: 5px 0;
+        color: var(--ink-900);
+        margin: 0.25rem 0 0.35rem;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
     }
 
     .stat-label {
-        font-size: 14px;
-        color: #636e72;
+        font-size: 0.75rem;
+        color: var(--ink-600);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-weight: 500;
+    }
+
+    /* ============================================================
+       CARDS
+       ============================================================ */
+    .info-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .info-card .card-header {
+        background: var(--pearl-100);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        padding: 1rem 1.25rem;
+        flex-shrink: 0;
+    }
+    .info-card .card-header.bg-warning {
+        background: var(--gold-gradient) !important;
+        color: var(--ink-900) !important;
+        border-bottom: none;
+    }
+    .info-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 1rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+    .info-card .card-header.bg-warning .card-title { color: var(--ink-900); }
+    .info-card .card-header .card-title i { color: var(--gold-500); }
+    .info-card .card-header.bg-warning .card-title i { color: var(--burgundy-600); }
+    .info-card .card-body {
+        padding: 1.25rem;
+        flex: 1;
+    }
+
+    /* ============================================================
+       LOW STOCK LIST
+       ============================================================ */
+    .info-card .list-group-item {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        padding: 0.75rem 0.5rem;
+        transition: background 0.2s ease;
+        border-radius: 0;
+    }
+    .info-card .list-group-item:last-child { border-bottom: none; }
+    .info-card .list-group-item:hover {
+        background: var(--burgundy-50);
+        color: inherit;
+    }
+    .info-card .list-group-item h6 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.15rem;
+    }
+    .info-card .list-group-item .text-muted {
+        color: var(--ink-600) !important;
+        font-size: 0.78rem;
+    }
+    .info-card .list-group-item .text-danger {
+        color: var(--danger-color) !important;
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .dashboard-table {
+        margin-bottom: 0;
+        color: var(--ink-800);
+        font-size: 0.88rem;
+    }
+    .dashboard-table thead th {
+        background: var(--pearl-100);
+        color: var(--burgundy-600);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+        padding: 0.75rem 0.6rem;
+        white-space: nowrap;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+    }
+    .dashboard-table tbody td {
+        padding: 0.7rem 0.6rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+        vertical-align: middle;
+    }
+    .dashboard-table tbody tr:hover td { background: var(--burgundy-50); }
+    .dashboard-table tbody tr:last-child td { border-bottom: none; }
+    .dashboard-table a {
+        color: var(--burgundy-600);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .dashboard-table a:hover {
+        color: var(--burgundy-700);
+        text-decoration: underline;
+    }
+    .dashboard-table .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .dashboard-table .text-muted { color: var(--ink-600) !important; }
+
+    /* Badges */
+    .badge {
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-weight: 600;
+        font-size: 0.68rem;
+        letter-spacing: 0.03em;
+    }
+    .badge.bg-warning { background: var(--gold-400) !important; color: var(--ink-900) !important; }
+    .badge.bg-success { background: var(--success-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-danger { background: var(--danger-color) !important; color: var(--gold-100) !important; }
+    .badge.bg-info { background: var(--burgundy-500) !important; color: var(--gold-100) !important; }
+    .badge.bg-secondary { background: var(--pearl-200) !important; color: var(--ink-700) !important; }
+
+    /* ============================================================
+       CHART
+       ============================================================ */
+    .chart-wrap {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    /* ============================================================
+       EMPTY STATES
+       ============================================================ */
+    .empty-msg {
+        text-align: center;
+        padding: 1.5rem 1rem;
+        color: var(--ink-600);
+        font-size: 0.88rem;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .stat-value { font-size: 1.35rem; }
+        .stat-card { padding: 1.05rem 1.15rem; }
+        .chart-wrap { height: 260px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .stat-card { padding: 1rem; }
+        .stat-value { font-size: 1.25rem; }
+        .stat-icon { width: 38px; height: 38px; font-size: 1.3rem; }
+        .stat-label { font-size: 0.68rem; letter-spacing: 0.08em; }
+        .info-card .card-header { padding: 0.85rem 1rem; }
+        .info-card .card-body { padding: 1rem; }
+        .dashboard-table thead th,
+        .dashboard-table tbody td { padding: 0.55rem 0.45rem; font-size: 0.8rem; }
+        .dashboard-table thead th { font-size: 0.62rem; }
+        .chart-wrap { height: 230px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .stat-value { font-size: 1.15rem; }
+        .stat-card { padding: 0.85rem; border-radius: 12px; }
+        .stat-icon { width: 34px; height: 34px; font-size: 1.15rem; margin-bottom: 0.5rem; }
+        .stat-label { font-size: 0.62rem; letter-spacing: 0.06em; }
+        .dashboard-table thead th,
+        .dashboard-table tbody td { padding: 0.5rem 0.35rem; font-size: 0.72rem; }
+        .dashboard-table thead th { font-size: 0.58rem; letter-spacing: 0.02em; }
+        .chart-wrap { height: 200px; }
+        .badge { font-size: 0.6rem; padding: 0.25rem 0.5rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .stat-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stat-card,
+        .stat-card:hover { transition: none !important; transform: none !important; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="row">
+<div class="row g-3">
     <!-- Statistics Cards -->
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card card-1">
             <div class="stat-icon">
                 <i class="fas fa-money-bill-wave"></i>
@@ -63,7 +340,7 @@
             <div class="stat-label">Today's Sales</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card card-2">
             <div class="stat-icon">
                 <i class="fas fa-chart-line"></i>
@@ -72,7 +349,7 @@
             <div class="stat-label">This Week</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card card-3">
             <div class="stat-icon">
                 <i class="fas fa-users"></i>
@@ -81,7 +358,7 @@
             <div class="stat-label">Total Customers</div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card card-4">
             <div class="stat-icon">
                 <i class="fas fa-box"></i>
@@ -92,62 +369,67 @@
     </div>
 </div>
 
-<div class="row mt-4">
+<div class="row g-3 mt-4">
     <!-- Sales Chart -->
-    <div class="col-md-8">
-        <div class="card">
+    <div class="col-lg-8">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-chart-bar"></i> Weekly Sales Trend
                 </h5>
             </div>
             <div class="card-body">
-                <canvas id="salesChart" height="250"></canvas>
+                <div class="chart-wrap">
+                    <canvas id="salesChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Low Stock Alert -->
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header bg-warning text-dark">
+    <div class="col-lg-4">
+        <div class="info-card">
+            <div class="card-header bg-warning">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-exclamation-triangle"></i> Low Stock Alert
                 </h5>
             </div>
             <div class="card-body">
                 {% if low_stock_products %}
-                <div class="list-group">
+                <div class="list-group list-group-flush">
                     {% for product in low_stock_products %}
                     <a href="{% url 'product_detail' product.pk %}" class="list-group-item list-group-item-action">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">{{ product.name }}</h6>
-                            <small class="text-danger">{{ product.quantity }} left</small>
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <h6 class="mb-0">{{ product.name }}</h6>
+                            <small class="text-danger ms-2">{{ product.quantity }} left</small>
                         </div>
                         <small class="text-muted">SKU: {{ product.sku }}</small>
                     </a>
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-muted text-center">No low stock items</p>
+                <div class="empty-msg">
+                    <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--success-color); display: block; margin-bottom: 0.5rem;"></i>
+                    No low stock items
+                </div>
                 {% endif %}
             </div>
         </div>
     </div>
 </div>
 
-<div class="row mt-4">
+<div class="row g-3 mt-4">
     <!-- Recent Sales -->
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-receipt"></i> Recent Sales
                 </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table dashboard-table mb-0">
                         <thead>
                             <tr>
                                 <th>Invoice</th>
@@ -168,7 +450,9 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted">No recent sales</td>
+                                <td colspan="4">
+                                    <div class="empty-msg">No recent sales</div>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -177,18 +461,18 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Top Products -->
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-lg-6">
+        <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-star"></i> Top Selling Products
                 </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table dashboard-table mb-0">
                         <thead>
                             <tr>
                                 <th>Product</th>
@@ -215,7 +499,9 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted">No sales data</td>
+                                <td colspan="4">
+                                    <div class="empty-msg">No sales data</div>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -228,6 +514,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ block.super }}
 <!-- Load Chart.js library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 
@@ -235,29 +522,32 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Check if we have data and chart element exists
     const chartElement = document.getElementById('salesChart');
-    
+
     if (!chartElement) {
         console.error('Chart element not found');
         return;
     }
-    
+
     // Get data from Django template
     const salesLabels = {{ sales_labels|safe }};  // Days of week
     const salesData = {{ sales_data|safe }};      // Sales amounts
-    
-    console.log('Sales Labels:', salesLabels);
-    console.log('Sales Data:', salesData);
-    
+
     // Check if data exists
     if (!salesData || salesData.length === 0) {
         console.warn('No sales data available');
-        chartElement.parentNode.innerHTML = '<p class="text-muted text-center">No sales data available</p>';
+        chartElement.parentNode.innerHTML = '<div class="empty-msg">No sales data available</div>';
         return;
     }
-    
+
     // Create chart
     try {
         const ctx = chartElement.getContext('2d');
+
+        // Winnas burgundy gradient fill
+        const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+        gradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
+        gradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+
         new Chart(ctx, {
             type: 'line',
             data: {
@@ -265,13 +555,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Daily Sales (KES)',
                     data: salesData,
-                    borderColor: '#ff6b6b',
-                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
-                    borderWidth: 2,
+                    borderColor: '#8b1a2b',
+                    backgroundColor: gradient,
+                    borderWidth: 2.5,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#ff6b6b',
-                    pointBorderColor: '#fff',
+                    pointBackgroundColor: '#d4af37',
+                    pointBorderColor: '#8b1a2b',
                     pointBorderWidth: 2,
                     pointRadius: 4,
                     pointHoverRadius: 6
@@ -279,24 +569,32 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: true,
                         position: 'top',
                         labels: {
                             usePointStyle: true,
-                            boxWidth: 8
+                            boxWidth: 8,
+                            color: '#2d2326',
+                            font: { size: 12, weight: '500' }
                         }
                     },
                     tooltip: {
+                        backgroundColor: '#1a1416',
+                        titleColor: '#f5e0a8',
+                        bodyColor: '#faf0d4',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        padding: 10,
                         callbacks: {
                             label: function(context) {
                                 let label = context.dataset.label || '';
                                 if (label) {
                                     label += ': ';
                                 }
-                                label += 'KES ' + context.parsed.y.toLocaleString();
+                                label += 'KES ' + Number(context.parsed.y).toLocaleString();
                                 return label;
                             }
                         }
@@ -306,15 +604,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     y: {
                         beginAtZero: true,
                         ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 },
                             callback: function(value) {
-                                return 'KES ' + value.toLocaleString();
+                                return 'KES ' + Number(value).toLocaleString();
                             }
                         },
                         grid: {
-                            color: 'rgba(0, 0, 0, 0.05)'
+                            color: 'rgba(212, 175, 55, 0.12)'
                         }
                     },
                     x: {
+                        ticks: {
+                            color: '#6b5a5f',
+                            font: { size: 11 }
+                        },
                         grid: {
                             display: false
                         }
@@ -322,11 +626,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         });
-        
-        console.log('Chart created successfully');
     } catch (error) {
         console.error('Error creating chart:', error);
-        chartElement.parentNode.innerHTML = '<p class="text-danger text-center">Error loading chart</p>';
+        chartElement.parentNode.innerHTML = '<div class="empty-msg" style="color: var(--danger-color);">Error loading chart</div>';
     }
 });
 </script>

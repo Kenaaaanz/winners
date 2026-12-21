@@ -1,79 +1,441 @@
 :root {
-    --primary-color: #6c5ce7;
-    --secondary-color: #a29bfe;
-    --success-color: #00b894;
-    --danger-color: #d63031;
-    --warning-color: #fdcb6e;
-    --info-color: #0984e3;
-    --dark-color: #2d3436;
-    --light-color: #f5f6fa;
+    /* Winnas Brand Palette */
+    --burgundy-50: #fdf2f4;
+    --burgundy-100: #fce7eb;
+    --burgundy-200: #f9c6d0;
+    --burgundy-300: #f09aab;
+    --burgundy-500: #8b1a2b;
+    --burgundy-600: #741423;
+    --burgundy-700: #5a0f1b;
+    --burgundy-800: #3d0a12;
+
+    --gold-50: #fdf9ed;
+    --gold-100: #faf0d4;
+    --gold-200: #f5e0a8;
+    --gold-300: #e8c96e;
+    --gold-400: #d4af37;
+    --gold-500: #c5a028;
+    --gold-600: #a8851f;
+
+    --pearl-50: #fcfbf7;
+    --pearl-100: #f8f5ef;
+    --pearl-200: #f2ede2;
+    --pearl-300: #e8e0d0;
+
+    --ink-900: #1a1416;
+    --ink-800: #2d2326;
+    --ink-700: #4a3b3f;
+    --ink-600: #6b5a5f;
+    --ink-500: #8a7a7f;
+
+    --success-color: #2f7a4e;
+    --danger-color: #a5233a;
+    --warning-color: #b8860b;
+    --info-color: #8b1a2b;
+
+    --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+    --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+    --pearl-bg: #f8f5ef;
+    --pearl-surface: #fcfbf7;
+
+    /* Legacy aliases mapped to new palette for compatibility */
+    --primary-color: #8b1a2b;
+    --secondary-color: #d4af37;
+    --dark-color: #1a1416;
+    --light-color: #f2ede2;
 }
 
+/* ============================================================
+   GLOBAL
+   ============================================================ */
 body {
-    background-color: #f8f9fa;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--pearl-bg);
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--ink-900);
 }
 
+a {
+    color: var(--burgundy-600);
+}
+a:hover {
+    color: var(--burgundy-500);
+}
+
+hr {
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+/* ============================================================
+   NAVBAR / BRAND
+   ============================================================ */
 .navbar-brand {
-    font-weight: bold;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
     font-size: 1.5rem;
+    letter-spacing: 0.01em;
 }
 
+.navbar-dark .navbar-brand,
+.navbar .navbar-brand {
+    color: var(--gold-200);
+}
+.navbar-dark .navbar-brand:hover,
+.navbar .navbar-brand:hover {
+    color: var(--gold-100);
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
 .card {
-    border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background: var(--pearl-surface);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    box-shadow: 0 2px 12px rgba(26, 20, 22, 0.06);
     margin-bottom: 20px;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .card-header {
-    background-color: white;
-    border-bottom: 2px solid var(--light-color);
+    background-color: transparent;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    font-family: 'Playfair Display', Georgia, serif;
     font-weight: 600;
+    color: var(--ink-900);
 }
 
+.card-body {
+    color: var(--ink-800);
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table {
+    color: var(--ink-800);
+}
 .table th {
     border-top: none;
     font-weight: 600;
-    color: var(--dark-color);
+    color: var(--burgundy-600);
+    letter-spacing: 0.02em;
+    border-bottom-color: rgba(212, 175, 55, 0.4);
+}
+.table thead th {
+    vertical-align: middle;
+}
+.table-hover > tbody > tr:hover > * {
+    background-color: var(--burgundy-50);
+}
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
 }
 
+/* ============================================================
+   BUTTONS
+   ============================================================ */
 .btn-primary {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
+    background-color: var(--burgundy-500);
+    border-color: var(--burgundy-500);
+    color: var(--gold-100);
+    font-weight: 500;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--burgundy-600);
+    border-color: var(--burgundy-600);
+    color: var(--gold-100);
+}
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-color: var(--burgundy-300);
+    border-color: var(--burgundy-300);
 }
 
-.btn-primary:hover {
-    background-color: #5b4fd8;
-    border-color: #5b4fd8;
+.btn-secondary {
+    background-color: var(--gold-400);
+    border-color: var(--gold-400);
+    color: var(--ink-900);
+    font-weight: 600;
+}
+.btn-secondary:hover,
+.btn-secondary:focus {
+    background-color: var(--gold-500);
+    border-color: var(--gold-500);
+    color: var(--ink-900);
 }
 
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+.btn-danger {
+    background-color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+.btn-warning {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+    color: var(--ink-900);
+}
+.btn-outline-primary {
+    color: var(--burgundy-600);
+    border-color: var(--burgundy-500);
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--burgundy-500);
+    border-color: var(--burgundy-500);
+    color: var(--gold-100);
+}
+.btn-outline-secondary {
+    color: var(--gold-600);
+    border-color: var(--gold-400);
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus {
+    background-color: var(--gold-400);
+    border-color: var(--gold-400);
+    color: var(--ink-900);
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
 .badge {
     font-weight: 500;
     padding: 5px 10px;
+    border-radius: 10px;
+}
+.badge.bg-primary {
+    background-color: var(--burgundy-500) !important;
+    color: var(--gold-100);
+}
+.badge.bg-secondary {
+    background-color: var(--gold-400) !important;
+    color: var(--ink-900);
+}
+.badge.bg-success {
+    background-color: var(--success-color) !important;
+}
+.badge.bg-danger {
+    background-color: var(--danger-color) !important;
+}
+.badge.bg-warning {
+    background-color: var(--warning-color) !important;
+    color: var(--ink-900);
+}
+.badge.bg-info {
+    background-color: var(--burgundy-600) !important;
+    color: var(--gold-100);
+}
+.badge.bg-light {
+    background-color: var(--pearl-200) !important;
+    color: var(--ink-800);
+}
+.badge.bg-dark {
+    background-color: var(--ink-900) !important;
+    color: var(--gold-200);
 }
 
+/* ============================================================
+   ALERTS
+   ============================================================ */
 .alert {
-    border: none;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 10px;
+    background: var(--pearl-surface);
+    color: var(--ink-900);
+    box-shadow: 0 4px 14px rgba(26, 20, 22, 0.08);
+}
+.alert-success {
+    border-left: 4px solid var(--success-color);
+}
+.alert-danger,
+.alert-error {
+    border-left: 4px solid var(--danger-color);
+}
+.alert-warning {
+    border-left: 4px solid var(--warning-color);
+}
+.alert-info {
+    border-left: 4px solid var(--gold-400);
+}
+
+/* ============================================================
+   FORM CONTROLS
+   ============================================================ */
+.form-control,
+.form-select {
+    background: var(--pearl-50);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: var(--ink-900);
     border-radius: 8px;
 }
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gold-400);
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
+    background: var(--pearl-surface);
+}
+.form-label {
+    color: var(--ink-700);
+    font-weight: 500;
+}
+.input-group-text {
+    background: var(--pearl-200);
+    border-color: rgba(212, 175, 55, 0.3);
+    color: var(--ink-700);
+}
 
-/* POS specific styles */
-.pos-container {
-    background: white;
+/* ============================================================
+   DROPDOWNS
+   ============================================================ */
+.dropdown-menu {
+    background: var(--pearl-surface);
+    border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(26, 20, 22, 0.18);
+}
+.dropdown-item {
+    color: var(--ink-800);
+    border-radius: 6px;
+}
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: var(--burgundy-50);
+    color: var(--burgundy-700);
+}
+.dropdown-divider {
+    border-color: rgba(212, 175, 55, 0.25);
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-content {
+    background: var(--pearl-surface);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 14px;
+}
+.modal-header {
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+}
+.modal-footer {
+    border-top: 1px solid rgba(212, 175, 55, 0.25);
+}
+.modal-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    color: var(--ink-900);
+}
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+.pagination .page-link {
+    color: var(--burgundy-600);
+    background: var(--pearl-surface);
+    border-color: rgba(212, 175, 55, 0.3);
+}
+.pagination .page-link:hover {
+    background: var(--burgundy-50);
+    color: var(--burgundy-700);
+}
+.pagination .page-item.active .page-link {
+    background: var(--burgundy-500);
+    border-color: var(--burgundy-500);
+    color: var(--gold-100);
+}
+.pagination .page-item.disabled .page-link {
+    color: var(--ink-500);
+    background: var(--pearl-200);
+}
+
+/* ============================================================
+   NAV TABS / PILLS
+   ============================================================ */
+.nav-tabs {
+    border-bottom-color: rgba(212, 175, 55, 0.3);
+}
+.nav-tabs .nav-link {
+    color: var(--ink-700);
+    border-radius: 8px 8px 0 0;
+}
+.nav-tabs .nav-link:hover {
+    border-color: rgba(212, 175, 55, 0.35);
+    color: var(--burgundy-600);
+}
+.nav-tabs .nav-link.active {
+    color: var(--burgundy-600);
+    background: var(--pearl-surface);
+    border-color: rgba(212, 175, 55, 0.35) rgba(212, 175, 55, 0.35) var(--pearl-surface);
+    font-weight: 600;
+}
+.nav-pills .nav-link {
+    color: var(--ink-700);
+    border-radius: 8px;
+}
+.nav-pills .nav-link.active {
+    background: var(--burgundy-500);
+    color: var(--gold-100);
+}
+
+/* ============================================================
+   LIST GROUPS
+   ============================================================ */
+.list-group-item {
+    background: var(--pearl-surface);
+    border-color: rgba(212, 175, 55, 0.25);
+    color: var(--ink-800);
+}
+.list-group-item:hover {
+    background: var(--burgundy-50);
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+.progress {
+    background-color: var(--pearl-200);
+    border-radius: 8px;
+    height: 10px;
+}
+.progress-bar {
+    background: var(--gold-gradient);
+}
+
+/* ============================================================
+   POS SPECIFIC STYLES
+   ============================================================ */
+.pos-container {
+    background: var(--pearl-surface);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 12px;
     padding: 20px;
+    box-shadow: 0 2px 12px rgba(26, 20, 22, 0.05);
 }
 
 .product-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 10px;
     overflow: hidden;
     cursor: pointer;
+    background: var(--pearl-surface);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.product-card:hover {
+    border-color: var(--burgundy-500);
+    box-shadow: 0 6px 18px rgba(139, 26, 43, 0.15);
+    transform: translateY(-2px);
+}
+.product-card .card-body {
+    padding: 0.85rem;
 }
 
-.product-card:hover {
-    border-color: var(--primary-color);
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
 }
 
 .quantity-input {
@@ -81,42 +443,255 @@ body {
     text-align: center;
 }
 
-/* Analytics charts */
+.cart-item {
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    padding: 0.65rem 0;
+}
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.pos-total {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--burgundy-600);
+}
+
+/* ============================================================
+   ANALYTICS CHARTS
+   ============================================================ */
 .chart-container {
     position: relative;
     height: 300px;
+    width: 100%;
 }
 
-/* Dashboard stats */
+/* ============================================================
+   DASHBOARD STATS
+   ============================================================ */
 .stat-card {
-    border-radius: 10px;
-    color: white;
+    border-radius: 12px;
+    color: var(--gold-100);
     padding: 20px;
     margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(26, 20, 22, 0.15);
+    background: var(--burgundy-gradient);
+}
+.stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+}
+.stat-card.bg-primary {
+    background: var(--burgundy-gradient) !important;
+}
+.stat-card.bg-success {
+    background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%) !important;
+}
+.stat-card.bg-warning {
+    background: linear-gradient(135deg, #d4af37 0%, #a8851f 100%) !important;
+    color: var(--ink-900);
+}
+.stat-card.bg-danger {
+    background: linear-gradient(135deg, #a5233a 0%, #741423 100%) !important;
+}
+.stat-card.bg-info {
+    background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
 }
 
 .stat-icon {
     font-size: 2.5rem;
     margin-bottom: 10px;
+    color: var(--gold-300);
 }
-
 .stat-value {
     font-size: 2rem;
-    font-weight: bold;
+    font-weight: 700;
+    font-family: 'Playfair Display', Georgia, serif;
 }
-
 .stat-label {
     font-size: 0.9rem;
     opacity: 0.9;
+    letter-spacing: 0.02em;
 }
 
-/* Responsive */
+/* ============================================================
+   RESPONSIVE — ALL SCREENS
+   ============================================================ */
+
+/* Large tablets and small desktops */
+@media (max-width: 1200px) {
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+    .chart-container {
+        height: 280px;
+    }
+}
+
+/* Tablets */
+@media (max-width: 991.98px) {
+    .pos-container {
+        padding: 16px;
+    }
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+    .stat-value {
+        font-size: 1.75rem;
+    }
+    .stat-icon {
+        font-size: 2.1rem;
+    }
+    .chart-container {
+        height: 260px;
+    }
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Small tablets / large phones */
 @media (max-width: 768px) {
     .pos-container {
         grid-template-columns: 1fr;
+        padding: 14px;
     }
-    
     .products-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+    }
+    .chart-container {
+        height: 240px;
+    }
+    .stat-card {
+        padding: 16px;
+    }
+    .stat-value {
+        font-size: 1.6rem;
+    }
+    .stat-icon {
+        font-size: 1.9rem;
+    }
+    .table th,
+    .table td {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+    .card-header {
+        padding: 0.75rem 1rem;
+    }
+    .pos-total {
+        font-size: 1.5rem;
+    }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 8px;
+    }
+    .product-card .card-body {
+        padding: 0.6rem;
+    }
+    .chart-container {
+        height: 210px;
+    }
+    .stat-card {
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+    .stat-value {
+        font-size: 1.4rem;
+    }
+    .stat-icon {
+        font-size: 1.6rem;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+    }
+    .quantity-input {
+        width: 56px;
+    }
+    .pos-container {
+        padding: 12px;
+        border-radius: 10px;
+    }
+    .table th,
+    .table td {
+        padding: 0.4rem;
+        font-size: 0.82rem;
+    }
+    .btn {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.85rem;
+    }
+    .card {
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .pos-total {
+        font-size: 1.3rem;
+    }
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+}
+
+/* Extra small phones */
+@media (max-width: 360px) {
+    .products-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+    .stat-value {
+        font-size: 1.25rem;
+    }
+    .chart-container {
+        height: 190px;
+    }
+    .table th,
+    .table td {
+        padding: 0.3rem;
+        font-size: 0.78rem;
+    }
+}
+
+/* Touch-friendly adjustments on small screens */
+@media (hover: none) and (pointer: coarse) {
+    .product-card:hover {
+        transform: none;
+    }
+    .btn,
+    .nav-link,
+    .dropdown-item {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

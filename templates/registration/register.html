@@ -1,59 +1,412 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Register - Winners Cosmetics{% endblock %}
+{% block title %}Register - Winnas Cosmetics{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
+
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+    }
+
+    /* Hide sidebar, top header, overlay & mobile toggle on the register page */
+    .sidebar,
+    .top-header,
+    .mobile-overlay,
+    .mobile-toggle {
+        display: none !important;
+    }
+
+    /* Remove the sidebar offset so the auth card is truly centered */
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Full-bleed classy backdrop */
+    body {
+        background:
+            radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.10) 0%, transparent 45%),
+            radial-gradient(circle at 85% 85%, rgba(139, 26, 43, 0.14) 0%, transparent 50%),
+            var(--pearl-100) !important;
+        min-height: 100vh;
+    }
+
+    .content-wrapper {
+        padding: 2rem 1rem;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+    /* Auth container */
+    .auth-shell {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    /* Brand lockup above the card */
+    .auth-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 1.75rem;
+        text-align: center;
+    }
+
+    .auth-brand-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 16px;
+        background: var(--gold-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-900);
+        font-size: 1.55rem;
+        box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
+    }
+
+    .auth-brand-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin: 0;
+        background: linear-gradient(135deg, #8b1a2b 0%, #d4af37 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .auth-brand-tag {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--ink-600);
+        font-weight: 500;
+    }
+
+    /* Register card */
+    .auth-card {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 16px;
+        box-shadow:
+            0 18px 48px rgba(26, 20, 22, 0.14),
+            0 2px 6px rgba(26, 20, 22, 0.06);
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 0 !important;
+    }
+
+    .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gold-gradient);
+    }
+
+    .auth-card .card-header {
+        background: var(--burgundy-gradient);
+        border-bottom: none;
+        padding: 1.6rem 1.75rem;
+        border-radius: 0;
+    }
+
+    .auth-card .card-header .card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--gold-200);
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .auth-card .card-header .card-title i {
+        color: var(--gold-400);
+    }
+
+    .auth-card .card-body {
+        padding: 1.9rem 1.75rem 1.5rem;
+    }
+
+    /* Form fields (crispy output) */
+    .auth-card .form-control,
+    .auth-card .form-select {
+        background: var(--pearl-50);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 9px;
+        padding: 0.7rem 0.9rem;
+        color: var(--ink-900);
+        transition: all 0.2s ease;
+    }
+
+    .auth-card .form-control:focus,
+    .auth-card .form-select:focus {
+        border-color: var(--gold-400);
+        box-shadow: 0 0 0 0.22rem rgba(212, 175, 55, 0.18);
+        background: var(--pearl-50);
+    }
+
+    .auth-card .form-label {
+        color: var(--ink-700);
+        font-weight: 500;
+        font-size: 0.9rem;
+        letter-spacing: 0.01em;
+    }
+
+    .auth-card .form-text {
+        color: var(--ink-600);
+    }
+
+    .auth-card .asteriskField {
+        color: var(--burgundy-500);
+    }
+
+    /* Crispy help text / error list */
+    .auth-card ul {
+        padding-left: 1.1rem;
+    }
+
+    .auth-card .invalid-feedback,
+    .auth-card .errorlist {
+        color: var(--burgundy-600);
+        font-size: 0.85rem;
+    }
+
+    /* Buttons */
+    .auth-card .btn-primary {
+        background: var(--burgundy-500);
+        border-color: var(--burgundy-500);
+        color: var(--gold-100);
+        border-radius: 9px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 0.7rem 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .auth-card .btn-primary:hover,
+    .auth-card .btn-primary:focus {
+        background: var(--burgundy-600);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(139, 26, 43, 0.32);
+    }
+
+    .auth-card .btn-outline-secondary {
+        color: var(--ink-700);
+        border-color: var(--gold-400);
+        border-radius: 9px;
+        font-weight: 500;
+        padding: 0.65rem 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .auth-card .btn-outline-secondary:hover,
+    .auth-card .btn-outline-secondary:focus {
+        background: var(--gold-400);
+        border-color: var(--gold-400);
+        color: var(--ink-900);
+    }
+
+    /* Messages / alerts inside the auth card */
+    .auth-card .alert {
+        border-radius: 9px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: var(--pearl-100);
+        color: var(--ink-900);
+        font-size: 0.9rem;
+    }
+
+    .auth-card .alert-danger {
+        border-left: 4px solid var(--burgundy-500);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .content-wrapper {
+            padding: 1.5rem 1rem;
+        }
+        .auth-shell {
+            max-width: 100%;
+        }
+        .auth-brand-name {
+            font-size: 1.6rem;
+        }
+        .auth-card .card-header {
+            padding: 1.35rem 1.35rem;
+        }
+        .auth-card .card-body {
+            padding: 1.5rem 1.35rem 1.25rem;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .content-wrapper {
+            padding: 1.25rem 0.75rem;
+            align-items: flex-start;
+        }
+        .auth-brand {
+            margin-bottom: 1.25rem;
+        }
+        .auth-brand-icon {
+            width: 54px;
+            height: 54px;
+            font-size: 1.35rem;
+        }
+        .auth-brand-name {
+            font-size: 1.4rem;
+        }
+        .auth-brand-tag {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+        }
+        .auth-card .card-header {
+            padding: 1.15rem 1.15rem;
+        }
+        .auth-card .card-header .card-title {
+            font-size: 1.05rem;
+        }
+        .auth-card .card-body {
+            padding: 1.25rem 1.15rem 1rem;
+        }
+        .auth-card .btn-primary.btn-lg {
+            font-size: 1rem;
+            padding: 0.7rem 0.9rem;
+        }
+        /* Crispy fields stack cleanly on phones */
+        .auth-card .row > [class*="col-"] {
+            margin-bottom: 0.25rem;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .auth-card .card-body {
+            padding: 1rem 0.9rem 0.9rem;
+        }
+        .auth-brand-name {
+            font-size: 1.25rem;
+        }
+    }
+
+    /* Touch-friendly */
+    @media (hover: none) and (pointer: coarse) {
+        .auth-card .btn-primary,
+        .auth-card .btn-outline-secondary {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth-card .btn-primary:hover {
+            transform: none !important;
+        }
+        .auth-card .btn-primary,
+        .auth-card .btn-outline-secondary {
+            transition: none !important;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="card-title mb-0">
-                    <i class="fas fa-user-plus"></i> Register New Account
-                </h4>
-            </div>
-            <div class="card-body">
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.username|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.email|as_crispy_field }}
-                        </div>
+<div class="auth-shell">
+    <div class="auth-brand">
+        <div class="auth-brand-icon">
+            <i class="fas fa-spa"></i>
+        </div>
+        <h1 class="auth-brand-name">Winnas Cosmetics</h1>
+        <span class="auth-brand-tag">Management System</span>
+    </div>
+
+    <div class="auth-card card">
+        <div class="card-header">
+            <h4 class="card-title mb-0">
+                <i class="fas fa-user-plus"></i> Register New Account
+            </h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.username|as_crispy_field }}
                     </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.first_name|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.last_name|as_crispy_field }}
-                        </div>
+                    <div class="col-md-6">
+                        {{ form.email|as_crispy_field }}
                     </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.phone|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.password1|as_crispy_field }}
-                        </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.first_name|as_crispy_field }}
                     </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.password2|as_crispy_field }}
-                        </div>
+                    <div class="col-md-6">
+                        {{ form.last_name|as_crispy_field }}
                     </div>
-                    <div class="d-grid gap-2 mt-3">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-user-plus"></i> Create Account
-                        </button>
-                        <a href="{% url 'login' %}" class="btn btn-outline-secondary">
-                            <i class="fas fa-sign-in-alt"></i> Already have an account? Login
-                        </a>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.phone|as_crispy_field }}
                     </div>
-                </form>
-            </div>
+                    <div class="col-md-6">
+                        {{ form.password1|as_crispy_field }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.password2|as_crispy_field }}
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Already have an account? Login
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

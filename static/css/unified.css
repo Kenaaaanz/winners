@@ -1,72 +1,353 @@
-/* Unified styles for core and inventory templates */
+/* ============================================================
+   Unified styles for core and inventory templates
+   Winnas Cosmetics — Burgundy / Gold / Black / Pearl palette
+   ============================================================ */
 
-/* Statistic cards used on dashboards */
+/* Brand tokens (fallback if not inherited from base) */
+:root {
+    --burgundy-50: #fdf2f4;
+    --burgundy-100: #fce7eb;
+    --burgundy-200: #f9c6d0;
+    --burgundy-300: #f09aab;
+    --burgundy-500: #8b1a2b;
+    --burgundy-600: #741423;
+    --burgundy-700: #5a0f1b;
+    --burgundy-800: #3d0a12;
+
+    --gold-50: #fdf9ed;
+    --gold-100: #faf0d4;
+    --gold-200: #f5e0a8;
+    --gold-300: #e8c96e;
+    --gold-400: #d4af37;
+    --gold-500: #c5a028;
+    --gold-600: #a8851f;
+
+    --pearl-50: #fcfbf7;
+    --pearl-100: #f8f5ef;
+    --pearl-200: #f2ede2;
+    --pearl-300: #e8e0d0;
+
+    --ink-900: #1a1416;
+    --ink-800: #2d2326;
+    --ink-700: #4a3b3f;
+    --ink-600: #6b5a5f;
+    --ink-500: #8a7a7f;
+
+    --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+    --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
+}
+
+/* ============================================================
+   STATISTIC CARDS (dashboards)
+   ============================================================ */
 .stat-card {
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 20px;
     margin-bottom: 20px;
-    color: white;
-    transition: transform 0.3s;
+    color: var(--gold-100);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(26, 20, 22, 0.15);
+    background: var(--burgundy-gradient);
 }
-.stat-card:hover { transform: translateY(-5px); }
-.stat-icon { font-size: 2.5rem; margin-bottom: 10px; }
-.stat-value { font-size: 1.8rem; font-weight: bold; }
-.stat-label { font-size: 0.9rem; opacity: 0.9; }
-.card-1 { background: linear-gradient(45deg, #ff6b6b, #ee5a52); }
-.card-2 { background: linear-gradient(45deg, #48dbfb, #0abde3); }
-.card-3 { background: linear-gradient(45deg, #1dd1a1, #10ac84); }
-.card-4 { background: linear-gradient(45deg, #f368e0, #ff9ff3); }
-
-/* Low stock card variants */
-.low-stock-card { border-left: 4px solid #ffc107; transition: transform 0.2s; }
-.low-stock-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.08); }
-
-/* Progress and badges */
-.stock-progress { height: 8px; border-radius: 4px; }
-.urgency-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
-.urgency-high { background-color: #f8d7da; color: #721c24; }
-.urgency-medium { background-color: #fff3cd; color: #856404; }
-.urgency-low { background-color: #d1ecf1; color: #0c5460; }
-
-/* Minor helpers for consistent spacing */
-.card-header .card-title { margin: 0; }
-.table-primary { background-color: rgba(99,102,241,0.06); }
-
-/* Badges for stock counts */
-.badge-stock-low { background: #ffc107; color: #212529; }
-.badge-stock-ok { background: #28a745; color: #fff; }
-
-/* Responsive niceties (small overrides) */
-@media (max-width: 576px) {
-    .stat-icon { font-size: 1.8rem; }
-    .stat-value { font-size: 1.3rem; }
+.stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+}
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 26px rgba(26, 20, 22, 0.22);
+}
+.stat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    color: var(--gold-300);
+}
+.stat-value {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    letter-spacing: 0.02em;
 }
 
-/* Product detail specific helpers */
-.product-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+/* Card colour variants — re-themed to brand */
+.card-1 {
+    background: var(--burgundy-gradient);
+    color: var(--gold-100);
+}
+.card-1 .stat-icon { color: var(--gold-300); }
+
+.card-2 {
+    background: linear-gradient(135deg, #d4af37 0%, #a8851f 100%);
+    color: var(--ink-900);
+}
+.card-2 .stat-icon { color: var(--burgundy-600); }
+
+.card-3 {
+    background: linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%);
+    color: var(--gold-100);
+}
+.card-3 .stat-icon { color: var(--gold-300); }
+
+.card-4 {
+    background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%);
+    color: var(--gold-200);
+}
+.card-4 .stat-icon { color: var(--gold-400); }
+
+/* ============================================================
+   LOW STOCK CARD VARIANTS
+   ============================================================ */
+.low-stock-card {
+    border-left: 4px solid var(--gold-400);
+    background: var(--pearl-surface, #fcfbf7);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     border-radius: 10px;
+}
+.low-stock-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(139, 26, 43, 0.12);
+}
+
+/* ============================================================
+   PROGRESS & BADGES
+   ============================================================ */
+.stock-progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--pearl-200, #f2ede2);
+}
+.stock-progress .progress-bar {
+    background: var(--gold-gradient);
+    border-radius: 4px;
+}
+
+.urgency-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+.urgency-high {
+    background-color: var(--burgundy-100, #fce7eb);
+    color: var(--burgundy-700, #5a0f1b);
+}
+.urgency-medium {
+    background-color: var(--gold-100, #faf0d4);
+    color: var(--gold-600, #a8851f);
+}
+.urgency-low {
+    background-color: var(--pearl-200, #f2ede2);
+    color: var(--ink-700, #4a3b3f);
+}
+
+/* ============================================================
+   MINOR HELPERS — CONSISTENT SPACING
+   ============================================================ */
+.card-header .card-title {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    color: var(--ink-900, #1a1416);
+}
+
+.table-primary {
+    background-color: rgba(139, 26, 43, 0.06);
+}
+
+/* ============================================================
+   BADGES FOR STOCK COUNTS
+   ============================================================ */
+.badge-stock-low {
+    background: var(--gold-400, #d4af37);
+    color: var(--ink-900, #1a1416);
+    font-weight: 600;
+}
+.badge-stock-ok {
+    background: #2f7a4e;
+    color: var(--gold-100, #faf0d4);
+    font-weight: 600;
+}
+
+/* ============================================================
+   PRODUCT DETAIL HELPERS
+   ============================================================ */
+.product-header {
+    background: var(--burgundy-gradient);
+    color: var(--gold-100, #faf0d4);
+    border-radius: 12px;
     padding: 30px;
     margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 22px rgba(26, 20, 22, 0.18);
 }
+.product-header::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+}
+.product-header h1,
+.product-header h2,
+.product-header h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--gold-200, #f5e0a8);
+}
+
 .product-image-lg {
     width: 200px;
     height: 200px;
     object-fit: cover;
     border-radius: 10px;
-    border: 3px solid white;
+    border: 3px solid var(--gold-400, #d4af37);
+    box-shadow: 0 4px 16px rgba(26, 20, 22, 0.25);
+    background: var(--pearl-100, #f8f5ef);
 }
+
 .stat-card.light {
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 15px;
     margin-bottom: 15px;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-    color: inherit;
+    background: var(--pearl-surface, #fcfbf7);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    box-shadow: 0 2px 8px rgba(26, 20, 22, 0.06);
+    color: var(--ink-900, #1a1416);
 }
-.stat-label.muted { font-size: 0.9rem; color: #666; }
-.profit-badge { padding: 5px 15px; border-radius: 20px; font-weight: 500; }
-.profit-high { background-color: #d4edda; color: #155724; }
-.profit-medium { background-color: #fff3cd; color: #856404; }
-.profit-low { background-color: #f8d7da; color: #721c24; }
+.stat-card.light::after { display: none; }
+.stat-card.light .stat-icon { color: var(--gold-500, #c5a028); }
+.stat-card.light .stat-value { color: var(--burgundy-600, #741423); }
+
+.stat-label.muted {
+    font-size: 0.9rem;
+    color: var(--ink-600, #6b5a5f);
+}
+
+.profit-badge {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+.profit-high {
+    background-color: #e6f4ea;
+    color: #1e5a36;
+}
+.profit-medium {
+    background-color: var(--gold-100, #faf0d4);
+    color: var(--gold-600, #a8851f);
+}
+.profit-low {
+    background-color: var(--burgundy-100, #fce7eb);
+    color: var(--burgundy-700, #5a0f1b);
+}
+
+/* ============================================================
+   RESPONSIVE — ALL SCREENS
+   ============================================================ */
+
+/* Large tablets / small desktops */
+@media (max-width: 1200px) {
+    .stat-value { font-size: 1.65rem; }
+    .stat-icon { font-size: 2.2rem; }
+    .product-image-lg {
+        width: 180px;
+        height: 180px;
+    }
+}
+
+/* Tablets */
+@media (max-width: 991.98px) {
+    .stat-card { padding: 16px; }
+    .stat-value { font-size: 1.55rem; }
+    .stat-icon { font-size: 2rem; }
+    .product-header { padding: 24px; }
+    .product-image-lg {
+        width: 160px;
+        height: 160px;
+    }
+}
+
+/* Small tablets / large phones */
+@media (max-width: 768px) {
+    .stat-card { padding: 16px; margin-bottom: 16px; }
+    .stat-value { font-size: 1.45rem; }
+    .stat-icon { font-size: 1.85rem; }
+    .stat-label { font-size: 0.85rem; }
+    .product-header { padding: 20px; border-radius: 10px; }
+    .product-image-lg {
+        width: 140px;
+        height: 140px;
+    }
+    .profit-badge { font-size: 0.8rem; padding: 4px 12px; }
+    .urgency-badge { font-size: 0.75rem; padding: 3px 8px; }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+    .stat-icon { font-size: 1.6rem; }
+    .stat-value { font-size: 1.3rem; }
+    .stat-card { padding: 14px; margin-bottom: 14px; border-radius: 10px; }
+    .stat-label { font-size: 0.8rem; }
+    .product-header { padding: 16px; }
+    .product-header h1,
+    .product-header h2,
+    .product-header h3 { font-size: 1.25rem; }
+    .product-image-lg {
+        width: 120px;
+        height: 120px;
+        border-width: 2px;
+    }
+    .stat-card.light { padding: 12px; margin-bottom: 12px; }
+    .profit-badge { font-size: 0.75rem; padding: 3px 10px; }
+    .urgency-badge { font-size: 0.7rem; padding: 2px 7px; }
+    .stock-progress { height: 6px; }
+}
+
+/* Extra small phones */
+@media (max-width: 360px) {
+    .stat-value { font-size: 1.2rem; }
+    .stat-icon { font-size: 1.45rem; }
+    .stat-card { padding: 12px; }
+    .product-image-lg {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+/* Touch-friendly adjustments */
+@media (hover: none) and (pointer: coarse) {
+    .stat-card:hover,
+    .low-stock-card:hover {
+        transform: none;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .stat-card,
+    .low-stock-card {
+        transition: none !important;
+    }
+    .stat-card:hover,
+    .low-stock-card:hover {
+        transform: none !important;
+    }
+}
