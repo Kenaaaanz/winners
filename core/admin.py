@@ -12,6 +12,7 @@ class ProfileInline(admin.StackedInline):
     can_delete = False
     verbose_name_plural = 'Profile'
     fk_name = 'user'
+    fields = ('role', 'can_make_sales', 'phone', 'address', 'profile_picture', 'date_of_birth')
 
 class CustomUserAdmin(UserAdmin):
     inlines = (ProfileInline,)

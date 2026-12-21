@@ -12,16 +12,15 @@ from . models import Profile
 
 # Define role hierarchy and permissions
 ROLE_PERMISSIONS = {
-    'ADMIN': ['POS', 'INVENTORY', 'ANALYTICS', 'CUSTOMERS', 'SALES', 'MPESA', 'SETTINGS'],
+    'ADMIN': ['INVENTORY', 'ANALYTICS', 'CUSTOMERS', 'SALES', 'MPESA', 'SETTINGS'],
     'MANAGER': ['INVENTORY', 'ANALYTICS', 'CUSTOMERS', 'SALES', 'MPESA', 'REPORTS', 'REPORTS_ANALYTICS'],
-    'STAFF': ['POS', 'CUSTOMERS', 'SALES'],
-    'CASHIER': ['POS', 'SALES'],
+    'STAFF': ['CUSTOMERS', 'SALES'],
+    'CASHIER': ['SALES'],
     'ANALYST': ['ANALYTICS', 'REPORTS', 'REPORTS_ANALYTICS'],
 }
 
 # App to permission mapping
 APP_PERMISSIONS = {
-    'pos': 'POS',
     'inventory': 'INVENTORY',
     'analytics': 'ANALYTICS',
     'core': ['CUSTOMERS', 'SALES'],  # Multiple permissions
@@ -34,7 +33,7 @@ def get_user_role(user):
     """Get user's role from Profile"""
     try:
         profile = Profile.objects.get(user=user)
-        return profile.role
+        return profile.role.upper()
     except Profile.DoesNotExist:
         return 'STAFF'  # Default role
 
@@ -53,6 +52,39 @@ def user_has_role(user, *roles):
     """Check if user has one of the specified roles"""
     user_role = get_user_role(user)
     return user_role in roles
+
+
+def user_can_make_sales(user):
+    """Return whether this user has been delegated POS sales access."""
+    return user.is_superuser or Profile.objects.filter(
+        user=user,
+        can_make_sales=True,
+    ).exists()
+
+
+def _is_ajax_or_json(request):
+    return (
+        request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        or request.content_type == 'application/json'
+    )
+
+
+def require_pos_access(view_func):
+    """Restrict POS endpoints to superusers and explicitly delegated users."""
+    @wraps(view_func)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not user_can_make_sales(request.user):
+            if _is_ajax_or_json(request):
+                return JsonResponse({
+                    'success': False,
+                    'error': 'You do not have permission to make sales on the POS.',
+                }, status=403)
+            return HttpResponseForbidden(
+                'You do not have permission to make sales on the POS.'
+            )
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
 def require_role(*allowed_roles):
@@ -122,8 +154,7 @@ class RoleRequiredMiddleware:
     def __call__(self, request):
         # Check app-level access control
         if request.user.is_authenticated:
-            # Skip role checking for superusers and staff (they have built-in Django permissions)
-            if request.user.is_superuser or request.user.is_staff:
+            if request.user.is_superuser:
                 response = self.get_response(request)
                 return response
             
@@ -134,6 +165,23 @@ class RoleRequiredMiddleware:
             if path_parts:
                 app_name = path_parts[0]
                 
+                if app_name == 'pos' and not user_can_make_sales(request.user):
+                    if _is_ajax_or_json(request):
+                        return JsonResponse({
+                            'success': False,
+                            'error': 'You do not have permission to make sales on the POS.',
+                        }, status=403)
+                    from django.contrib import messages
+                    messages.error(request, 'You do not have permission to make sales on the POS.')
+                    return redirect(reverse('dashboard'))
+
+                # Preserve the existing staff bypass for non-POS apps.
+                if request.user.is_staff:
+                    return self.get_response(request)
+
+                if app_name == 'pos':
+                    return self.get_response(request)
+
                 # Get required permission for this app
                 required_permission = APP_PERMISSIONS.get(app_name)
                 

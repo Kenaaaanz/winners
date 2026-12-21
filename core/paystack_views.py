@@ -18,7 +18,7 @@ from django.urls import reverse
 from .models import Sale, PaystackTransaction, Customer
 from .paystack_service import PaystackService
 from .email_service import send_sale_completion_emails
-from .payment_service import complete_paystack_sale
+from .payment_service import cancel_pending_sale, complete_paystack_sale
 
 logger = logging.getLogger('paystack')
 
@@ -28,12 +28,15 @@ def paystack_checkout(request, sale_id):
     """
     Initialize Paystack payment for a sale
     """
+    sale = None
     try:
         sale = get_object_or_404(Sale, id=sale_id)
+        if sale.cashier_id != request.user.id and not request.user.is_staff:
+            return HttpResponse('You do not have permission to pay for this sale.', status=403)
         
         # Check if sale is already paid
-        if sale.status == 'COMPLETED':
-            messages.warning(request, 'This sale has already been paid.')
+        if sale.status != 'PENDING':
+            messages.warning(request, 'This sale is not awaiting payment.')
             return redirect('pos_dashboard')
         
         # Get customer email
@@ -56,7 +59,8 @@ def paystack_checkout(request, sale_id):
             email=customer_email,
             amount=float(sale.total),
             reference=reference,
-            metadata=metadata
+            metadata=metadata,
+            callback_url=f"{settings.BASE_URL.rstrip('/')}{reverse('paystack:callback')}",
         )
         
         # Create PaystackTransaction record
@@ -88,6 +92,8 @@ def paystack_checkout(request, sale_id):
         
     except Exception as e:
         logger.error(f"Error initializing Paystack payment: {str(e)}")
+        if sale is not None:
+            cancel_pending_sale(sale)
         messages.error(request, f'Error initializing payment: {str(e)}')
         return redirect('pos_dashboard')
 
@@ -100,6 +106,11 @@ def paystack_verify(request, sale_id):
     """
     try:
         sale = get_object_or_404(Sale, id=sale_id)
+        if sale.cashier_id != request.user.id and not request.user.is_staff:
+            return JsonResponse({
+                'status': False,
+                'message': 'You do not have permission to verify this sale.',
+            }, status=403)
         
         if not sale.paystack_reference:
             return JsonResponse({
@@ -137,7 +148,11 @@ def paystack_verify(request, sale_id):
                 paystack_txn.authorization_code = auth.get('authorization_code', '')
                 paystack_txn.customer_code = auth.get('customer_code', '')
             paystack_txn.save()
-            complete_paystack_sale(sale, verification_response)
+            if not complete_paystack_sale(sale, verification_response):
+                return JsonResponse({
+                    'status': False,
+                    'message': 'Payment was verified, but this sale is already cancelled. Please contact support.',
+                }, status=409)
             
             logger.info(f"Payment verified successfully for sale {sale.invoice_number}")
             
@@ -155,6 +170,7 @@ def paystack_verify(request, sale_id):
             paystack_txn.status = 'FAILED'
             paystack_txn.payment_status = verification_response.get('status', 'unknown')
             paystack_txn.save()
+            cancel_pending_sale(sale)
             
             logger.warning(f"Payment verification failed for sale {sale.invoice_number}")
             
@@ -240,15 +256,8 @@ def paystack_webhook(request):
                 paystack_txn.payment_status = 'failed'
                 paystack_txn.gateway_response = event_data.get('data', {})
                 
-                # Release stock reservation on failed payment
                 if paystack_txn.sale:
-                    from .models import StockReservation
-                    try:
-                        reservation = StockReservation.objects.get(sale=paystack_txn.sale)
-                        reservation.release()
-                        logger.info(f"Stock reservation released for failed payment {reference}")
-                    except StockReservation.DoesNotExist:
-                        pass
+                    cancel_pending_sale(paystack_txn.sale)
                 
                 logger.warning(f"Webhook: Payment failed for {reference}")
             
@@ -270,8 +279,11 @@ def paystack_callback(request):
     if not reference:
         return redirect('shop:index')
 
+    pos_sale_id = None
     try:
         paystack_txn = get_object_or_404(PaystackTransaction, reference=reference)
+        if paystack_txn.sale and paystack_txn.sale.cashier_id:
+            pos_sale_id = paystack_txn.sale_id
         verification_response = PaystackService().verify_transaction(reference)
         paystack_txn.gateway_response = verification_response
         paystack_txn.verified_at = timezone.now()
@@ -282,11 +294,17 @@ def paystack_callback(request):
             paystack_txn.save()
             complete_paystack_sale(paystack_txn.sale, verification_response)
         else:
+            paystack_txn.status = 'FAILED'
+            paystack_txn.payment_status = verification_response.get('status', 'unknown')
             paystack_txn.save()
+            if paystack_txn.sale:
+                cancel_pending_sale(paystack_txn.sale)
             logger.warning('Paystack callback verification was not successful: %s', reference)
     except Exception:
         logger.exception('Paystack callback failed for reference %s', reference)
 
+    if pos_sale_id:
+        return redirect('receipt', sale_id=pos_sale_id)
     return redirect('shop:checkout_success')
 
 

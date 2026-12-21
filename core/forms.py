@@ -21,17 +21,18 @@ class UserRegistrationForm(UserCreationForm):
         
         if commit:
             user.save()
-            # Create profile
-            Profile.objects.create(
-                user=user,
-                phone=self.cleaned_data['phone']
-            )
+            try:
+                profile = user.profile
+            except Profile.DoesNotExist:
+                profile = Profile(user=user)
+            profile.phone = self.cleaned_data['phone']
+            profile.save()
         return user
 
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['phone', 'address', 'profile_picture', 'role', 'date_of_birth']
+        fields = ['phone', 'address', 'profile_picture', 'date_of_birth']
         widgets = {
             'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
             'address': forms.Textarea(attrs={'rows': 3}),

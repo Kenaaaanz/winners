@@ -7,15 +7,17 @@ Your Winners platform now has a comprehensive role-based access control system t
 
 | Role | Permissions | Access |
 |------|------------|--------|
-| **ADMIN** | All apps | Full access to all features |
+| **ADMIN** | Inventory, Analytics, Customers, Sales, M-Pesa, Settings | Full management access; POS sales are separately delegated |
 | **MANAGER** | Inventory, Analytics, Customers, Sales, M-Pesa, Reports | Management & analysis features |
-| **STAFF** | POS, Customers, Sales | Sales operations |
-| **CASHIER** | POS, Sales | POS operations only |
+| **STAFF** | Customers, Sales | Sales operations |
+| **CASHIER** | Sales | Sales operations |
 | **ANALYST** | Analytics, Reports | Reporting & analysis only |
+
+POS access is granted per user with the **Can make sales on POS** checkbox in the user's Profile section in Django admin. Superusers always retain POS access. Newly created accounts do not receive POS sales access by default; the migration preserves existing POS access for users whose existing role was ADMIN, STAFF, or CASHIER.
 
 ## App Access Mapping
 
-- **POS** → Requires: ADMIN, STAFF, or CASHIER
+- **POS** → Requires: superuser status or the **Can make sales on POS** profile setting
 - **INVENTORY** → Requires: ADMIN or MANAGER
 - **ANALYTICS** → Requires: ADMIN, MANAGER, or ANALYST
 - **CORE (Customers/Sales)** → Requires: ADMIN, MANAGER, STAFF, or CASHIER
@@ -42,10 +44,10 @@ Output will show:
 
 Role Permissions:
 ------------------------------------------------------------
-ADMIN           → POS, INVENTORY, ANALYTICS, CUSTOMERS, SALES, MPESA, SETTINGS
+ADMIN           → INVENTORY, ANALYTICS, CUSTOMERS, SALES, MPESA, SETTINGS
 MANAGER         → INVENTORY, ANALYTICS, CUSTOMERS, SALES, MPESA, REPORTS
-STAFF           → POS, CUSTOMERS, SALES
-CASHIER         → POS, SALES
+STAFF           → CUSTOMERS, SALES
+CASHIER         → SALES
 ANALYST         → ANALYTICS, REPORTS
 ```
 
@@ -54,10 +56,11 @@ ANALYST         → ANALYTICS, REPORTS
 You can assign roles to users via Django admin or programmatically:
 
 #### Via Django Admin:
-1. Go to `/admin/core/profile/`
-2. Edit a user's profile
+1. Go to `/admin/auth/user/`
+2. Edit a user and expand the **Profile** section
 3. Set their **Role** field to one of: ADMIN, MANAGER, STAFF, CASHIER, or ANALYST
-4. Save
+4. Enable **Can make sales on POS** if they should be allowed to use the POS and create sales
+5. Save
 
 #### Programmatically:
 ```python
@@ -67,12 +70,13 @@ from django.contrib.auth.models import User
 user = User.objects.get(username='john_doe')
 profile = Profile.objects.get(user=user)
 profile.role = 'CASHIER'  # or 'STAFF', 'MANAGER', 'ANALYST', 'ADMIN'
+profile.can_make_sales = True
 profile.save()
 ```
 
 ### 3. Default Role Assignment
 
-If a user doesn't have a profile or role assigned, they default to **STAFF** role. Update this in [core/permissions.py](core/permissions.py) line 82:
+If a user doesn't have a profile or role assigned, they default to **STAFF** role. POS sales access remains disabled until delegated by an administrator.
 
 ```python
 def get_user_role(user):
@@ -100,8 +104,8 @@ Individual views use the `@require_role()` decorator for granular control:
 def analytics_dashboard(request):
     ...
 
-# POS views - Staff and Cashier only
-@require_role('ADMIN', 'STAFF', 'CASHIER')
+# POS views - explicit superuser or per-user sales delegation
+@require_pos_access
 @login_required
 def pos_dashboard(request):
     ...
@@ -153,7 +157,7 @@ def new_report_view(request):
     ...
 
 # Multiple roles allowed
-@require_role('STAFF', 'CASHIER', 'ADMIN')  # Staff, cashiers, and admins
+@require_role('MANAGER', 'ADMIN')  # Managers and admins
 @login_required
 def inventory_check_view(request):
     ...
@@ -174,10 +178,8 @@ def inventory_check_view(request):
 - Product Create/Update
 - Purchase Orders
 
-### POS (Staff/Cashier only)
-- POS Dashboard
-- All cart operations
-- Sales processing
+### POS (Delegated users only)
+- POS Dashboard and sales processing are available to superusers and users enabled in the user's Profile section in Django admin.
 
 ## Creating New Roles
 
@@ -185,10 +187,10 @@ To add new roles, edit `ROLE_PERMISSIONS` in [core/permissions.py](core/permissi
 
 ```python
 ROLE_PERMISSIONS = {
-    'ADMIN': ['POS', 'INVENTORY', 'ANALYTICS', ...],
+    'ADMIN': ['INVENTORY', 'ANALYTICS', ...],
     'MANAGER': ['INVENTORY', 'ANALYTICS', ...],
-    'STAFF': ['POS', 'CUSTOMERS', 'SALES'],
-    'YOUR_NEW_ROLE': ['POS', 'ANALYTICS'],  # Add here
+    'STAFF': ['CUSTOMERS', 'SALES'],
+    'YOUR_NEW_ROLE': ['ANALYTICS'],  # Add here
     ...
 }
 ```

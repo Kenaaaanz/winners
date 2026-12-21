@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import User, Group
 from django.core.validators import MinValueValidator, RegexValidator
 from django.core.exceptions import ValidationError
@@ -10,11 +10,23 @@ from cloudinary.models import CloudinaryField
 
 
 class Profile(models.Model):
+    ROLE_CHOICES = [
+        ('ADMIN', 'Administrator'),
+        ('MANAGER', 'Manager'),
+        ('STAFF', 'Staff'),
+        ('CASHIER', 'Cashier'),
+        ('ANALYST', 'Analyst'),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     phone = models.CharField(max_length=15, blank=True)
     address = models.TextField(blank=True)
     profile_picture = CloudinaryField('image')
-    role = models.CharField(max_length=50, default='Staff')
+    role = models.CharField(max_length=50, choices=ROLE_CHOICES, default='STAFF')
+    can_make_sales = models.BooleanField(
+        default=False,
+        verbose_name='Can make sales on POS',
+    )
     date_of_birth = models.DateField(null=True, blank=True)
     hire_date = models.DateField(auto_now_add=True)
     
@@ -518,7 +530,13 @@ class StockReservation(models.Model):
     ]
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reservations')
-    sale = models.OneToOneField(Sale, on_delete=models.CASCADE, related_name='stock_reservation', null=True, blank=True)
+    sale = models.ForeignKey(
+        Sale,
+        on_delete=models.CASCADE,
+        related_name='stock_reservations',
+        null=True,
+        blank=True,
+    )
     quantity = models.IntegerField()
     status = models.CharField(max_length=10, choices=STATUSES, default='ACTIVE')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -543,9 +561,19 @@ class StockReservation(models.Model):
 
     def release(self):
         """Release reservation if payment failed or expired"""
-        self.status = 'RELEASED'
-        self.released_at = timezone.now()
-        self.save()
-        # Restore stock
-        self.product.quantity += self.quantity
-        self.product.save()
+        with transaction.atomic():
+            reservation = type(self).objects.select_for_update().get(pk=self.pk)
+            if reservation.status != 'ACTIVE':
+                return False
+
+            product = Product.objects.select_for_update().get(pk=reservation.product_id)
+            product.quantity += reservation.quantity
+            product.save(update_fields=['quantity'])
+
+            reservation.status = 'RELEASED'
+            reservation.released_at = timezone.now()
+            reservation.save(update_fields=['status', 'released_at'])
+
+            self.status = reservation.status
+            self.released_at = reservation.released_at
+            return True

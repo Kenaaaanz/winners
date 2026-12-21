@@ -220,6 +220,11 @@ class CustomerListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['search_query'] = self.request.GET.get('search', '')
         context['membership_types'] = Customer.MEMBERSHIP_TYPES
+        context['customer_stats'] = self.get_queryset().aggregate(
+            active_count=Count('pk', filter=Q(is_active=True)),
+            premium_count=Count('pk', filter=Q(membership_type__in=['GOLD', 'PLAT', 'VIP'])),
+            avg_spend=Avg('total_spent'),
+        )
         return context
 
 class CustomerDetailView(LoginRequiredMixin, DetailView):

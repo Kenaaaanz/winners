@@ -424,11 +424,8 @@
                 <form method="POST" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             {{ u_form.phone|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ u_form.role|as_crispy_field }}
                         </div>
                     </div>
                     <div class="mt-3">

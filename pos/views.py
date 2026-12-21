@@ -17,10 +17,9 @@ from core.forms import SaleForm
 # Mpesa gateway implementation lives in the top-level `core` package
 from core.mpesa_service import MpesaService as MpesaGateway
 from core.reports import generate_receipt_pdf
-from core.permissions import require_role
+from core.permissions import require_pos_access
 
-@require_role('ADMIN', 'STAFF', 'CASHIER')
-@login_required
+@require_pos_access
 def pos_dashboard(request):
     """Main POS interface"""
     products = Product.objects.filter(is_active=True).order_by('name')
@@ -195,7 +194,7 @@ def clear_cart(request):
     
     return JsonResponse({'success': True, 'cart_count': 0, 'subtotal': 0})
 
-@login_required
+@require_pos_access
 @csrf_exempt
 def process_sale(request):
     """Process the sale transaction"""
@@ -208,6 +207,33 @@ def process_sale(request):
                 cart = request.session.get('pos_cart', [])
                 if not cart:
                     return JsonResponse({'success': False, 'error': 'Cart is empty'})
+
+                payment_method = data.get('payment_method', 'CASH')
+                if payment_method == 'MPESA' and not data.get('mpesa_phone'):
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'A phone number is required for M-Pesa payment.',
+                    })
+
+                products = {}
+                requested_quantities = {}
+                for item in cart:
+                    product_id = int(item['product_id'])
+                    requested_quantities[product_id] = (
+                        requested_quantities.get(product_id, 0) + int(item['quantity'])
+                    )
+
+                for product_id, quantity in requested_quantities.items():
+                    product = Product.objects.select_for_update().get(
+                        id=product_id,
+                        is_active=True,
+                    )
+                    if quantity <= 0 or product.quantity < quantity:
+                        return JsonResponse({
+                            'success': False,
+                            'error': f'Insufficient stock for {product.name}',
+                        })
+                    products[product_id] = product
                 
                 # Calculate totals - convert all to Decimal
                 subtotal = Decimal(str(sum(item['total_price'] for item in cart)))
@@ -226,8 +252,8 @@ def process_sale(request):
                     tax_amount=tax_amount,
                     tax_rate=tax_rate,
                     total=total,
-                    payment_method=data.get('payment_method', 'CASH'),
-                    status='PENDING' if data.get('payment_method') in ('MPESA', 'PAYSTACK') else 'COMPLETED',
+                    payment_method=payment_method,
+                    status='PENDING' if payment_method in ('MPESA', 'PAYSTACK') else 'COMPLETED',
                     notes=data.get('notes', ''),
                     amount_paid=Decimal(str(data.get('amount_paid', total))),
                     change_given=Decimal(str(data.get('change_given', 0)))
@@ -235,16 +261,7 @@ def process_sale(request):
                 
                 # Add sale items and update stock
                 for item in cart:
-                    product = Product.objects.get(id=item['product_id'])
-                    
-                    # Check stock again
-                    if product.quantity < item['quantity']:
-                        sale.status = 'CANCELLED'
-                        sale.save()
-                        return JsonResponse({
-                            'success': False,
-                            'error': f'Insufficient stock for {product.name}'
-                        })
+                    product = products[int(item['product_id'])]
                     
                     # Create sale item
                     SaleItem.objects.create(
@@ -276,7 +293,7 @@ def process_sale(request):
                     )
                 
                 # Process M-Pesa payment if selected
-                if data.get('payment_method') == 'MPESA' and data.get('mpesa_phone'):
+                if payment_method == 'MPESA':
                     mpesa = MpesaGateway()
                     result = mpesa.stk_push(
                         phone_number=data['mpesa_phone'],
@@ -299,8 +316,8 @@ def process_sale(request):
                             'message': 'M-Pesa payment initiated. Check your phone.'
                         })
                     else:
-                        sale.status = 'CANCELLED'
-                        sale.save()
+                        from core.payment_service import cancel_pending_sale
+                        cancel_pending_sale(sale)
                         return JsonResponse({
                             'success': False,
                             'error': 'M-Pesa payment failed. Please try another method.'
@@ -391,6 +408,20 @@ def sale_list(request):
 def sale_detail(request, pk):
     """View sale details"""
     sale = get_object_or_404(Sale, pk=pk)
+
+    if request.method == 'POST':
+        if sale.cashier_id != request.user.id and not request.user.is_staff:
+            return JsonResponse({
+                'success': False,
+                'error': 'You do not have permission to update this sale.',
+            }, status=403)
+        if request.POST.get('action') == 'cancel' and sale.status == 'PENDING':
+            from core.payment_service import cancel_pending_sale
+            return JsonResponse({'success': cancel_pending_sale(sale)})
+        return JsonResponse({
+            'success': False,
+            'error': 'Only pending sales can be cancelled.',
+        }, status=400)
     
     context = {
         'sale': sale,
@@ -533,7 +564,6 @@ def create_customer(request):
     
     return JsonResponse({'success': False, 'error': 'Invalid request'})
 
-@login_required
 @csrf_exempt
 def mpesa_callback(request):
     """Handle M-Pesa callback"""
@@ -568,10 +598,9 @@ def mpesa_callback(request):
                         mpesa_transaction_id=checkout_request_id,
                         status='PENDING'
                     )
-                    sale.status = 'COMPLETED'
-                    sale.mpesa_receipt = mpesa_receipt
-                    sale.mpesa_phone = phone
-                    sale.save()
+                    from core.payment_service import complete_mpesa_sale
+                    if not complete_mpesa_sale(sale, mpesa_receipt, phone):
+                        return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Success'})
                     
                     # Send notification
                     Notification.objects.create(
@@ -588,9 +617,12 @@ def mpesa_callback(request):
             else:
                 # Payment failed
                 try:
-                    sale = Sale.objects.get(mpesa_transaction_id=checkout_request_id)
-                    sale.status = 'CANCELLED'
-                    sale.save()
+                    sale = Sale.objects.get(
+                        mpesa_transaction_id=checkout_request_id,
+                        status='PENDING',
+                    )
+                    from core.payment_service import cancel_pending_sale
+                    cancel_pending_sale(sale)
                     
                     Notification.objects.create(
                         user=sale.cashier,
