@@ -62,7 +62,10 @@ def filter_by_active(queryset, is_active=True):
 def filter_by_low_stock(queryset, is_low=True):
     """Filter products by low stock status"""
     if is_low:
-        return [item for item in queryset if getattr(item, 'is_low_stock', False)]
+        return [
+            item for item in queryset
+            if getattr(item, 'is_low_stock', False)
+        ]
     return [item for item in queryset]
 
 @register.filter

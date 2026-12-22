@@ -136,7 +136,7 @@ class Product(models.Model):
     
     @property
     def is_low_stock(self):
-        return self.quantity <= self.low_stock_threshold
+        return 0 < self.quantity <= self.low_stock_threshold
     
     @property
     def needs_reorder(self):

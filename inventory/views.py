@@ -56,14 +56,23 @@ def product_list(request):
     # Filter by stock status
     stock_status = request.GET.get('stock_status')
     if stock_status == 'low':
-        products = products.filter(quantity__lte=F('low_stock_threshold'))
+        products = products.filter(quantity__gt=0, quantity__lte=F('low_stock_threshold'))
     elif stock_status == 'out':
         products = products.filter(quantity=0)
     elif stock_status == 'in':
         products = products.filter(quantity__gt=0)
+
+    # Aggregate the filtered result set, never the single current page.
+    active_count = products.filter(is_active=True).count()
+    inactive_count = products.filter(is_active=False).count()
+    low_stock_count = products.filter(
+        quantity__gt=0,
+        quantity__lte=F('low_stock_threshold')
+    ).count()
+    total_value = sum(product.total_value for product in products)
     
     # Pagination
-    paginator = Paginator(products, 50)
+    paginator = Paginator(products, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -80,6 +89,14 @@ def product_list(request):
         'stock_status': stock_status,
         'category_id': int(category) if category else None,
         'brand_id': int(brand) if brand else None,
+        'active_count': active_count,
+        'inactive_count': inactive_count,
+        'low_stock_count': low_stock_count,
+        'total_inventory_value': total_value,
+        'low_stock_products': products.filter(
+            quantity__gt=0,
+            quantity__lte=F('low_stock_threshold')
+        ).order_by('quantity', 'name'),
     }
     
     return render(request, 'inventory/product_list.html', context)
