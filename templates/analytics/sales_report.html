@@ -792,10 +792,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(dailyCtx, {
             type: 'line',
             data: {
-                labels: {{ daily_sales|map:'day'|date:"M d"|safe }},
+                labels: {{ daily_chart_labels|jsonify }},
                 datasets: [{
                     label: 'Daily Revenue (KES)',
-                    data: {{ daily_sales|map:'daily_total'|safe }},
+                    data: {{ daily_chart_revenue|jsonify }},
                     borderColor: '#8b1a2b',
                     backgroundColor: revenueGradient,
                     borderWidth: 2.5,
@@ -809,7 +809,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     yAxisID: 'y'
                 }, {
                     label: 'Transaction Count',
-                    data: {{ daily_sales|map:'daily_count'|safe }},
+                    data: {{ daily_chart_counts|jsonify }},
                     borderColor: '#2f7a4e',
                     backgroundColor: countGradient,
                     borderWidth: 2.5,
@@ -916,9 +916,9 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(paymentCtx, {
             type: 'doughnut',
             data: {
-                labels: {{ payment_breakdown|map:'payment_method'|safe }},
+                labels: {{ payment_chart_labels|jsonify }},
                 datasets: [{
-                    data: {{ payment_breakdown|map:'total'|safe }},
+                    data: {{ payment_chart_values|jsonify }},
                     backgroundColor: [
                         '#8b1a2b',   // burgundy
                         '#d4af37',   // gold

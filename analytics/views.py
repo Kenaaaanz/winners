@@ -228,22 +228,23 @@ def sales_report(request):
     )
     
     # Daily breakdown
-    daily_sales = sales.annotate(
+    daily_sales = list(sales.annotate(
         day=TruncDay('created_at')
     ).values('day').annotate(
         daily_total=Sum('total'),
         daily_count=Count('id')
-    ).order_by('day')
+    ).order_by('day'))
     
     # Payment method breakdown
-    payment_breakdown = sales.values('payment_method').annotate(
+    payment_breakdown = list(sales.values('payment_method').annotate(
         total=Sum('total'),
         count=Count('id')
-    ).order_by('-total')
+    ).order_by('-total'))
     
     # Top selling products
     top_products = SaleItem.objects.filter(
-        sale__created_at__date__range=[start_date, end_date]
+        sale__created_at__date__range=[start_date, end_date],
+        sale__status='COMPLETED'
     ).values(
         'product__name', 'product__sku'
     ).annotate(
@@ -257,7 +258,12 @@ def sales_report(request):
         'sales': sales,
         'summary': summary,
         'daily_sales': daily_sales,
+        'daily_chart_labels': [row['day'].strftime('%b %d') for row in daily_sales],
+        'daily_chart_revenue': [float(row['daily_total'] or 0) for row in daily_sales],
+        'daily_chart_counts': [row['daily_count'] for row in daily_sales],
         'payment_breakdown': payment_breakdown,
+        'payment_chart_labels': [row['payment_method'] for row in payment_breakdown],
+        'payment_chart_values': [float(row['total'] or 0) for row in payment_breakdown],
         'top_products': top_products,
         'start_date': start_date,
         'end_date': end_date,
@@ -451,12 +457,51 @@ def financial_report(request):
     net_profit = gross_profit - total_expenses
     
     # Expense breakdown
-    expense_breakdown = expenses.values('category').annotate(
+    expense_breakdown = list(expenses.values('category').annotate(
         total=Sum('amount')
-    ).order_by('-total')
+    ).order_by('-total'))
+    for expense in expense_breakdown:
+        expense['percentage'] = (
+            expense['total'] / total_expenses * 100 if total_expenses else 0
+        )
     
     # Profit margin
     profit_margin = (net_profit / total_revenue * 100) if total_revenue > 0 else 0
+    gross_profit_margin = (gross_profit / total_revenue * 100) if total_revenue > 0 else 0
+    expense_ratio = (total_expenses / total_revenue * 100) if total_revenue > 0 else 0
+
+    weekly_revenue = {
+        row['week'].date() if isinstance(row['week'], datetime) else row['week']: row['revenue'] or 0
+        for row in sales.annotate(week=TruncWeek('created_at')).values('week').annotate(
+            revenue=Sum('total')
+        )
+    }
+    weekly_cogs = {
+        row['week'].date() if isinstance(row['week'], datetime) else row['week']: row['total'] or 0
+        for row in SaleItem.objects.filter(
+            sale__created_at__date__range=[start_date, end_date],
+            sale__status='COMPLETED'
+        ).annotate(week=TruncWeek('sale__created_at')).values('week').annotate(
+            total=Sum(ExpressionWrapper(F('quantity') * F('cost_price'), output_field=DecimalField()))
+        )
+    }
+    weekly_expenses = {
+        row['week'].date() if isinstance(row['week'], datetime) else row['week']: row['total'] or 0
+        for row in expenses.annotate(week=TruncWeek('date')).values('week').annotate(
+            total=Sum('amount')
+        )
+    }
+    trend_weeks = sorted(set(weekly_revenue) | set(weekly_cogs) | set(weekly_expenses))
+    trend_labels = [week.strftime('%b %d') for week in trend_weeks]
+    trend_revenue = [float(weekly_revenue.get(week, 0)) for week in trend_weeks]
+    trend_net_profit = [
+        float(
+            weekly_revenue.get(week, 0)
+            - weekly_cogs.get(week, 0)
+            - weekly_expenses.get(week, 0)
+        )
+        for week in trend_weeks
+    ]
     
     context = {
         'form': form,
@@ -470,6 +515,11 @@ def financial_report(request):
         'net_profit': net_profit,
         'expense_breakdown': expense_breakdown,
         'profit_margin': profit_margin,
+        'gross_profit_margin': gross_profit_margin,
+        'expense_ratio': expense_ratio,
+        'trend_labels': trend_labels,
+        'trend_revenue': trend_revenue,
+        'trend_net_profit': trend_net_profit,
         'sales_count': sales.count(),
         'expenses_count': expenses.count(),
     }
@@ -480,67 +530,122 @@ def financial_report(request):
 @login_required
 def inventory_report(request):
     """Inventory analysis report"""
-    # Inventory valuation
-    total_valuation = sum(p.total_value for p in Product.objects.filter(is_active=True))
-    total_sales_value = sum(p.total_sales_value for p in Product.objects.filter(is_active=True))
-    
-    # Stock status
-    low_stock = Product.objects.filter(
-        quantity__lte=F('low_stock_threshold'),
-        is_active=True
-    )
-    out_of_stock = Product.objects.filter(quantity=0, is_active=True)
-    healthy_stock = Product.objects.filter(
-        quantity__gt=F('low_stock_threshold'),
-        is_active=True
-    )
-    
-    # Expiring soon (within 30 days)
-    thirty_days_from_now = timezone.now().date() + timedelta(days=30)
-    expiring_soon = Product.objects.filter(
-        expiry_date__lte=thirty_days_from_now,
-        expiry_date__gte=timezone.now().date(),
-        is_active=True
-    )
-    
-    # Slow moving items (no sales in last 90 days)
+    today = timezone.localdate()
     ninety_days_ago = timezone.now() - timedelta(days=90)
-    slow_moving = Product.objects.annotate(
-        last_sale_date=Max('saleitem__sale__created_at')
-    ).filter(
-        last_sale_date__lt=ninety_days_ago,
-        is_active=True
-    ) | Product.objects.annotate(
-        last_sale_date=Max('saleitem__sale__created_at')
-    ).filter(
-        last_sale_date__isnull=True,
-        is_active=True
-    )
-    
-    # Fast moving items (high turnover)
-    fast_moving = Product.objects.annotate(
-        turnover_rate=ExpressionWrapper(
-            Sum('saleitem__quantity') / F('quantity'),
-            output_field=DecimalField()
+    thirty_days_from_now = today + timedelta(days=30)
+    products = list(Product.objects.filter(is_active=True).select_related('category').annotate(
+        last_sale_date=Max(
+            'saleitem__sale__created_at',
+            filter=Q(saleitem__sale__status='COMPLETED')
+        ),
+        total_sold=Sum(
+            'saleitem__quantity',
+            filter=Q(saleitem__sale__status='COMPLETED')
+        ),
+    ))
+
+    total_valuation = sum((product.total_value for product in products), Decimal('0'))
+    total_sales_value = sum((product.total_sales_value for product in products), Decimal('0'))
+    total_units = sum(product.quantity for product in products)
+    total_products = len(products)
+    low_stock = [product for product in products if product.is_low_stock]
+    out_of_stock = [product for product in products if product.quantity == 0]
+    healthy_stock = [
+        product for product in products
+        if product.quantity > product.low_stock_threshold
+    ]
+    overstock = [
+        product for product in products
+        if product.quantity > product.reorder_quantity and not product.is_low_stock
+    ]
+
+    category_analysis = {}
+    for product in products:
+        category_name = product.category.name if product.category else 'Uncategorized'
+        category = category_analysis.setdefault(category_name, {
+            'product_count': 0,
+            'total_quantity': 0,
+            'total_value': Decimal('0'),
+            'total_sales_value': Decimal('0'),
+        })
+        category['product_count'] += 1
+        category['total_quantity'] += product.quantity
+        category['total_value'] += product.total_value
+        category['total_sales_value'] += product.total_sales_value
+
+    abc_summary = {
+        label: {
+            'count': 0,
+            'total_value': Decimal('0'),
+            'percentage_of_products': 0,
+            'percentage_of_value': 0,
+        }
+        for label in ('A', 'B', 'C')
+    }
+    cumulative_value = Decimal('0')
+    for product in sorted(products, key=lambda item: item.total_value, reverse=True):
+        cumulative_value += product.total_value
+        cumulative_percentage = (
+            cumulative_value / total_valuation * 100 if total_valuation else 0
         )
-    ).filter(
-        turnover_rate__gt=1,
-        is_active=True
-    ).order_by('-turnover_rate')[:20]
+        classification = 'A' if cumulative_percentage <= 80 else (
+            'B' if cumulative_percentage <= 95 else 'C'
+        )
+        abc_summary[classification]['count'] += 1
+        abc_summary[classification]['total_value'] += product.total_value
+    for summary in abc_summary.values():
+        summary['percentage_of_products'] = (
+            summary['count'] / total_products * 100 if total_products else 0
+        )
+        summary['percentage_of_value'] = (
+            summary['total_value'] / total_valuation * 100 if total_valuation else 0
+        )
+
+    expiring_soon = [
+        product for product in products
+        if product.expiry_date and today <= product.expiry_date <= thirty_days_from_now
+    ]
+    total_expiring_soon_value = Decimal('0')
+    for product in expiring_soon:
+        product.days_until_expiry = (product.expiry_date - today).days
+        product.stock_value = product.total_value
+        total_expiring_soon_value += product.total_value
+
+    slow_moving = []
+    fast_moving = []
+    for product in products:
+        product.stock_value = product.total_value
+        product.turnover_rate = (
+            (product.total_sold or 0) / product.quantity if product.quantity > 0 else 0
+        )
+        if product.last_sale_date is None or product.last_sale_date < ninety_days_ago:
+            slow_moving.append(product)
+        if product.turnover_rate > 1:
+            fast_moving.append(product)
+    slow_moving.sort(
+        key=lambda product: (product.last_sale_date is not None, product.last_sale_date)
+    )
+    fast_moving.sort(key=lambda product: product.turnover_rate, reverse=True)
     
     context = {
         'total_valuation': total_valuation,
         'total_sales_value': total_sales_value,
-        'low_stock_count': low_stock.count(),
-        'out_of_stock_count': out_of_stock.count(),
-        'healthy_stock_count': healthy_stock.count(),
-        'expiring_soon_count': expiring_soon.count(),
-        'slow_moving_count': slow_moving.count(),
+        'total_units': total_units,
+        'total_products': total_products,
+        'low_stock_count': len(low_stock),
+        'out_of_stock_count': len(out_of_stock),
+        'healthy_stock_count': len(healthy_stock),
+        'overstock_count': len(overstock),
+        'expiring_soon_count': len(expiring_soon),
+        'total_expiring_soon_value': total_expiring_soon_value,
+        'slow_moving_count': len(slow_moving),
         'low_stock_products': low_stock,
         'out_of_stock_products': out_of_stock,
         'expiring_soon_products': expiring_soon,
         'slow_moving_products': slow_moving[:20],
-        'fast_moving_products': fast_moving,
+        'fast_moving_products': fast_moving[:20],
+        'category_analysis': category_analysis,
+        'abc_summary': abc_summary,
     }
     
     return render(request, 'analytics/inventory_report.html', context)

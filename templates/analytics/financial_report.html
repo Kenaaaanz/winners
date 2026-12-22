@@ -1023,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ============================================================
-    // Profit Trend Line — mock data preserved from original
+    // Profit trend for the selected report period
     // ============================================================
     const profitCanvas = document.getElementById('profitTrendChart');
     if (profitCanvas) {
@@ -1040,10 +1040,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(profitCtx, {
             type: 'line',
             data: {
-                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                labels: {{ trend_labels|jsonify }},
                 datasets: [{
                     label: 'Revenue',
-                    data: [15000, 18000, 22000, 25000],
+                    data: {{ trend_revenue|jsonify }},
                     borderColor: '#8b1a2b',
                     backgroundColor: revenueGradient,
                     borderWidth: 2.5,
@@ -1056,7 +1056,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pointHoverRadius: 6
                 }, {
                     label: 'Net Profit',
-                    data: [3000, 4000, 5500, 6000],
+                    data: {{ trend_net_profit|jsonify }},
                     borderColor: '#2f7a4e',
                     backgroundColor: profitGradient,
                     borderWidth: 2.5,

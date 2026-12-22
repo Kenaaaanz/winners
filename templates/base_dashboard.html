@@ -342,7 +342,7 @@
     }
 
     /* Main Content Area */
-    .main-content {
+    .dashboard-content {
         padding: 2rem;
         background-color: var(--pearl-100);
         width: 100%;
@@ -510,7 +510,7 @@
 
     /* Responsive — all screens */
     @media (max-width: 1200px) {
-        .main-content { padding: 1.75rem; }
+        .dashboard-content { padding: 1.75rem; }
     }
 
     @media (max-width: 992px) {
@@ -518,13 +518,13 @@
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         }
 
-        .main-content {
+        .dashboard-content {
             padding: 1.5rem;
         }
     }
 
     @media (max-width: 768px) {
-        .main-content {
+        .dashboard-content {
             padding: 1rem;
         }
 
@@ -574,7 +574,7 @@
     }
 
     @media (max-width: 576px) {
-        .main-content {
+        .dashboard-content {
             padding: 0.75rem;
         }
 
@@ -631,7 +631,7 @@
     }
 
     @media (max-width: 360px) {
-        .main-content {
+        .dashboard-content {
             padding: 0.5rem;
         }
 
@@ -674,7 +674,7 @@
 {% block content %}
 <!-- Main Dashboard Wrapper -->
 <div class="dashboard-wrapper" id="dashboardWrapper">
-    <main class="main-content">
+    <main class="dashboard-content">
         <!-- Page Header -->
         <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center mb-4">
             <h1 class="h2">{% block page_title %}Dashboard{% endblock %}</h1>
