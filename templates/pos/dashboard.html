@@ -8,7 +8,6 @@
 {{ block.super }}
 <style>
     :root {
-        /* Winnas Brand Palette */
         --burgundy-50: #fdf2f4;
         --burgundy-100: #fce7eb;
         --burgundy-200: #f9c6d0;
@@ -44,7 +43,6 @@
         --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
         --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
 
-        /* POS aliases */
         --pos-primary: #8b1a2b;
         --pos-secondary: #d4af37;
         --pos-danger: #a5233a;
@@ -55,7 +53,6 @@
 
     /* ============================================================
        LAYOUT SHELL
-       The POS fills the content area. Products left, terminal right.
        ============================================================ */
     .pos-dashboard {
         display: grid;
@@ -66,7 +63,6 @@
         align-items: stretch;
     }
 
-    /* Products panel (left) */
     .products-panel {
         background: var(--pearl-50);
         border: 1px solid rgba(212, 175, 55, 0.25);
@@ -89,10 +85,7 @@
         flex-shrink: 0;
     }
 
-    .search-container {
-        flex: 1;
-        max-width: 460px;
-    }
+    .search-container { flex: 1; max-width: 460px; }
 
     .search-input {
         border-radius: 10px;
@@ -103,18 +96,13 @@
         font-size: 0.875rem;
         transition: all 0.2s ease;
     }
-
     .search-input:focus {
         border-color: var(--gold-400);
         box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18);
         background: var(--pearl-50);
         outline: none;
     }
-
-    .search-icon {
-        left: 1rem;
-        color: var(--ink-500);
-    }
+    .search-icon { left: 1rem; color: var(--ink-500); }
 
     .category-tabs {
         display: flex;
@@ -140,13 +128,11 @@
         cursor: pointer;
         transition: all 0.2s ease;
     }
-
     .category-tab:hover {
         background: var(--gold-100);
         color: var(--ink-900);
         border-color: var(--gold-400);
     }
-
     .category-tab.active {
         background: var(--burgundy-gradient);
         border-color: var(--burgundy-600);
@@ -155,12 +141,13 @@
     }
 
     /* ============================================================
-       PRODUCTS GRID — bigger, image-forward tiles
+       PRODUCTS GRID — fixed tile layout + full square images
        ============================================================ */
     .products-grid {
         flex: 1;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        grid-auto-rows: min-content;
         gap: 1rem;
         padding: 1.25rem;
         overflow-y: auto;
@@ -171,47 +158,47 @@
         background: var(--pearl-50);
         border: 1px solid rgba(212, 175, 55, 0.28);
         border-radius: 12px;
-        padding: 0.75rem;
+        padding: 0.65rem;
         cursor: pointer;
         transition: all 0.2s ease;
         display: flex;
         flex-direction: column;
         position: relative;
         overflow: hidden;
+        height: 100%;
     }
-
     .product-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 10px 25px rgba(139, 26, 43, 0.15);
         border-color: var(--burgundy-500);
     }
 
-    .product-image-container {
+    /* Square image container — critical fix: use a wrapper with
+       aspect-ratio so the image cannot be squashed by the card. */
+    .product-image-wrap {
         width: 100%;
         aspect-ratio: 1 / 1;
-        flex: 0 0 auto;
-        overflow: hidden;
         border-radius: 8px;
-        margin-bottom: 0.65rem;
+        overflow: hidden;
         background: var(--pearl-100);
-    }
-
-    .product-image {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-    }
-
-    .product-image-placeholder {
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(135deg, var(--pearl-200), var(--pearl-100));
+        margin-bottom: 0.65rem;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
+    }
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .product-image-placeholder {
         color: var(--ink-500);
         font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .product-name {
@@ -226,7 +213,6 @@
         overflow: hidden;
         min-height: 2.3em;
     }
-
     .product-sku {
         font-size: 0.72rem;
         color: var(--ink-500);
@@ -241,14 +227,12 @@
         align-items: center;
         gap: 0.5rem;
     }
-
     .product-price {
         font-family: 'Playfair Display', Georgia, serif;
         font-size: 1rem;
         font-weight: 700;
         color: var(--burgundy-600);
     }
-
     .stock-badge {
         font-size: 0.7rem;
         padding: 0.2rem 0.55rem;
@@ -256,16 +240,8 @@
         font-weight: 600;
         letter-spacing: 0.02em;
     }
-
-    .stock-low {
-        background: var(--gold-100);
-        color: var(--gold-600);
-    }
-
-    .stock-ok {
-        background: #e6f4ea;
-        color: var(--success-color);
-    }
+    .stock-low { background: var(--gold-100); color: var(--gold-600); }
+    .stock-ok { background: #e6f4ea; color: var(--success-color); }
 
     .discount-badge {
         position: absolute;
@@ -278,6 +254,70 @@
         font-size: 0.7rem;
         font-weight: 600;
         z-index: 1;
+    }
+
+    /* ============================================================
+       PAGINATION BAR (bottom of products panel)
+       ============================================================ */
+    .products-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        background: var(--pearl-100);
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        flex-shrink: 0;
+        flex-wrap: wrap;
+    }
+    .pagination-info {
+        font-size: 0.78rem;
+        color: var(--ink-600);
+        letter-spacing: 0.02em;
+    }
+    .pagination-info strong { color: var(--ink-900); }
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 0.55rem;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        background: var(--pearl-50);
+        color: var(--ink-800);
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .page-btn:hover:not(:disabled) {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--burgundy-700);
+    }
+    .page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .page-btn.active {
+        background: var(--burgundy-gradient);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
+    }
+    .page-btn.nav {
+        padding: 0 0.75rem;
+    }
+    .page-dots {
+        color: var(--ink-500);
+        padding: 0 0.15rem;
+        font-size: 0.8rem;
     }
 
     /* ============================================================
@@ -305,7 +345,6 @@
         gap: 0.75rem;
         flex-shrink: 0;
     }
-
     .cart-title {
         font-family: 'Playfair Display', Georgia, serif;
         font-size: 1.15rem;
@@ -317,7 +356,6 @@
         color: var(--gold-200);
     }
     .cart-title i { color: var(--gold-400); }
-
     .cart-count {
         background: var(--gold-gradient);
         color: var(--ink-900);
@@ -328,7 +366,6 @@
         min-width: 34px;
         text-align: center;
     }
-
     .cart-panel .btn-outline-light {
         border-color: rgba(250, 240, 212, 0.5);
         color: var(--gold-100);
@@ -346,16 +383,12 @@
         overflow-x: hidden;
         min-height: 0;
     }
-
     .cart-scrollable::-webkit-scrollbar { width: 6px; }
     .cart-scrollable::-webkit-scrollbar-track { background: var(--pearl-200); border-radius: 10px; }
     .cart-scrollable::-webkit-scrollbar-thumb { background: var(--gold-400); border-radius: 10px; }
     .cart-scrollable::-webkit-scrollbar-thumb:hover { background: var(--gold-500); }
 
-    .cart-items {
-        padding: 1rem;
-        min-height: 160px;
-    }
+    .cart-items { padding: 1rem; min-height: 160px; }
 
     .cart-item {
         background: var(--pearl-50);
@@ -366,12 +399,10 @@
         transition: all 0.2s ease;
         animation: slideIn 0.3s ease-out;
     }
-
     .cart-item:hover {
         border-color: var(--burgundy-500);
         box-shadow: 0 4px 12px rgba(139, 26, 43, 0.1);
     }
-
     .cart-item-header {
         display: flex;
         justify-content: space-between;
@@ -379,21 +410,18 @@
         margin-bottom: 0.5rem;
         gap: 0.5rem;
     }
-
     .cart-item-name {
         font-size: 0.875rem;
         font-weight: 600;
         color: var(--ink-900);
         margin: 0;
     }
-
     .cart-item-price {
         font-size: 0.85rem;
         color: var(--burgundy-600);
         font-weight: 600;
         white-space: nowrap;
     }
-
     .cart-item-controls {
         display: flex;
         align-items: center;
@@ -401,13 +429,7 @@
         gap: 0.5rem;
         flex-wrap: wrap;
     }
-
-    .quantity-control {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-    }
-
+    .quantity-control { display: flex; align-items: center; gap: 0.4rem; }
     .qty-btn {
         width: 30px;
         height: 30px;
@@ -422,13 +444,11 @@
         transition: all 0.2s ease;
         font-size: 0.8rem;
     }
-
     .qty-btn:hover {
         background: var(--gold-100);
         border-color: var(--gold-400);
         color: var(--burgundy-700);
     }
-
     .qty-input {
         width: 44px;
         text-align: center;
@@ -444,13 +464,7 @@
         border-color: var(--gold-400);
         box-shadow: 0 0 0 0.18rem rgba(212, 175, 55, 0.18);
     }
-
-    .cart-item-total {
-        font-size: 0.875rem;
-        font-weight: 700;
-        color: var(--ink-900);
-    }
-
+    .cart-item-total { font-size: 0.875rem; font-weight: 700; color: var(--ink-900); }
     .remove-btn {
         color: var(--danger-color);
         background: none;
@@ -470,7 +484,6 @@
         border-top: 1px solid rgba(212, 175, 55, 0.22);
         flex-shrink: 0;
     }
-
     .quick-btn {
         flex: 1;
         padding: 0.65rem 0.5rem;
@@ -487,7 +500,6 @@
         justify-content: center;
         gap: 0.4rem;
     }
-
     .quick-btn:hover {
         border-color: var(--burgundy-500);
         color: var(--burgundy-600);
@@ -501,7 +513,6 @@
         border-top: 1px solid rgba(212, 175, 55, 0.22);
         flex-shrink: 0;
     }
-
     .summary-row {
         display: flex;
         justify-content: space-between;
@@ -510,7 +521,6 @@
         font-size: 0.875rem;
         color: var(--ink-600);
     }
-
     .summary-row.total {
         font-family: 'Playfair Display', Georgia, serif;
         font-size: 1.35rem;
@@ -527,10 +537,8 @@
         border-top: 1px solid rgba(212, 175, 55, 0.22);
         flex-shrink: 0;
     }
-
     .payment-field { margin-bottom: 1rem; }
     .payment-field:last-child { margin-bottom: 0; }
-
     .payment-field label {
         display: block;
         font-size: 0.82rem;
@@ -539,7 +547,6 @@
         margin-bottom: 0.375rem;
         letter-spacing: 0.01em;
     }
-
     .payment-select,
     .payment-input {
         width: 100%;
@@ -551,7 +558,6 @@
         background: var(--pearl-50);
         color: var(--ink-900);
     }
-
     .payment-select:focus,
     .payment-input:focus {
         border-color: var(--gold-400);
@@ -564,7 +570,6 @@
         grid-template-columns: 1fr 1fr;
         gap: 0.6rem;
     }
-
     .payment-method-btn {
         padding: 0.8rem 0.5rem;
         border: 2px solid rgba(212, 175, 55, 0.3);
@@ -580,15 +585,12 @@
         justify-content: center;
         gap: 0.4rem;
     }
-
     .payment-method-btn i { font-size: 1.05rem; }
-
     .payment-method-btn:hover {
         border-color: var(--burgundy-500);
         color: var(--burgundy-600);
         background: var(--burgundy-50);
     }
-
     .payment-method-btn.active {
         background: var(--burgundy-gradient);
         border-color: var(--burgundy-600);
@@ -605,7 +607,6 @@
         gap: 0.75rem;
         flex-shrink: 0;
     }
-
     .btn-primary-action {
         background: var(--burgundy-gradient);
         color: var(--gold-100);
@@ -622,7 +623,6 @@
         gap: 0.5rem;
         letter-spacing: 0.01em;
     }
-
     .btn-primary-action:hover {
         transform: translateY(-2px);
         box-shadow: 0 10px 24px rgba(139, 26, 43, 0.32);
@@ -645,7 +645,6 @@
         justify-content: center;
         gap: 0.5rem;
     }
-
     .btn-secondary-action:hover {
         border-color: var(--gold-400);
         background: var(--gold-100);
@@ -667,10 +666,7 @@
         margin-bottom: 0.85rem;
         opacity: 0.8;
     }
-    .empty-text {
-        color: var(--ink-600);
-        font-size: 0.875rem;
-    }
+    .empty-text { color: var(--ink-600); font-size: 0.875rem; }
 
     /* ============================================================
        FLOATING CART BUTTON
@@ -695,13 +691,11 @@
         box-shadow: 0 8px 22px rgba(139, 26, 43, 0.35);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
     .pos-cart-fab:hover {
         transform: translateY(-2px);
         box-shadow: 0 12px 28px rgba(139, 26, 43, 0.42);
         color: var(--gold-100);
     }
-
     .pos-cart-fab .fab-count {
         background: var(--gold-gradient);
         color: var(--ink-900);
@@ -715,7 +709,6 @@
         font-weight: 800;
         padding: 0 0.4rem;
     }
-
     .pos-cart-fab.pulse { animation: fabPulse 0.45s ease; }
     @keyframes fabPulse {
         0%   { transform: scale(1); }
@@ -731,41 +724,25 @@
        RESPONSIVE
        ============================================================ */
     @media (max-width: 1399.98px) {
-        .pos-dashboard {
-            grid-template-columns: minmax(0, 1fr) 370px;
-        }
-        .products-grid {
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-        }
+        .pos-dashboard { grid-template-columns: minmax(0, 1fr) 370px; }
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
     }
 
     @media (max-width: 1199.98px) {
-        /* Stack: products on top, terminal below */
         .pos-dashboard {
             grid-template-columns: 1fr;
             height: auto;
             gap: 1rem;
         }
-        .products-panel { max-height: 60vh; }
-        .cart-panel {
-            height: auto;
-            max-height: none;
-        }
+        .products-panel { max-height: 65vh; }
+        .cart-panel { height: auto; max-height: none; }
         .cart-scrollable { max-height: 70vh; }
-        .products-grid {
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-        }
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
     }
 
     @media (max-width: 767.98px) {
-        .pos-dashboard {
-            padding: 0;
-            gap: 0.75rem;
-        }
-        .pos-header {
-            padding: 0.75rem 0.9rem;
-            flex-wrap: wrap;
-        }
+        .pos-dashboard { padding: 0; gap: 0.75rem; }
+        .pos-header { padding: 0.75rem 0.9rem; flex-wrap: wrap; }
         .search-container { max-width: 100%; }
         .category-tabs { padding: 0.75rem 0.9rem; }
         .products-grid {
@@ -774,6 +751,7 @@
             padding: 0.9rem;
         }
         .product-name { font-size: 0.82rem; min-height: 2.2em; }
+        .products-pagination { padding: 0.6rem 0.9rem; }
         .cart-header { padding: 0.85rem 0.9rem; }
         .cart-title { font-size: 1rem; }
         .cart-items { padding: 0.75rem; }
@@ -782,10 +760,7 @@
         .cart-summary { padding: 0.85rem 0.9rem; }
         .summary-row.total { font-size: 1.15rem; }
         .payment-section { padding: 0.85rem 0.9rem; }
-        .action-buttons {
-            padding: 0.85rem 0.9rem;
-            grid-template-columns: 1fr;
-        }
+        .action-buttons { padding: 0.85rem 0.9rem; grid-template-columns: 1fr; }
         .payment-method-buttons { gap: 0.5rem; }
         .payment-method-btn { padding: 0.65rem 0.4rem; font-size: 0.75rem; }
         .pos-cart-fab {
@@ -797,11 +772,7 @@
     }
 
     @media (max-width: 360px) {
-        .products-grid {
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            padding: 0.75rem;
-        }
+        .products-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.75rem; }
         .pos-cart-fab { padding: 0.5rem 0.7rem; }
     }
 
@@ -818,8 +789,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .cart-item,
-        .pos-cart-fab.pulse { animation: none !important; }
+        .cart-item, .pos-cart-fab.pulse { animation: none !important; }
         .product-card:hover,
         .btn-primary-action:hover,
         .btn-secondary-action:hover,
@@ -878,9 +848,10 @@
                  data-sku="{{ product.sku }}"
                  data-stock="{{ product.quantity }}"
                  data-category="{{ product.category.id }}"
-                 data-barcode="{{ product.barcode }}">
+                 data-barcode="{{ product.barcode }}"
+                 data-index="{{ forloop.counter0 }}">
 
-                <div class="product-image-container">
+                <div class="product-image-wrap">
                     {% if product.image %}
                     <img src="{{ product.image.url }}"
                          class="product-image"
@@ -920,6 +891,15 @@
                 </button>
             </div>
             {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="products-pagination" id="productsPagination" style="display: none;">
+            <div class="pagination-info">
+                Showing <strong id="pgStart">1</strong>–<strong id="pgEnd">12</strong>
+                of <strong id="pgTotal">0</strong> products
+            </div>
+            <div class="pagination-controls" id="paginationControls"></div>
         </div>
     </div>
 
@@ -1147,6 +1127,11 @@ class POSSystem {
         this.discountAmount = 0;
         this.discountPercent = 0;
         this._lastCount = 0;
+
+        // Pagination state
+        this.pageSize = 12;
+        this.currentPage = 1;
+        this.filteredCards = [];
     }
 
     init() {
@@ -1155,9 +1140,153 @@ class POSSystem {
         this.setupSearch();
         this.setupCategoryFilter();
         this.setupDiscountTypeWatcher();
+        this.initPagination();
         this.loadCartFromServer();
     }
 
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    initPagination() {
+        this.allCards = Array.from(document.querySelectorAll('.product-card'));
+        this.applyFilters();
+    }
+
+    applyFilters() {
+        const searchInput = document.getElementById('productSearch');
+        const searchTerm = (searchInput ? searchInput.value : '').toLowerCase();
+        const activeTab = document.querySelector('.category-tab.active');
+        const activeCategory = activeTab ? activeTab.dataset.category : 'all';
+
+        this.filteredCards = this.allCards.filter(card => {
+            const name = (card.dataset.name || '').toLowerCase();
+            const sku = (card.dataset.sku || '').toLowerCase();
+            const barcode = (card.dataset.barcode || '').toLowerCase();
+            const category = card.dataset.category;
+
+            const matchesSearch = !searchTerm || name.includes(searchTerm) || sku.includes(searchTerm) || barcode.includes(searchTerm);
+            const matchesCategory = activeCategory === 'all' || category === activeCategory;
+
+            return matchesSearch && matchesCategory;
+        });
+
+        this.currentPage = 1;
+        this.renderPage();
+    }
+
+    renderPage() {
+        const total = this.filteredCards.length;
+        const totalPages = Math.max(1, Math.ceil(total / this.pageSize));
+
+        if (this.currentPage > totalPages) this.currentPage = totalPages;
+        if (this.currentPage < 1) this.currentPage = 1;
+
+        const startIdx = (this.currentPage - 1) * this.pageSize;
+        const endIdx = startIdx + this.pageSize;
+
+        // Hide all cards, then show the current page's cards
+        this.allCards.forEach(card => card.style.display = 'none');
+        this.filteredCards.slice(startIdx, endIdx).forEach(card => card.style.display = '');
+
+        this.renderPaginationUI(total, totalPages, startIdx, endIdx);
+    }
+
+    renderPaginationUI(total, totalPages, startIdx, endIdx) {
+        const paginationBar = document.getElementById('productsPagination');
+        const controls = document.getElementById('paginationControls');
+        const pgStart = document.getElementById('pgStart');
+        const pgEnd = document.getElementById('pgEnd');
+        const pgTotal = document.getElementById('pgTotal');
+
+        if (!paginationBar || !controls) return;
+
+        if (total === 0) {
+            paginationBar.style.display = 'none';
+            return;
+        }
+
+        paginationBar.style.display = '';
+
+        pgStart.textContent = startIdx + 1;
+        pgEnd.textContent = Math.min(endIdx, total);
+        pgTotal.textContent = total;
+
+        controls.innerHTML = '';
+
+        // Prev
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'page-btn nav';
+        prevBtn.innerHTML = '<i class="fas fa-angle-left"></i>';
+        prevBtn.disabled = this.currentPage === 1;
+        prevBtn.addEventListener('click', () => {
+            if (this.currentPage > 1) {
+                this.currentPage--;
+                this.renderPage();
+            }
+        });
+        controls.appendChild(prevBtn);
+
+        // Page number buttons with ellipsis
+        const pages = this.buildPageList(totalPages);
+        pages.forEach(p => {
+            if (p === '...') {
+                const dots = document.createElement('span');
+                dots.className = 'page-dots';
+                dots.textContent = '…';
+                controls.appendChild(dots);
+            } else {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'page-btn' + (p === this.currentPage ? ' active' : '');
+                btn.textContent = p;
+                btn.addEventListener('click', () => {
+                    this.currentPage = p;
+                    this.renderPage();
+                });
+                controls.appendChild(btn);
+            }
+        });
+
+        // Next
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'page-btn nav';
+        nextBtn.innerHTML = '<i class="fas fa-angle-right"></i>';
+        nextBtn.disabled = this.currentPage === totalPages;
+        nextBtn.addEventListener('click', () => {
+            if (this.currentPage < totalPages) {
+                this.currentPage++;
+                this.renderPage();
+            }
+        });
+        controls.appendChild(nextBtn);
+    }
+
+    buildPageList(totalPages) {
+        const current = this.currentPage;
+        const pages = [];
+
+        if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pages.push(i);
+            return pages;
+        }
+
+        pages.push(1);
+        const left = Math.max(2, current - 1);
+        const right = Math.min(totalPages - 1, current + 1);
+
+        if (left > 2) pages.push('...');
+        for (let i = left; i <= right; i++) pages.push(i);
+        if (right < totalPages - 1) pages.push('...');
+        pages.push(totalPages);
+
+        return pages;
+    }
+
+    /* ============================================================
+       CART
+       ============================================================ */
     loadCartFromServer() {
         fetch('/pos/cart/', {
             method: 'GET',
@@ -1197,31 +1326,15 @@ class POSSystem {
             });
         });
 
-        document.getElementById('processSale')?.addEventListener('click', () => {
-            this.processSale();
-        });
-
-        document.getElementById('printReceipt')?.addEventListener('click', () => {
-            this.printReceipt();
-        });
-
-        document.getElementById('applyDiscount')?.addEventListener('click', () => {
-            this.showDiscountModal();
-        });
-
-        document.getElementById('applyDiscountBtn')?.addEventListener('click', () => {
-            this.applyDiscount();
-        });
-
-        document.getElementById('holdSale')?.addEventListener('click', () => {
-            this.holdSale();
-        });
+        document.getElementById('processSale')?.addEventListener('click', () => this.processSale());
+        document.getElementById('printReceipt')?.addEventListener('click', () => this.printReceipt());
+        document.getElementById('applyDiscount')?.addEventListener('click', () => this.showDiscountModal());
+        document.getElementById('applyDiscountBtn')?.addEventListener('click', () => this.applyDiscount());
+        document.getElementById('holdSale')?.addEventListener('click', () => this.holdSale());
 
         document.getElementById('addNote')?.addEventListener('click', () => {
             const note = prompt('Add note to this sale:');
-            if (note) {
-                document.getElementById('saleNotes').value = note;
-            }
+            if (note) document.getElementById('saleNotes').value = note;
         });
 
         document.getElementById('newCustomerForm')?.addEventListener('submit', (e) => {
@@ -1240,10 +1353,7 @@ class POSSystem {
 
         document.getElementById('barcodeScanner')?.addEventListener('click', () => {
             const search = document.getElementById('productSearch');
-            if (search) {
-                search.focus();
-                search.select();
-            }
+            if (search) { search.focus(); search.select(); }
         });
     }
 
@@ -1268,10 +1378,7 @@ class POSSystem {
     setupSearch() {
         const searchInput = document.getElementById('productSearch');
         if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                const searchTerm = e.target.value.toLowerCase();
-                this.filterProducts(searchTerm);
-            });
+            searchInput.addEventListener('input', () => this.applyFilters());
         }
     }
 
@@ -1280,7 +1387,7 @@ class POSSystem {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
-                this.filterByCategory(tab.dataset.category);
+                this.applyFilters();
             });
         });
     }
@@ -1295,10 +1402,7 @@ class POSSystem {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': this.getCSRFToken()
             },
-            body: JSON.stringify({
-                product_id: productId,
-                quantity: quantity
-            })
+            body: JSON.stringify({ product_id: productId, quantity: quantity })
         })
         .then(res => res.json())
         .then(data => {
@@ -1310,18 +1414,13 @@ class POSSystem {
                 this.showToast(data.error || 'Failed to add item', 'danger');
             }
         })
-        .catch(error => {
-            this.showToast('Error: ' + error.message, 'danger');
-        });
+        .catch(error => this.showToast('Error: ' + error.message, 'danger'));
     }
 
     removeFromCart(productId) {
         fetch('/pos/remove-from-cart/', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': this.getCSRFToken()
-            },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
             body: JSON.stringify({ product_id: productId })
         })
         .then(res => res.json())
@@ -1341,14 +1440,8 @@ class POSSystem {
 
         fetch('/pos/update-cart/', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': this.getCSRFToken()
-            },
-            body: JSON.stringify({
-                product_id: productId,
-                quantity: newQuantity
-            })
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
+            body: JSON.stringify({ product_id: productId, quantity: newQuantity })
         })
         .then(res => res.json())
         .then(data => {
@@ -1425,10 +1518,7 @@ class POSSystem {
                         <button class="qty-btn btn-minus" type="button" aria-label="Decrease quantity">
                             <i class="fas fa-minus"></i>
                         </button>
-                        <input type="number"
-                               class="qty-input"
-                               value="${item.quantity}"
-                               min="1">
+                        <input type="number" class="qty-input" value="${item.quantity}" min="1">
                         <button class="qty-btn btn-plus" type="button" aria-label="Increase quantity">
                             <i class="fas fa-plus"></i>
                         </button>
@@ -1464,42 +1554,13 @@ class POSSystem {
 
             qtyInput?.addEventListener('change', (e) => {
                 const newQty = parseInt(e.target.value, 10);
-                if (!isNaN(newQty) && newQty > 0) {
-                    this.updateQuantity(productId, newQty);
-                }
+                if (!isNaN(newQty) && newQty > 0) this.updateQuantity(productId, newQty);
             });
 
             removeBtn?.addEventListener('click', (e) => {
                 e.preventDefault();
                 this.removeFromCart(productId);
             });
-        });
-    }
-
-    filterProducts(searchTerm) {
-        const products = document.querySelectorAll('.product-card');
-        products.forEach(product => {
-            const name = (product.dataset.name || '').toLowerCase();
-            const sku = (product.dataset.sku || '').toLowerCase();
-            const barcode = (product.dataset.barcode || '').toLowerCase();
-
-            if (name.includes(searchTerm) || sku.includes(searchTerm) || barcode.includes(searchTerm)) {
-                product.style.display = '';
-            } else {
-                product.style.display = 'none';
-            }
-        });
-    }
-
-    filterByCategory(category) {
-        const products = document.querySelectorAll('.product-card');
-        products.forEach(product => {
-            const productCategory = product.dataset.category;
-            if (category === 'all' || productCategory === category) {
-                product.style.display = '';
-            } else {
-                product.style.display = 'none';
-            }
         });
     }
 
@@ -1593,10 +1654,7 @@ class POSSystem {
 
             const response = await fetch('/pos/sales/process/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': this.getCSRFToken()
-                },
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
                 body: JSON.stringify(saleData)
             });
 
@@ -1649,11 +1707,8 @@ class POSSystem {
             this.showToast('Cart is empty!', 'warning');
             return;
         }
-
         const saleName = prompt('Enter a name for this held sale:', `Sale ${new Date().toLocaleTimeString()}`);
-        if (saleName) {
-            this.showToast(`Sale "${saleName}" has been held`, 'success');
-        }
+        if (saleName) this.showToast(`Sale "${saleName}" has been held`, 'success');
     }
 
     printReceipt() {
@@ -1700,7 +1755,6 @@ class POSSystem {
                         <p>Receipt #${Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
                         <p>${now.toLocaleDateString()} ${now.toLocaleTimeString()}</p>
                     </div>
-
                     <div class="receipt-items">
                         ${this.cart.map(item => `
                             <div class="receipt-item">
@@ -1710,7 +1764,6 @@ class POSSystem {
                             </div>
                         `).join('')}
                     </div>
-
                     <div class="receipt-totals">
                         <div class="receipt-total-row">
                             <span>Subtotal:</span>
@@ -1731,7 +1784,6 @@ class POSSystem {
                             <span>KES ${total.toFixed(2)}</span>
                         </div>
                     </div>
-
                     <div class="receipt-footer">
                         <p>Thank you for your purchase!</p>
                         <p>Please visit us again</p>
@@ -1780,18 +1832,13 @@ class POSSystem {
                 this.showToast(data.error || 'Failed to save customer', 'danger');
             }
         })
-        .catch(error => {
-            this.showToast('Error: ' + error.message, 'danger');
-        });
+        .catch(error => this.showToast('Error: ' + error.message, 'danger'));
     }
 
     clearCart() {
         fetch('/pos/clear-cart/', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': this.getCSRFToken()
-            }
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() }
         })
         .then(res => res.json())
         .then(data => {
