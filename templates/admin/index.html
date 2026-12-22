@@ -9,10 +9,16 @@
 
 {% block content %}
 <style>
-    .winners-admin-summary,
+    .winners-admin-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
     .winners-admin-charts {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
         gap: 1rem;
         margin-bottom: 1.5rem;
     }
@@ -35,10 +41,38 @@
     }
     .winners-admin-chart {
         min-width: 0;
+        height: 360px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .winners-admin-chart h2 {
+        flex: 0 0 auto;
+    }
+    .winners-admin-chart-container {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
     }
     .winners-admin-chart canvas {
-        height: 260px;
-        width: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+        height: 100% !important;
+        width: 100% !important;
+    }
+    @media (max-width: 1024px) {
+        .winners-admin-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 640px) {
+        .winners-admin-summary,
+        .winners-admin-charts {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 </style>
 
@@ -65,7 +99,9 @@
     {% for chart in dashboard_charts %}
     <article class="winners-admin-chart">
         <h2>{{ chart.title }}</h2>
-        <canvas id="admin-dashboard-chart-{{ forloop.counter0 }}" role="img" aria-label="{{ chart.title }}"></canvas>
+        <div class="winners-admin-chart-container">
+            <canvas id="admin-dashboard-chart-{{ forloop.counter0 }}" role="img" aria-label="{{ chart.title }}"></canvas>
+        </div>
     </article>
     {% endfor %}
 </section>
