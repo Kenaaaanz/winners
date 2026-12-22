@@ -25,7 +25,7 @@ django-celery-beat
 import-export
 dj_database_url
 django-storages
-django-jazzmin
+django-unfold
 psycopg2-binary
 gunicorn
 boto3

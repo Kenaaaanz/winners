@@ -1,0 +1,137 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<style>
+    .winners-admin-summary,
+    .winners-admin-charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .winners-admin-summary article,
+    .winners-admin-chart {
+        border: 1px solid var(--color-base-200);
+        border-radius: 0.75rem;
+        background: var(--color-base-50);
+        padding: 1rem;
+    }
+    .winners-admin-summary h2,
+    .winners-admin-chart h2 {
+        font-size: 1rem;
+        margin: 0 0 0.75rem;
+    }
+    .winners-admin-summary p {
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .winners-admin-chart {
+        min-width: 0;
+    }
+    .winners-admin-chart canvas {
+        height: 260px;
+        width: 100%;
+    }
+</style>
+
+<section class="winners-admin-summary" aria-label="Business summary">
+    <article>
+        <h2>Month-to-date revenue</h2>
+        <p>KES {{ dashboard_summary.monthly_revenue|floatformat:2 }}</p>
+    </article>
+    <article>
+        <h2>Month-to-date gross profit</h2>
+        <p>KES {{ dashboard_summary.monthly_gross_profit|floatformat:2 }}</p>
+    </article>
+    <article>
+        <h2>Month-to-date expenses</h2>
+        <p>KES {{ dashboard_summary.monthly_expenses|floatformat:2 }}</p>
+    </article>
+    <article>
+        <h2>Active products</h2>
+        <p>{{ dashboard_summary.active_products }}</p>
+    </article>
+</section>
+
+<section class="winners-admin-charts" aria-label="Business charts">
+    {% for chart in dashboard_charts %}
+    <article class="winners-admin-chart">
+        <h2>{{ chart.title }}</h2>
+        <canvas id="admin-dashboard-chart-{{ forloop.counter0 }}" role="img" aria-label="{{ chart.title }}"></canvas>
+    </article>
+    {% endfor %}
+</section>
+
+{{ dashboard_charts|json_script:"admin-dashboard-chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dataElement = document.getElementById('admin-dashboard-chart-data');
+    if (!dataElement || typeof Chart === 'undefined') return;
+
+    const charts = JSON.parse(dataElement.textContent);
+    charts.forEach(function (chart, index) {
+        const canvas = document.getElementById('admin-dashboard-chart-' + index);
+        if (!canvas) return;
+
+        const options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: chart.type === 'doughnut' ? 'bottom' : 'top' } }
+        };
+        if (chart.type !== 'doughnut') {
+            options.scales = {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            return chart.format === 'currency' ? 'KES ' + Number(value).toLocaleString() : value;
+                        }
+                    }
+                }
+            };
+            if (chart.axis_mode === 'transactions') {
+                options.scales.y1 = {
+                    beginAtZero: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false }
+                };
+            }
+        }
+        if (chart.horizontal) options.indexAxis = 'y';
+        options.plugins.tooltip = {
+            callbacks: {
+                label: function (context) {
+                    const value = Number(context.parsed.y !== undefined ? context.parsed.y : context.parsed);
+                    if (chart.format === 'currency' && context.dataset.yAxisID !== 'y1') {
+                        return context.dataset.label + ': KES ' + value.toLocaleString();
+                    }
+                    return context.dataset.label + ': ' + value.toLocaleString();
+                }
+            }
+        };
+
+        new Chart(canvas, {
+            type: chart.type,
+            data: { labels: chart.labels, datasets: chart.datasets },
+            options: options
+        });
+    });
+});
+</script>
+
+<div class="flex flex-col lg:flex-row lg:gap-8">
+    <div class="grow">
+        {% include "unfold/helpers/app_list_default.html" %}
+    </div>
+    {% include "unfold/helpers/history.html" %}
+</div>
+{% endblock %}

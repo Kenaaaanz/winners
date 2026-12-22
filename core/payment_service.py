@@ -47,6 +47,36 @@ def cancel_pending_sale(sale):
         return True
 
 
+def manually_complete_pending_sale(sale):
+    """Complete a pending sale after an operator confirms payment was received."""
+    with transaction.atomic():
+        sale_locked = Sale.objects.select_for_update().get(pk=sale.pk)
+        if sale_locked.status != 'PENDING':
+            return False
+
+        sale_locked.status = 'COMPLETED'
+        sale_locked.amount_paid = sale_locked.total
+        sale_locked.save(update_fields=['status', 'amount_paid', 'updated_at'])
+
+        reservations = StockReservation.objects.select_for_update().filter(
+            sale=sale_locked,
+            status='ACTIVE',
+        )
+        for reservation in reservations:
+            reservation.confirm()
+
+        if sale_locked.customer:
+            loyalty_points = int(sale_locked.total / 100)
+            sale_locked.customer.loyalty_points += loyalty_points
+            sale_locked.customer.total_spent += sale_locked.total
+            sale_locked.customer.last_purchase = timezone.now()
+            sale_locked.customer.save(update_fields=[
+                'loyalty_points', 'total_spent', 'last_purchase',
+            ])
+
+        return True
+
+
 def complete_mpesa_sale(sale, receipt_number, phone_number):
     """Complete an M-Pesa sale once the gateway confirms payment."""
     with transaction.atomic():

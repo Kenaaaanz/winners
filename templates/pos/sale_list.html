@@ -673,7 +673,7 @@
                                 </a>
                                 {% if sale.status == 'PENDING' %}
                                 <button class="btn btn-outline-success complete-sale-btn" title="Complete Sale"
-                                        data-sale-id="{{ sale.pk }}">
+                                        data-action-url="{% url 'sale_detail' sale.pk %}">
                                     <i class="fas fa-check"></i>
                                 </button>
                                 {% endif %}
@@ -768,6 +768,7 @@
 
 {% block extra_js %}
 {{ block.super }}
+<form id="saleActionCsrf" class="d-none">{% csrf_token %}</form>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -775,7 +776,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Sales Trend Chart — re-themed to Winnas palette
     // ============================================================
     const canvas = document.getElementById('salesTrendChart');
-    if (canvas) {
+    if (canvas && typeof Chart !== 'undefined') {
         const ctx = canvas.getContext('2d');
         // Create a gold → burgundy gradient fill for the line
         const gradient = ctx.createLinearGradient(0, 0, 0, 320);
@@ -846,22 +847,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // ============================================================
     document.querySelectorAll('.complete-sale-btn').forEach(btn => {
         btn.addEventListener('click', function() {
-            const saleId = this.dataset.saleId;
-            if (!confirm('Mark this sale as completed?')) return;
+            if (!confirm('Confirm that payment was received and mark this sale as completed?')) return;
 
             const originalHTML = this.innerHTML;
             this.disabled = true;
             this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
-            fetch(`/sales/${saleId}/`, {
+            const csrfToken = document.querySelector('#saleActionCsrf [name=csrfmiddlewaretoken]').value;
+            fetch(this.dataset.actionUrl, {
                 method: 'POST',
                 headers: {
-                    'X-CSRFToken': getCSRFToken(),
+                    'X-CSRFToken': csrfToken,
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
                 body: 'action=complete'
             })
-            .then(res => res.json())
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to complete sale.');
+                return data;
+            })
             .then(data => {
                 if (data.success) {
                     location.reload();
@@ -872,28 +877,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             })
             .catch(err => {
-                alert('Network error: ' + err.message);
+                alert(err.message || 'Network error while completing sale.');
                 this.disabled = false;
                 this.innerHTML = originalHTML;
             });
         });
     });
 
-    function getCSRFToken() {
-        const name = 'csrftoken';
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
 });
 </script>
 {% endblock %}

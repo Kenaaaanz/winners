@@ -415,12 +415,26 @@ def sale_detail(request, pk):
                 'success': False,
                 'error': 'You do not have permission to update this sale.',
             }, status=403)
-        if request.POST.get('action') == 'cancel' and sale.status == 'PENDING':
+        action = request.POST.get('action')
+        if action == 'complete' and sale.status == 'PENDING':
+            from core.payment_service import manually_complete_pending_sale
+            if manually_complete_pending_sale(sale):
+                return JsonResponse({'success': True})
+            return JsonResponse({
+                'success': False,
+                'error': 'This sale is no longer pending.',
+            }, status=409)
+        if action == 'cancel' and sale.status == 'PENDING':
             from core.payment_service import cancel_pending_sale
-            return JsonResponse({'success': cancel_pending_sale(sale)})
+            if cancel_pending_sale(sale):
+                return JsonResponse({'success': True})
+            return JsonResponse({
+                'success': False,
+                'error': 'This sale is no longer pending.',
+            }, status=409)
         return JsonResponse({
             'success': False,
-            'error': 'Only pending sales can be cancelled.',
+            'error': 'Only pending sales can be completed or cancelled.',
         }, status=400)
     
     context = {

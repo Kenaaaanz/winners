@@ -576,36 +576,25 @@
     </div>
 </div>
 
-<!-- Charts Row -->
+<!-- Business charts -->
+{{ dashboard_charts|json_script:"analytics-dashboard-chart-data" }}
 <div class="row g-3 mt-4">
-    <div class="col-lg-8">
+    {% for chart in dashboard_charts %}
+    <div class="col-12 col-xl-6">
         <div class="info-card">
             <div class="card-header">
                 <h5 class="card-title mb-0">
-                    <i class="fas fa-chart-line"></i> Monthly Sales Trend
+                    <i class="fas fa-chart-line"></i> {{ chart.title }}
                 </h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
-                    <canvas id="monthlySalesChart"></canvas>
+                    <canvas id="analytics-dashboard-chart-{{ forloop.counter0 }}" role="img" aria-label="{{ chart.title }}"></canvas>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-lg-4">
-        <div class="info-card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-chart-pie"></i> Payment Method Distribution
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="chart-container">
-                    <canvas id="paymentChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% endfor %}
 </div>
 
 <!-- Inventory Metrics -->
@@ -1036,166 +1025,57 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // ============================================================
-    // Monthly Sales Chart — Winnas burgundy + gold palette
-    // ============================================================
-    const monthlySalesChartElement = document.getElementById('monthlySalesChart');
-    if (monthlySalesChartElement) {
-        const monthlyCtx = monthlySalesChartElement.getContext('2d');
+    const dataElement = document.getElementById('analytics-dashboard-chart-data');
+    if (!dataElement || typeof Chart === 'undefined') return;
 
-        const revenueGradient = monthlyCtx.createLinearGradient(0, 0, 0, 300);
-        revenueGradient.addColorStop(0, 'rgba(139, 26, 43, 0.28)');
-        revenueGradient.addColorStop(1, 'rgba(139, 26, 43, 0.02)');
+    const charts = JSON.parse(dataElement.textContent);
+    charts.forEach(function (chart, index) {
+        const canvas = document.getElementById('analytics-dashboard-chart-' + index);
+        if (!canvas) return;
 
-        const profitGradient = monthlyCtx.createLinearGradient(0, 0, 0, 300);
-        profitGradient.addColorStop(0, 'rgba(47, 122, 78, 0.28)');
-        profitGradient.addColorStop(1, 'rgba(47, 122, 78, 0.02)');
-
-        new Chart(monthlyCtx, {
-            type: 'line',
-            data: {
-                labels: {{ monthly_labels|safe }},
-                datasets: [{
-                    label: 'Revenue (KES)',
-                    data: {{ monthly_revenue|safe }},
-                    borderColor: '#8b1a2b',
-                    backgroundColor: revenueGradient,
-                    borderWidth: 2.5,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#d4af37',
-                    pointBorderColor: '#8b1a2b',
-                    pointBorderWidth: 2,
-                    pointRadius: 5,
-                    pointHoverRadius: 7
-                }, {
-                    label: 'Profit (KES)',
-                    data: {{ monthly_profit|safe }},
-                    borderColor: '#2f7a4e',
-                    backgroundColor: profitGradient,
-                    borderWidth: 2.5,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#c5a028',
-                    pointBorderColor: '#2f7a4e',
-                    pointBorderWidth: 2,
-                    pointRadius: 5,
-                    pointHoverRadius: 7
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        labels: {
-                            usePointStyle: true,
-                            boxWidth: 8,
-                            padding: 15,
-                            color: '#2d2326',
-                            font: { size: 12, weight: '500' }
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: '#1a1416',
-                        titleColor: '#f5e0a8',
-                        bodyColor: '#faf0d4',
-                        borderColor: '#d4af37',
-                        borderWidth: 1,
-                        padding: 10,
-                        callbacks: {
-                            label: function(context) {
-                                return (context.dataset.label || '') + ': KES ' + Number(context.parsed.y).toLocaleString();
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: '#6b5a5f',
-                            font: { size: 11 },
-                            callback: function(value) {
-                                return 'KES ' + Number(value).toLocaleString();
-                            }
-                        },
-                        grid: {
-                            display: true,
-                            drawBorder: false,
-                            color: 'rgba(212, 175, 55, 0.12)'
-                        }
-                    },
-                    x: {
-                        ticks: { color: '#6b5a5f', font: { size: 11 } },
-                        grid: { display: false, drawBorder: false }
-                    }
-                }
-            }
-        });
-    }
-
-    // ============================================================
-    // Payment Method Distribution — brand palette
-    // ============================================================
-    const paymentChartElement = document.getElementById('paymentChart');
-    if (paymentChartElement) {
-        const paymentCtx = paymentChartElement.getContext('2d');
-        new Chart(paymentCtx, {
-            type: 'doughnut',
-            data: {
-                labels: {{ payment_labels|safe }},
-                datasets: [{
-                    data: {{ payment_data|safe }},
-                    backgroundColor: [
-                        '#8b1a2b',   // burgundy
-                        '#d4af37',   // gold
-                        '#2f7a4e',   // green
-                        '#4a3b3f',   // ink-700
-                        '#741423',   // burgundy-600
-                        '#a8851f'    // gold-600
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fcfbf7'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '62%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            usePointStyle: true,
-                            boxWidth: 8,
-                            padding: 12,
-                            color: '#2d2326',
-                            font: { size: 11, weight: '500' }
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: '#1a1416',
-                        titleColor: '#f5e0a8',
-                        bodyColor: '#faf0d4',
-                        borderColor: '#d4af37',
-                        borderWidth: 1,
-                        padding: 10,
-                        callbacks: {
-                            label: function(context) {
-                                let label = context.label || '';
-                                if (label) label += ': ';
-                                const value = context.parsed || 0;
-                                label += 'KES ' + Number(value).toLocaleString();
-                                return label;
-                            }
+        const options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: chart.type === 'doughnut' ? 'bottom' : 'top' } }
+        };
+        if (chart.type !== 'doughnut') {
+            options.scales = {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            return chart.format === 'currency' ? 'KES ' + Number(value).toLocaleString() : value;
                         }
                     }
                 }
+            };
+            if (chart.axis_mode === 'transactions') {
+                options.scales.y1 = {
+                    beginAtZero: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false }
+                };
             }
+        }
+        if (chart.horizontal) options.indexAxis = 'y';
+        options.plugins.tooltip = {
+            callbacks: {
+                label: function (context) {
+                    const value = Number(context.parsed.y !== undefined ? context.parsed.y : context.parsed);
+                    if (chart.format === 'currency' && context.dataset.yAxisID !== 'y1') {
+                        return context.dataset.label + ': KES ' + value.toLocaleString();
+                    }
+                    return context.dataset.label + ': ' + value.toLocaleString();
+                }
+            }
+        };
+
+        new Chart(canvas, {
+            type: chart.type,
+            data: { labels: chart.labels, datasets: chart.datasets },
+            options: options
         });
-    }
+    });
 });
 </script>
 {% endblock %}

@@ -29,6 +29,7 @@ from core.reports import (
     generate_customer_report_pdf, generate_inventory_report_pdf
 )
 from core.permissions import require_role, require_permission
+from .dashboard_data import build_dashboard_data
 
 @require_role('ADMIN', 'MANAGER', 'ANALYST')
 @login_required
@@ -36,10 +37,9 @@ from core.permissions import require_role, require_permission
 def analytics_dashboard(request):
     """Main analytics dashboard with charts"""
     # Date ranges
-    today = timezone.now().date()
+    today = timezone.localdate()
     week_ago = today - timedelta(days=7)
-    month_ago = today - timedelta(days=30)
-    year_ago = today - timedelta(days=365)
+    month_ago = today.replace(day=1)
     
     # Sales metrics
     sales_today = Sale.objects.filter(
@@ -87,61 +87,53 @@ def analytics_dashboard(request):
     ).count()
     
     # Inventory metrics
-    total_products = Product.objects.count()
+    total_products = Product.objects.filter(is_active=True).count()
     low_stock_count = Product.objects.filter(
+        quantity__gt=0,
         quantity__lte=F('low_stock_threshold'),
         is_active=True
     ).count()
     out_of_stock_count = Product.objects.filter(quantity=0, is_active=True).count()
     
-    # Profit metrics
-    month_sales = Sale.objects.filter(
-        created_at__date__gte=month_ago,
-        status='COMPLETED'
-    )
-    month_profit = sum(sale.profit for sale in month_sales)
-    
-    # Monthly sales trend
-    monthly_trend = Sale.objects.filter(
-        created_at__date__gte=year_ago,
-        status='COMPLETED'
-    ).annotate(
-        month=TruncMonth('created_at')
-    ).values('month').annotate(
-        total_sales=Sum('total'),
-        total_profit=Sum(ExpressionWrapper(F('total') - F('subtotal'), output_field=DecimalField())),
-        transaction_count=Count('id')
-    ).order_by('month')
-
-    # Prepare data for Chart.js
-    monthly_trend_list = list(monthly_trend)
-    
-    # Extract labels and data for charts
-    monthly_labels = []
-    monthly_revenue = []
-    monthly_profit = []
-
-    for item in monthly_trend_list:
-        # Format month as "Jan", "Feb", etc.
-        monthly_labels.append(item['month'].strftime('%b %Y'))
-        monthly_revenue.append(float(item['total_sales'] or 0))
-        monthly_profit.append(float(item['total_profit'] or 0))
+    dashboard_data = build_dashboard_data()
+    monthly_chart = dashboard_data['dashboard_charts'][0]
+    monthly_labels = monthly_chart['labels']
+    monthly_revenue = monthly_chart['datasets'][0]['data']
+    monthly_profit = monthly_chart['datasets'][1]['data']
     
     # Top products by revenue
     top_products = Product.objects.annotate(
-        total_revenue=Sum(ExpressionWrapper(F('saleitem__quantity') * F('saleitem__unit_price'), output_field=DecimalField())),
-        total_quantity=Sum('saleitem__quantity')
+        total_revenue=Sum(
+            'saleitem__total_price',
+            filter=Q(saleitem__sale__status='COMPLETED'),
+        ),
+        total_quantity=Sum(
+            'saleitem__quantity',
+            filter=Q(saleitem__sale__status='COMPLETED'),
+        ),
+        total_cost=Sum(
+            ExpressionWrapper(
+                F('saleitem__quantity') * F('saleitem__cost_price'),
+                output_field=DecimalField(),
+            ),
+            filter=Q(saleitem__sale__status='COMPLETED'),
+        ),
     ).filter(
         total_revenue__isnull=False
-    ).order_by('-total_revenue')[:10]
+    ).order_by('-total_quantity')[:10]
+    for product in top_products:
+        product.total_sold = product.total_quantity or 0
+        product.profit = (product.total_revenue or Decimal('0')) - (product.total_cost or Decimal('0'))
     
     # Top customers
     top_customers = Customer.objects.annotate(
-        num_purchases=Count('sale'),
-        last_purchase_date=Max('sale__created_at')
+        num_purchases=Count('sale', filter=Q(sale__status='COMPLETED')),
+        last_purchase_date=Max('sale__created_at', filter=Q(sale__status='COMPLETED')),
+        completed_spend=Sum('sale__total', filter=Q(sale__status='COMPLETED')),
+        avg_purchase=Avg('sale__total', filter=Q(sale__status='COMPLETED')),
     ).filter(
         num_purchases__gt=0
-    ).order_by('-total_spent')[:10]
+    ).order_by('-completed_spend')[:10]
     
     # Payment method distribution
     payment_distribution = Sale.objects.filter(
@@ -178,8 +170,8 @@ def analytics_dashboard(request):
         'total_products': total_products,
         'low_stock_count': low_stock_count,
         'out_of_stock_count': out_of_stock_count,
-        'month_profit': month_profit,
-        'monthly_trend': list(monthly_trend),
+        'month_profit': dashboard_data['month_profit'],
+        'monthly_trend': monthly_chart,
         'monthly_labels': monthly_labels,
         'monthly_revenue': monthly_revenue,
         'monthly_profit': monthly_profit,
@@ -193,6 +185,7 @@ def analytics_dashboard(request):
         'ecommerce_sales_month': ecommerce_sales_month,
         'ecommerce_pending': ecommerce_pending,
     }
+    context.update(dashboard_data)
     
     return render(request, 'analytics/dashboard.html', context)
 

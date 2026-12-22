@@ -764,94 +764,51 @@
 
 {% block extra_js %}
 {{ block.super }}
+<form id="saleActionCsrf" class="d-none">{% csrf_token %}</form>
 <script>
-$(document).ready(function() {
-    // Complete Sale
-    $('#completeSale').on('click', function() {
-        if (confirm('Are you sure you want to mark this sale as complete?')) {
-            $.ajax({
-                url: '{% url "sale_detail" sale.pk %}',
+document.addEventListener('DOMContentLoaded', function() {
+    const csrfToken = document.querySelector('#saleActionCsrf [name=csrfmiddlewaretoken]').value;
+    const actionUrl = '{% url "sale_detail" sale.pk %}';
+
+    async function submitSaleAction(action, button) {
+        const originalHTML = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        try {
+            const response = await fetch(actionUrl, {
                 method: 'POST',
-                headers: { 'X-CSRFToken': getCSRFToken() },
-                data: { action: 'complete' },
-                success: function(response) {
-                    if (response.success) {
-                        location.reload();
-                    }
-                }
-            });
-        }
-    });
-
-    // Cancel Sale
-    $('#cancelSale').on('click', function() {
-        if (confirm('Are you sure you want to cancel this sale? This cannot be undone.')) {
-            $.ajax({
-                url: '{% url "sale_detail" sale.pk %}',
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCSRFToken() },
-                data: { action: 'cancel' },
-                success: function(response) {
-                    if (response.success) {
-                        location.reload();
-                    }
-                }
-            });
-        }
-    });
-
-    // Confirm Refund
-    $('#confirmRefund').on('click', function() {
-        const amount = parseFloat($('#refundAmount').val()) || 0;
-        const reason = $('#refundReason').val();
-        const notes = $('#refundNotes').val();
-
-        if (!reason) {
-            alert('Please select a refund reason.');
-            return;
-        }
-        if (amount <= 0) {
-            alert('Refund amount must be greater than zero.');
-            return;
-        }
-
-        if (confirm(`Process refund of KES ${amount.toFixed(2)}? This will update the sale status to REFUNDED.`)) {
-            $.ajax({
-                url: '{% url "sale_detail" sale.pk %}',
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCSRFToken() },
-                data: {
-                    action: 'refund',
-                    amount: amount,
-                    reason: reason,
-                    notes: notes
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                success: function(response) {
-                    if (response.success) {
-                        location.reload();
-                    } else {
-                        alert(response.error || 'Failed to process refund.');
-                    }
-                }
+                body: new URLSearchParams({ action: action })
             });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'The sale could not be updated.');
+            }
+            window.location.reload();
+        } catch (error) {
+            alert(error.message || 'Network error while updating sale.');
+            button.disabled = false;
+            button.innerHTML = originalHTML;
+        }
+    }
+
+    const completeButton = document.getElementById('completeSale');
+    completeButton?.addEventListener('click', function() {
+        if (confirm('Confirm that payment was received and mark this sale as completed?')) {
+            submitSaleAction('complete', this);
         }
     });
 
-    function getCSRFToken() {
-        const name = 'csrftoken';
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
+    const cancelButton = document.getElementById('cancelSale');
+    cancelButton?.addEventListener('click', function() {
+        if (confirm('Are you sure you want to cancel this sale? This cannot be undone.')) {
+            submitSaleAction('cancel', this);
         }
-        return cookieValue;
-    }
+    });
 });
 </script>
 {% endblock %}

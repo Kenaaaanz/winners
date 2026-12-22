@@ -31,7 +31,7 @@ BASE_URL = config('BASE_URL', default='https://winnerscosmetics.com')
 
 # Application definition
 INSTALLED_APPS = [
-    'jazzmin',
+    'unfold',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -58,6 +58,12 @@ INSTALLED_APPS = [
     'analytics',
     'shop',
 ]
+
+UNFOLD = {
+    'SITE_TITLE': 'Winners Cosmetics Admin',
+    'SITE_HEADER': 'Winners Cosmetics Management System',
+    'DASHBOARD_CALLBACK': 'analytics.dashboard_data.admin_dashboard_callback',
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

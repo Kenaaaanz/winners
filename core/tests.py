@@ -154,6 +154,74 @@ class CustomerListStatsTests(TestCase):
         self.assertContains(response, 'KES 200.00')
 
 
+class CustomerFormViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='customer-editor', password='test-password')
+        self.client.force_login(self.user)
+
+    def customer_data(self, **overrides):
+        data = {
+            'first_name': 'Alex',
+            'last_name': 'Customer',
+            'email': 'alex@example.com',
+            'phone': '+254712345678',
+            'gender': '',
+            'date_of_birth': '',
+            'address': '',
+            'city': '',
+            'membership_type': 'REG',
+            'preferred_payment': 'CASH',
+            'notes': '',
+        }
+        data.update(overrides)
+        return data
+
+    def test_create_form_renders_and_creates_customer(self):
+        response = self.client.get('/app/customers/new/', secure=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Add customer')
+        self.assertContains(response, 'name="first_name"')
+        self.assertNotContains(response, 'Purchase History')
+
+        response = self.client.post(
+            '/app/customers/new/',
+            self.customer_data(),
+            secure=True,
+        )
+
+        self.assertRedirects(response, '/app/customers/', fetch_redirect_response=False)
+        self.assertTrue(Customer.objects.filter(email='alex@example.com').exists())
+
+    def test_update_form_prefills_and_updates_customer(self):
+        customer = Customer.objects.create(
+            first_name='Old',
+            last_name='Name',
+            email='old@example.com',
+            phone='+254712345679',
+        )
+        response = self.client.get(f'/app/customers/{customer.pk}/edit/', secure=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Edit customer')
+        self.assertContains(response, 'value="Old"')
+
+        response = self.client.post(
+            f'/app/customers/{customer.pk}/edit/',
+            self.customer_data(email='updated@example.com'),
+            secure=True,
+        )
+
+        self.assertRedirects(
+            response,
+            f'/app/customers/{customer.pk}/',
+            fetch_redirect_response=False,
+        )
+        customer.refresh_from_db()
+        self.assertEqual(customer.first_name, 'Alex')
+        self.assertEqual(customer.email, 'updated@example.com')
+
+
 class POSDelegationTests(TestCase):
     def test_undesignated_user_cannot_create_pos_sale(self):
         user = User.objects.create_user(username='blocked-pos-user', password='test-password')

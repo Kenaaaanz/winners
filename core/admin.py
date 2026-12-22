@@ -1,20 +1,21 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from unfold.admin import ModelAdmin, StackedInline, TabularInline
 from .models import (
     Profile, Category, Brand, Supplier, Product, Customer,
     Sale, SaleItem, PaystackTransaction, StockTransaction, PurchaseOrder, PurchaseOrderItem,
     Expense, Notification, StockReservation
 )
 
-class ProfileInline(admin.StackedInline):
+class ProfileInline(StackedInline):
     model = Profile
     can_delete = False
     verbose_name_plural = 'Profile'
     fk_name = 'user'
     fields = ('role', 'can_make_sales', 'phone', 'address', 'profile_picture', 'date_of_birth')
 
-class CustomUserAdmin(UserAdmin):
+class CustomUserAdmin(ModelAdmin, UserAdmin):
     inlines = (ProfileInline,)
     list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff', 'get_role')
     list_select_related = ('profile',)
@@ -31,7 +32,7 @@ class CustomUserAdmin(UserAdmin):
 admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
 
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(ModelAdmin):
     list_display = ('sku', 'name', 'category', 'brand', 'quantity', 'selling_price', 'is_active', 'show_on_shop', 'is_featured')
     list_filter = ('category', 'brand', 'product_type', 'is_active', 'show_on_shop', 'is_featured')
     search_fields = ('sku', 'name', 'barcode')
@@ -54,12 +55,12 @@ class ProductAdmin(admin.ModelAdmin):
         }),
     )
 
-class SaleItemInline(admin.TabularInline):
+class SaleItemInline(TabularInline):
     model = SaleItem
     extra = 0
     readonly_fields = ('product_name', 'product_sku', 'unit_price', 'cost_price', 'total_price')
 
-class SaleAdmin(admin.ModelAdmin):
+class SaleAdmin(ModelAdmin):
     list_display = ('invoice_number', 'customer', 'total', 'payment_method', 'status', 'created_at')
     list_filter = ('status', 'payment_method', 'created_at')
     search_fields = ('invoice_number', 'customer__first_name', 'customer__last_name', 'mpesa_receipt', 'paystack_reference')
@@ -83,7 +84,7 @@ class SaleAdmin(admin.ModelAdmin):
         }),
     )
 
-class CustomerAdmin(admin.ModelAdmin):
+class CustomerAdmin(ModelAdmin):
     list_display = ('full_name', 'phone', 'email', 'membership_type', 'total_spent', 'date_joined')
     list_filter = ('membership_type', 'is_active', 'date_joined')
     search_fields = ('first_name', 'last_name', 'email', 'phone')
@@ -103,18 +104,18 @@ class CustomerAdmin(admin.ModelAdmin):
         }),
     )
 
-class StockTransactionAdmin(admin.ModelAdmin):
+class StockTransactionAdmin(ModelAdmin):
     list_display = ('product', 'transaction_type', 'quantity', 'previous_quantity', 'new_quantity', 'created_at')
     list_filter = ('transaction_type', 'created_at')
     search_fields = ('product__name', 'reference', 'notes')
     readonly_fields = ('created_at',)
     date_hierarchy = 'created_at'
 
-class PurchaseOrderItemInline(admin.TabularInline):
+class PurchaseOrderItemInline(TabularInline):
     model = PurchaseOrderItem
     extra = 1
 
-class PurchaseOrderAdmin(admin.ModelAdmin):
+class PurchaseOrderAdmin(ModelAdmin):
     list_display = ('po_number', 'supplier', 'order_date', 'expected_date', 'status', 'total_amount')
     list_filter = ('status', 'order_date', 'supplier')
     search_fields = ('po_number', 'supplier__name', 'notes')
@@ -132,7 +133,7 @@ class PurchaseOrderAdmin(admin.ModelAdmin):
         }),
     )
 
-class PaystackTransactionAdmin(admin.ModelAdmin):
+class PaystackTransactionAdmin(ModelAdmin):
     list_display = ('reference', 'email', 'amount', 'status', 'paid_at', 'created_at')
     list_filter = ('status', 'created_at', 'payment_status')
     search_fields = ('reference', 'email', 'access_code', 'authorization_code')
