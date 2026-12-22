@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Winners Cosmetics - Luxury Beauty{% endblock %}</title>
-    
+    <title>{% block title %}Winnas Cosmetics - Luxury Beauty{% endblock %}</title>
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-    
+
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
-    
+
     <!-- Google Fonts - Luxury Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
     <style>
         * {
             margin: 0;
@@ -23,31 +23,59 @@
         }
 
         :root {
-            --gold: #D4AF37;
-            --rose-gold: #B76E79;
-            --champagne: #F7E7CE;
-            --charcoal: #2C2C2C;
-            --ivory: #FFFFF0;
-            --blush: #FADADD;
-            --plum: #8B4C61;
-            --cream: #FFF5E6;
+            /* Winnas Brand Palette */
+            --burgundy-50: #fdf2f4;
+            --burgundy-100: #fce7eb;
+            --burgundy-200: #f9c6d0;
+            --burgundy-300: #f09aab;
+            --burgundy-500: #8b1a2b;
+            --burgundy-600: #741423;
+            --burgundy-700: #5a0f1b;
+            --burgundy-800: #3d0a12;
+
+            --gold-50: #fdf9ed;
+            --gold-100: #faf0d4;
+            --gold-200: #f5e0a8;
+            --gold-300: #e8c96e;
+            --gold-400: #d4af37;
+            --gold-500: #c5a028;
+            --gold-600: #a8851f;
+
+            --pearl-50: #fcfbf7;
+            --pearl-100: #f8f5ef;
+            --pearl-200: #f2ede2;
+            --pearl-300: #e8e0d0;
+
+            --ink-900: #1a1416;
+            --ink-800: #2d2326;
+            --ink-700: #4a3b3f;
+            --ink-600: #6b5a5f;
+            --ink-500: #8a7a7f;
+
+            --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+            --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
         }
 
         body {
-            font-family: 'Montserrat', sans-serif;
-            background: linear-gradient(135deg, #fcf9f7 0%, #ffffff 100%);
-            color: var(--charcoal);
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            background: var(--pearl-100);
+            color: var(--ink-900);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        /* Luxury Header/Navbar */
+        /* ============================================================
+           LUXURY HEADER / NAVBAR
+           ============================================================ */
         .shop-header {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(252, 251, 247, 0.95);
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 4px 30px rgba(26, 20, 22, 0.05);
             position: sticky;
             top: 0;
             z-index: 1000;
@@ -55,34 +83,35 @@
         }
 
         .shop-header.scrolled {
-            background: rgba(255, 255, 255, 0.98);
-            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.1);
+            background: rgba(252, 251, 247, 0.98);
+            box-shadow: 0 4px 20px rgba(139, 26, 43, 0.1);
+            border-bottom-color: rgba(212, 175, 55, 0.4);
         }
 
         .shop-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.2rem 0;
+            padding: 1rem 2rem;
             max-width: 1400px;
             margin: 0 auto;
             width: 100%;
-            padding-left: 2rem;
-            padding-right: 2rem;
+            gap: 1rem;
         }
 
         .shop-logo {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.65rem;
             text-decoration: none;
-            color: var(--charcoal);
-            font-family: 'Cormorant Garamond', serif;
+            color: var(--ink-900);
+            font-family: 'Playfair Display', Georgia, serif;
             font-weight: 700;
-            font-size: 1.8rem;
-            letter-spacing: 1px;
+            font-size: 1.65rem;
+            letter-spacing: 0.01em;
             transition: all 0.3s ease;
             position: relative;
+            flex-shrink: 0;
         }
 
         .shop-logo::after {
@@ -92,7 +121,7 @@
             left: 0;
             width: 0;
             height: 2px;
-            background: linear-gradient(90deg, var(--gold), var(--rose-gold));
+            background: var(--gold-gradient);
             transition: width 0.3s ease;
         }
 
@@ -100,18 +129,26 @@
             width: 100%;
         }
 
-        .shop-logo i {
-            color: var(--gold);
-            font-size: 2rem;
-            filter: drop-shadow(0 2px 4px rgba(212, 175, 55, 0.3));
+        .shop-logo:hover {
+            color: var(--burgundy-600);
         }
 
-        .shop-logo:hover {
-            color: var(--plum);
+        .shop-logo .logo-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink-900);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
         }
 
         .shop-logo span {
-            background: linear-gradient(135deg, var(--charcoal) 0%, var(--plum) 100%);
+            background: linear-gradient(135deg, var(--ink-900) 0%, var(--burgundy-600) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -120,91 +157,93 @@
         .shop-nav-actions {
             display: flex;
             align-items: center;
-            gap: 2rem;
+            gap: 0.5rem;
+            flex-shrink: 0;
         }
 
         .nav-link-custom {
-            color: var(--charcoal);
+            color: var(--ink-800);
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 500;
-            letter-spacing: 0.5px;
-            padding: 0.5rem 1rem;
+            letter-spacing: 0.02em;
+            padding: 0.55rem 1rem;
             border-radius: 30px;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             position: relative;
+            white-space: nowrap;
         }
 
         .nav-link-custom i {
-            color: var(--plum);
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
+            color: var(--burgundy-600);
+            font-size: 1rem;
+            transition: all 0.25s ease;
         }
 
         .nav-link-custom:hover {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(183, 110, 121, 0.1) 100%);
-            color: var(--plum);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(139, 26, 43, 0.08) 100%);
+            color: var(--burgundy-600);
             transform: translateY(-2px);
         }
 
         .nav-link-custom:hover i {
-            color: var(--gold);
+            color: var(--gold-500);
             transform: scale(1.1);
         }
 
+        /* Cart badge */
         .cart-badge {
             position: relative;
         }
 
         .cart-count {
             position: absolute;
-            top: -5px;
-            right: 0;
-            background: linear-gradient(135deg, var(--gold) 0%, var(--rose-gold) 100%);
-            color: white;
+            top: -2px;
+            right: 4px;
+            background: var(--burgundy-gradient);
+            color: var(--gold-100);
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 700;
-            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4);
-            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(139, 26, 43, 0.4);
+            border: 2px solid var(--pearl-50);
+            line-height: 1;
         }
 
-        /* Main Content Area */
+        /* ============================================================
+           MAIN CONTENT
+           ============================================================ */
         .shop-container {
             flex: 1;
             max-width: 1400px;
             margin: 0 auto;
             width: 100%;
             padding: 0 2rem;
-            animation: fadeIn 0.8s ease;
+            animation: fadeIn 0.5s ease;
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* Luxury Footer */
+        /* ============================================================
+           LUXURY FOOTER
+           ============================================================ */
         .shop-footer {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2C2C2C 100%);
-            color: white;
+            background: var(--ink-900);
+            color: var(--gold-100);
             margin-top: 4rem;
             padding: 3rem 2rem 1rem;
-            border-top: 3px solid var(--gold);
+            border-top: 3px solid var(--gold-400);
             position: relative;
         }
 
@@ -215,7 +254,7 @@
             left: 0;
             right: 0;
             height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold), var(--rose-gold), var(--gold), transparent);
+            background: linear-gradient(90deg, transparent, var(--gold-400), var(--burgundy-500), var(--gold-400), transparent);
         }
 
         .footer-content {
@@ -232,12 +271,12 @@
         }
 
         .footer-section h5 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.3rem;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.2rem;
             font-weight: 600;
-            letter-spacing: 1px;
+            letter-spacing: 0.01em;
             margin-bottom: 1.5rem;
-            color: var(--gold);
+            color: var(--gold-400);
             position: relative;
             display: inline-block;
         }
@@ -249,35 +288,35 @@
             left: 0;
             width: 40px;
             height: 2px;
-            background: linear-gradient(90deg, var(--gold), var(--rose-gold));
+            background: var(--gold-gradient);
         }
 
         .footer-section a,
         .footer-section p {
-            font-size: 0.9rem;
-            color: #e0e0e0;
+            font-size: 0.88rem;
+            color: rgba(250, 240, 212, 0.78);
             text-decoration: none;
             line-height: 2;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             display: inline-block;
             font-weight: 300;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.02em;
         }
 
         .footer-section a:hover {
-            color: var(--gold);
+            color: var(--gold-300);
             transform: translateX(5px);
         }
 
         .footer-section i {
-            color: var(--rose-gold);
+            color: var(--gold-400);
             margin-right: 8px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
         .social-links {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             margin-top: 1rem;
         }
 
@@ -285,55 +324,59 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(212, 175, 55, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: var(--gold-200);
             text-decoration: none;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             border: 1px solid rgba(212, 175, 55, 0.3);
         }
 
         .social-link:hover {
-            background: linear-gradient(135deg, var(--gold) 0%, var(--rose-gold) 100%);
-            transform: translateY(-5px) scale(1.1);
+            background: var(--gold-gradient);
+            color: var(--ink-900);
+            transform: translateY(-4px);
             border-color: transparent;
-            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+            box-shadow: 0 6px 18px rgba(212, 175, 55, 0.4);
         }
 
         .social-link i {
             margin: 0;
-            font-size: 1.2rem;
+            font-size: 1rem;
+            color: inherit;
         }
 
         .footer-bottom {
-            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
             padding-top: 2rem;
             text-align: center;
-            color: #a0a0a0;
-            font-size: 0.85rem;
+            color: rgba(250, 240, 212, 0.55);
+            font-size: 0.8rem;
             max-width: 1400px;
             margin: 0 auto;
             font-weight: 300;
-            letter-spacing: 1px;
+            letter-spacing: 0.05em;
         }
 
-        .footer-bottom p {
-            margin: 0;
-        }
+        .footer-bottom p { margin: 0; }
+        .footer-bottom i { color: var(--burgundy-300); }
 
-        /* Newsletter Section */
+        /* ============================================================
+           NEWSLETTER
+           ============================================================ */
         .newsletter-section {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 2rem;
-            border-radius: 15px;
-            margin-top: 2rem;
+            background: rgba(212, 175, 55, 0.08);
+            padding: 1.25rem;
+            border-radius: 14px;
+            margin-top: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.25);
         }
 
         .newsletter-title {
-            font-family: 'Cormorant Garamond', serif;
-            color: var(--gold);
+            font-family: 'Playfair Display', Georgia, serif;
+            color: var(--gold-400);
             margin-bottom: 1rem;
         }
 
@@ -341,123 +384,187 @@
             display: flex;
             gap: 0.5rem;
             max-width: 400px;
+            width: 100%;
         }
 
         .newsletter-input {
             flex: 1;
-            padding: 0.8rem 1rem;
+            min-width: 0;
+            padding: 0.75rem 1rem;
             border: 1px solid rgba(212, 175, 55, 0.3);
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
             border-radius: 30px;
-            color: white;
+            color: var(--gold-100);
             outline: none;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
+            font-size: 0.88rem;
         }
 
         .newsletter-input:focus {
-            border-color: var(--gold);
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            border-color: var(--gold-400);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
         }
 
         .newsletter-input::placeholder {
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(250, 240, 212, 0.45);
             font-style: italic;
         }
 
         .newsletter-btn {
-            padding: 0.8rem 1.5rem;
-            background: linear-gradient(135deg, var(--gold) 0%, var(--rose-gold) 100%);
-            border: none;
-            border-radius: 30px;
-            color: white;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
+            padding: 0.75rem 1.25rem;
+            background: var(--gold-gradient);
             border: 1px solid transparent;
+            border-radius: 30px;
+            color: var(--ink-900);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .newsletter-btn:hover {
-            background: transparent;
-            border-color: var(--gold);
-            color: var(--gold);
+            background: var(--burgundy-gradient);
+            border-color: var(--burgundy-600);
+            color: var(--gold-100);
             transform: scale(1.05);
         }
 
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .shop-nav {
-                flex-direction: column;
-                gap: 1rem;
-                padding: 1rem;
-            }
-
-            .shop-nav-actions {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .footer-content {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .newsletter-form {
-                flex-direction: column;
-            }
-
-            .shop-container {
-                padding: 0 1rem;
-            }
-        }
-
-        /* Decorative Elements */
-        .gold-dot {
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            background: var(--gold);
-            border-radius: 50%;
-            margin: 0 8px;
-        }
-
-        /* Custom Scrollbar */
+        /* ============================================================
+           CUSTOM SCROLLBAR
+           ============================================================ */
         ::-webkit-scrollbar {
             width: 10px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: var(--pearl-100);
         }
 
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, var(--gold) 0%, var(--rose-gold) 100%);
+            background: var(--gold-gradient);
             border-radius: 5px;
+            border: 2px solid var(--pearl-100);
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--gold) 100%);
+            background: var(--burgundy-gradient);
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 991.98px) {
+            .shop-nav {
+                padding: 0.85rem 1.25rem;
+            }
+            .shop-logo {
+                font-size: 1.35rem;
+            }
+            .shop-logo .logo-mark {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+            .shop-container {
+                padding: 0 1.25rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .shop-nav {
+                padding: 0.75rem 1rem;
+            }
+            .shop-logo {
+                font-size: 1.15rem;
+                gap: 0.5rem;
+            }
+            .shop-logo .logo-mark {
+                width: 32px;
+                height: 32px;
+                font-size: 0.95rem;
+                border-radius: 8px;
+            }
+            .shop-nav-actions {
+                gap: 0.25rem;
+            }
+            .nav-link-custom {
+                padding: 0.5rem 0.6rem;
+                font-size: 0.85rem;
+            }
+            .nav-link-custom i {
+                font-size: 1rem;
+            }
+            .cart-count {
+                width: 18px;
+                height: 18px;
+                font-size: 0.6rem;
+                top: -1px;
+                right: 2px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .footer-section h5 {
+                font-size: 1.1rem;
+            }
+            .newsletter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .newsletter-btn {
+                width: 100%;
+            }
+            .shop-container {
+                padding: 0 1rem;
+            }
+            .shop-footer {
+                padding: 2rem 1rem 1rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .shop-logo span {
+                font-size: 1rem;
+            }
+            .nav-link-custom {
+                padding: 0.45rem 0.5rem;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
         }
     </style>
 
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Luxury Header with Navigation -->
+    <!-- Luxury Header -->
     <header class="shop-header" id="mainHeader">
         <nav class="shop-nav">
             <a href="{% url 'shop:index' %}" class="shop-logo">
-                <i class="fas fa-sparkles"></i>
-                <span>Winners Cosmetics</span>
+                <span class="logo-mark"><i class="fas fa-spa"></i></span>
+                <span>Winnas Cosmetics</span>
             </a>
 
             <div class="shop-nav-actions">
                 <a href="{% url 'shop:index' %}" class="nav-link-custom">
-                    <i class="fas fa-home"></i> 
+                    <i class="fas fa-home"></i>
                     <span class="d-none d-md-inline">Shop</span>
                 </a>
                 <a href="{% url 'shop:view_cart' %}" class="nav-link-custom cart-badge">
-                    <i class="fas fa-shopping-bag"></i> 
+                    <i class="fas fa-shopping-bag"></i>
                     <span class="d-none d-md-inline">Cart</span>
                     <span class="cart-count" id="cart-count">0</span>
                 </a>
@@ -469,7 +576,7 @@
         </nav>
     </header>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="shop-container">
         {% block content %}{% endblock %}
     </main>
@@ -479,15 +586,15 @@
         <div class="footer-content">
             <div class="footer-section">
                 <h5>About Us</h5>
-                <p>Winners Cosmetics brings you premium beauty and personal care products delivered right to your door. Experience luxury in every drop.</p>
+                <p>Winnas Cosmetics brings you premium beauty and personal care products delivered right to your door. Experience luxury in every drop.</p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/share/1CAbhtWwrn/?mibextid=wwXIfr" class="social-link"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/winnerscosmetics?stkn=MXFndTh3b3NlMXE3cA==" class="social-link"><i class="fab fa-instagram"></i></a>
-                    <a href="https://twitter.com/winnerscosmetics" class="social-link"><i class="fab fa-twitter"></i></a>
-                    <a href="https://pinterest.com/winnerscosmetics" class="social-link"><i class="fab fa-pinterest"></i></a>
+                    <a href="https://www.facebook.com/share/1CAbhtWwrn/?mibextid=wwXIfr" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/winnerscosmetics?stkn=MXFndTh3b3NlMXE3cA==" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://twitter.com/winnerscosmetics" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="https://pinterest.com/winnerscosmetics" class="social-link" aria-label="Pinterest"><i class="fab fa-pinterest"></i></a>
                 </div>
             </div>
-            
+
             <div class="footer-section">
                 <h5>Customer Service</h5>
                 <p><i class="fas fa-envelope"></i> winnerscosmeticske@gmail.com</p>
@@ -495,7 +602,7 @@
                 <p><i class="fas fa-clock"></i> Mon-Fri, 9am-6pm EAT</p>
                 <p><i class="fas fa-map-marker-alt"></i> Ngong, Kenya</p>
             </div>
-            
+
             <div class="footer-section">
                 <h5>Policies</h5>
                 <a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a><br>
@@ -503,24 +610,24 @@
                 <a href="#"><i class="fas fa-chevron-right"></i> Refund Policy</a><br>
                 <a href="#"><i class="fas fa-chevron-right"></i> Shipping Info</a>
             </div>
-            
+
             <div class="footer-section">
                 <h5>Newsletter</h5>
                 <p>Subscribe for exclusive offers and beauty tips</p>
                 <div class="newsletter-section">
                     <form class="newsletter-form" method="post" action="{% url 'shop:newsletter_signup' %}">
                         {% csrf_token %}
-                        <input type="email" name="email" class="newsletter-input" placeholder="Your email address" required>
-                        <button type="submit" class="newsletter-btn">
+                        <input type="email" name="email" class="newsletter-input" placeholder="Your email address" required aria-label="Email address">
+                        <button type="submit" class="newsletter-btn" aria-label="Subscribe">
                             <i class="fas fa-paper-plane"></i>
                         </button>
                     </form>
                 </div>
             </div>
         </div>
-        
+
         <div class="footer-bottom">
-            <p>&copy; 2026 Winners Cosmetics. All rights reserved. | Crafted with <i class="fas fa-heart" style="color: var(--rose-gold);"></i> for beauty lovers</p>
+            <p>&copy; 2026 Winnas Cosmetics. All rights reserved. | Crafted with <i class="fas fa-heart"></i> for beauty lovers</p>
         </div>
     </footer>
 
@@ -528,59 +635,78 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 
     <script>
-        // Update cart count from session
+        // ============================================================
+        // Update cart count
+        // ============================================================
         function updateCartCount() {
+            const countEl = document.getElementById('cart-count');
+            if (!countEl) return;
+
             fetch('{% url "shop:view_cart" %}')
                 .then(r => r.text())
                 .then(html => {
-                    // Parse the response to get cart count
                     const parser = new DOMParser();
                     const doc = parser.parseFromString(html, 'text/html');
                     const cartItems = doc.querySelectorAll('.cart-item');
-                    const count = cartItems ? cartItems.length : 0;
-                    document.getElementById('cart-count').textContent = count;
+                    countEl.textContent = cartItems ? cartItems.length : 0;
                 })
-                .catch(error => {
-                    console.log('Error updating cart count:', error);
-                    // Fallback to local storage or session
-                    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-                    document.getElementById('cart-count').textContent = cart.length;
+                .catch(() => {
+                    // Fallback to localStorage
+                    try {
+                        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                        countEl.textContent = cart.length;
+                    } catch (e) {
+                        countEl.textContent = '0';
+                    }
                 });
         }
-        
-        // Update on page load
         window.addEventListener('DOMContentLoaded', updateCartCount);
 
+        // ============================================================
         // Header scroll effect
+        // ============================================================
         const header = document.getElementById('mainHeader');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 100) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
+        if (header) {
+            const onScroll = () => {
+                if (window.scrollY > 100) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
 
+        // ============================================================
         // Smooth scroll for anchor links
+        // ============================================================
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                if (!href || href === '#') return; // let non-anchor links behave normally
+                const target = document.querySelector(href);
                 if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
         });
 
-        // Newsletter form submission
+        // ============================================================
+        // Newsletter form
+        // ============================================================
         document.querySelectorAll('.newsletter-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', function (e) {
+                // NOTE: the form still POSTs to the newsletter endpoint,
+                // but we confirm on submit and let it submit.
+                // Remove the preventDefault() below to actually POST:
                 e.preventDefault();
                 const email = this.querySelector('input[type="email"]').value;
-                // Add your newsletter signup logic here
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alert('Please enter a valid email address.');
+                    return;
+                }
                 alert('Thank you for subscribing to our newsletter!');
                 this.reset();
             });

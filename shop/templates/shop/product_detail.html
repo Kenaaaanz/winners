@@ -1,837 +1,825 @@
 {% extends 'shop/base_shop.html' %}
 
-{% block title %}{{ product.name }} - Winners Cosmetics Luxury Shop{% endblock %}
+{% block title %}{{ product.name }} - Winnas Cosmetics Luxury Shop{% endblock %}
 
-{% block content %}
+{% block extra_css %}
+{{ block.super }}
 <style>
-  /* Luxury Product Detail Styles */
-  :root {
-    --gold: #D4AF37;
-    --rose-gold: #B76E79;
-    --champagne: #F7E7CE;
-    --charcoal: #2C2C2C;
-    --ivory: #FFFFF0;
-    --blush: #FADADD;
-    --plum: #8B4C61;
-    --cream: #FFF5E6;
-  }
+    /* ============================================================
+       Winnas brand tokens
+       ============================================================ */
+    :root {
+        --burgundy-50: #fdf2f4;
+        --burgundy-100: #fce7eb;
+        --burgundy-200: #f9c6d0;
+        --burgundy-300: #f09aab;
+        --burgundy-500: #8b1a2b;
+        --burgundy-600: #741423;
+        --burgundy-700: #5a0f1b;
+        --burgundy-800: #3d0a12;
 
-  .product-detail-container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 2rem;
-    animation: fadeIn 0.6s ease;
-  }
+        --gold-50: #fdf9ed;
+        --gold-100: #faf0d4;
+        --gold-200: #f5e0a8;
+        --gold-300: #e8c96e;
+        --gold-400: #d4af37;
+        --gold-500: #c5a028;
+        --gold-600: #a8851f;
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+        --pearl-50: #fcfbf7;
+        --pearl-100: #f8f5ef;
+        --pearl-200: #f2ede2;
+        --pearl-300: #e8e0d0;
 
-  /* Breadcrumb */
-  .luxury-breadcrumb {
-    background: transparent;
-    padding: 0;
-    margin-bottom: 2rem;
-  }
+        --ink-900: #1a1416;
+        --ink-800: #2d2326;
+        --ink-700: #4a3b3f;
+        --ink-600: #6b5a5f;
+        --ink-500: #8a7a7f;
 
-  .luxury-breadcrumb .breadcrumb-item {
-    font-size: 0.85rem;
-    font-weight: 400;
-    color: #999;
-  }
+        --success-color: #2f7a4e;
+        --danger-color: #a5233a;
 
-  .luxury-breadcrumb .breadcrumb-item a {
-    color: var(--charcoal);
-    text-decoration: none;
-    transition: all 0.3s ease;
-    font-weight: 500;
-  }
-
-  .luxury-breadcrumb .breadcrumb-item a:hover {
-    color: var(--gold);
-  }
-
-  .luxury-breadcrumb .breadcrumb-item.active {
-    color: var(--plum);
-    font-weight: 600;
-  }
-
-  .luxury-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
-    content: "›";
-    font-size: 1.2rem;
-    color: var(--gold);
-  }
-
-  /* Product Image */
-  .product-image-wrapper {
-    position: relative;
-    background: linear-gradient(135deg, #fcf9f7 0%, #fff5e6 100%);
-    border-radius: 24px;
-    overflow: hidden;
-    border: 2px solid rgba(212, 175, 55, 0.1);
-    box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
-  }
-
-  .product-image-wrapper:hover {
-    border-color: var(--gold);
-    box-shadow: 0 30px 80px -15px rgba(212, 175, 55, 0.15);
-  }
-
-  .product-image-main {
-    width: 100%;
-    height: 500px;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.6s ease;
-  }
-
-  .product-image-wrapper:hover .product-image-main {
-    transform: scale(1.02);
-  }
-
-  .product-image-placeholder {
-    width: 100%;
-    height: 500px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #f8f6f3 0%, #f0ebe4 100%);
-  }
-
-  .product-image-placeholder i {
-    font-size: 6rem;
-    color: rgba(212, 175, 55, 0.2);
-    margin-bottom: 1rem;
-  }
-
-  .product-image-placeholder p {
-    color: #999;
-    font-weight: 300;
-    letter-spacing: 1px;
-  }
-
-  /* Product Badges */
-  .product-badges {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 5;
-  }
-
-  .product-badge {
-    padding: 8px 16px;
-    border-radius: 25px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-  }
-
-  .product-badge.featured {
-    background: linear-gradient(135deg, var(--gold) 0%, #F5E6B2 100%);
-    color: var(--charcoal);
-  }
-
-  .product-badge.new {
-    background: linear-gradient(135deg, var(--plum) 0%, #C06C84 100%);
-    color: white;
-  }
-
-  .product-badge i {
-    margin-right: 6px;
-  }
-
-  /* Product Details */
-  .product-details-card {
-    padding: 0 0 0 2rem;
-  }
-
-  .product-category-tag {
-    display: inline-block;
-    background: var(--champagne);
-    color: var(--plum);
-    padding: 0.3rem 1rem;
-    border-radius: 25px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 1rem;
-  }
-
-  .product-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: var(--charcoal);
-    margin-bottom: 0.5rem;
-    line-height: 1.2;
-  }
-
-  .product-meta-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin: 1rem 0 1.5rem;
-    padding: 1rem 0;
-    border-top: 1px solid rgba(212, 175, 55, 0.1);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
-  }
-
-  .product-meta-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    color: #666;
-  }
-
-  .product-meta-item i {
-    color: var(--gold);
-    font-size: 1rem;
-    width: 20px;
-  }
-
-  .product-meta-item strong {
-    color: var(--charcoal);
-    font-weight: 600;
-  }
-
-  /* Price Section */
-  .price-section {
-    margin: 1.5rem 0;
-    padding: 1.5rem;
-    background: linear-gradient(135deg, #fcf9f7 0%, #fff5e6 100%);
-    border-radius: 16px;
-    border: 1px solid rgba(212, 175, 55, 0.1);
-  }
-
-  .product-price-display {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 3rem;
-    font-weight: 700;
-    color: var(--plum);
-    line-height: 1;
-  }
-
-  .price-currency-symbol {
-    font-size: 1.5rem;
-    font-weight: 400;
-    color: var(--gold);
-    margin-right: 4px;
-    font-family: 'Montserrat', sans-serif;
-  }
-
-  .price-total-label {
-    font-size: 0.8rem;
-    color: #999;
-    font-weight: 300;
-    margin-top: 4px;
-    display: block;
-  }
-
-  /* Stock Status */
-  .stock-status-large {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1.2rem;
-    border-radius: 30px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
-    margin: 0.5rem 0 1.5rem;
-  }
-
-  .stock-status-large.in-stock {
-    background: rgba(46, 204, 113, 0.1);
-    color: #27ae60;
-    border: 1px solid rgba(46, 204, 113, 0.2);
-  }
-
-  .stock-status-large.out-of-stock {
-    background: rgba(231, 76, 60, 0.1);
-    color: #e74c3c;
-    border: 1px solid rgba(231, 76, 60, 0.2);
-  }
-
-  .stock-status-large i {
-    font-size: 1.1rem;
-  }
-
-  /* Description */
-  .description-section {
-    margin: 1.5rem 0;
-  }
-
-  .description-section h5 {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 600;
-    font-size: 1.3rem;
-    color: var(--charcoal);
-    margin-bottom: 0.8rem;
-  }
-
-  .description-section .description-text {
-    color: #666;
-    line-height: 1.8;
-    font-weight: 300;
-    font-size: 0.95rem;
-  }
-
-  /* Add to Cart */
-  .add-to-cart-section {
-    margin: 1.5rem 0;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 16px;
-    border: 2px solid rgba(212, 175, 55, 0.1);
-    transition: all 0.3s ease;
-  }
-
-  .add-to-cart-section:hover {
-    border-color: var(--gold);
-    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.05);
-  }
-
-  .quantity-selector {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .quantity-selector label {
-    font-weight: 500;
-    font-size: 0.9rem;
-    color: var(--charcoal);
-    margin-right: 0.5rem;
-  }
-
-  .qty-control {
-    display: flex;
-    align-items: center;
-    border: 2px solid rgba(212, 175, 55, 0.2);
-    border-radius: 50px;
-    overflow: hidden;
-    background: white;
-  }
-
-  .qty-control button {
-    width: 45px;
-    height: 45px;
-    border: none;
-    background: transparent;
-    color: var(--charcoal);
-    font-size: 1.2rem;
-    font-weight: 300;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .qty-control button:hover {
-    background: rgba(212, 175, 55, 0.1);
-    color: var(--gold);
-  }
-
-  .qty-control button:active {
-    transform: scale(0.9);
-  }
-
-  .qty-control input {
-    width: 60px;
-    border: none;
-    text-align: center;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--charcoal);
-    padding: 0.5rem 0;
-    background: transparent;
-    outline: none;
-  }
-
-  .qty-control input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  .qty-control input[type=number] {
-    -moz-appearance: textfield;
-  }
-
-  .btn-add-cart {
-    padding: 0.8rem 2.5rem;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--rose-gold) 100%);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 1rem;
-    letter-spacing: 0.5px;
-    transition: all 0.3s ease;
-    cursor: pointer;
-    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-  }
-
-  .btn-add-cart:hover:not(:disabled) {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 30px rgba(212, 175, 55, 0.4);
-    color: white;
-  }
-
-  .btn-add-cart:active:not(:disabled) {
-    transform: translateY(0);
-  }
-
-  .btn-add-cart:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  .btn-add-cart i {
-    font-size: 1.1rem;
-  }
-
-  /* Secure Checkout Alert */
-  .secure-alert {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e6f3ff 100%);
-    border: 1px solid rgba(52, 152, 219, 0.2);
-    border-radius: 12px;
-    padding: 0.8rem 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    color: #2c3e50;
-    font-size: 0.85rem;
-    margin: 1rem 0;
-  }
-
-  .secure-alert i {
-    color: #3498db;
-    font-size: 1.2rem;
-  }
-
-  /* Back Button */
-  .btn-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1.5rem;
-    background: transparent;
-    border: 2px solid rgba(212, 175, 55, 0.2);
-    border-radius: 50px;
-    color: var(--charcoal);
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    font-size: 0.9rem;
-  }
-
-  .btn-back:hover {
-    border-color: var(--gold);
-    color: var(--gold);
-    background: rgba(212, 175, 55, 0.05);
-    transform: translateX(-5px);
-    text-decoration: none;
-  }
-
-  /* Responsive */
-  @media (max-width: 992px) {
-    .product-details-card {
-      padding: 2rem 0 0;
+        --gold-gradient: linear-gradient(135deg, #d4af37 0%, #e8c96e 50%, #a8851f 100%);
+        --burgundy-gradient: linear-gradient(135deg, #8b1a2b 0%, #5a0f1b 100%);
     }
 
-    .product-title {
-      font-size: 2.2rem;
-    }
-
-    .product-image-main,
-    .product-image-placeholder {
-      height: 400px;
-    }
-
-    .product-price-display {
-      font-size: 2.5rem;
-    }
-  }
-
-  @media (max-width: 768px) {
+    /* ============================================================
+       PAGE WRAPPER
+       ============================================================ */
     .product-detail-container {
-      padding: 1rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       BREADCRUMB
+       ============================================================ */
+    .luxury-breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 1.5rem;
+    }
+    .luxury-breadcrumb .breadcrumb {
+        margin-bottom: 0;
+        flex-wrap: wrap;
+    }
+    .luxury-breadcrumb .breadcrumb-item {
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: var(--ink-600);
+    }
+    .luxury-breadcrumb .breadcrumb-item a {
+        color: var(--ink-800);
+        text-decoration: none;
+        transition: color 0.2s ease;
+        font-weight: 500;
+    }
+    .luxury-breadcrumb .breadcrumb-item a:hover,
+    .luxury-breadcrumb .breadcrumb-item a:focus {
+        color: var(--burgundy-600);
+    }
+    .luxury-breadcrumb .breadcrumb-item.active {
+        color: var(--burgundy-600);
+        font-weight: 600;
+    }
+    .luxury-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        font-size: 1.1rem;
+        color: var(--gold-500);
+        font-weight: 700;
+    }
+
+    /* ============================================================
+       PRODUCT IMAGE
+       ============================================================ */
+    .product-image-wrapper {
+        position: relative;
+        background: linear-gradient(135deg, var(--pearl-100) 0%, var(--pearl-50) 100%);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1.5px solid rgba(212, 175, 55, 0.28);
+        box-shadow: 0 12px 40px -12px rgba(26, 20, 22, 0.12);
+        transition: all 0.3s ease;
+    }
+    .product-image-wrapper:hover {
+        border-color: var(--gold-400);
+        box-shadow: 0 18px 50px -12px rgba(139, 26, 43, 0.2);
+    }
+
+    .product-image-main {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+    }
+    .product-image-wrapper:hover .product-image-main {
+        transform: scale(1.02);
+    }
+
+    .product-image-placeholder {
+        width: 100%;
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--pearl-200) 0%, var(--pearl-100) 100%);
+    }
+    .product-image-placeholder i {
+        font-size: 5rem;
+        color: var(--gold-400);
+        opacity: 0.45;
+        margin-bottom: 0.75rem;
+    }
+    .product-image-placeholder p {
+        color: var(--ink-600);
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        font-size: 0.9rem;
+    }
+
+    /* Product badges */
+    .product-badges {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 5;
+    }
+    .product-badge {
+        padding: 6px 14px;
+        border-radius: 25px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        box-shadow: 0 5px 20px rgba(26, 20, 22, 0.15);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .product-badge.featured {
+        background: var(--gold-gradient);
+        color: var(--ink-900);
+    }
+    .product-badge.new {
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+    }
+
+    /* ============================================================
+       PRODUCT DETAILS
+       ============================================================ */
+    .product-details-card {
+        padding: 0 0 0 2rem;
+    }
+
+    .product-category-tag {
+        display: inline-block;
+        background: var(--gold-100);
+        color: var(--gold-600);
+        padding: 0.3rem 0.9rem;
+        border-radius: 25px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .product-category-tag i {
+        color: var(--gold-600);
+        margin-right: 4px;
     }
 
     .product-title {
-      font-size: 1.8rem;
-    }
-
-    .product-image-main,
-    .product-image-placeholder {
-      height: 300px;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        margin-bottom: 0.5rem;
+        line-height: 1.15;
+        letter-spacing: 0.01em;
     }
 
     .product-meta-grid {
-      flex-direction: column;
-      gap: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin: 1rem 0 1.5rem;
+        padding: 1rem 0;
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .product-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--ink-600);
+    }
+    .product-meta-item i {
+        color: var(--gold-500);
+        font-size: 0.95rem;
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .product-meta-item strong {
+        color: var(--ink-900);
+        font-weight: 600;
     }
 
+    /* Price section */
+    .price-section {
+        margin: 1.5rem 0;
+        padding: 1.25rem 1.5rem;
+        background: var(--pearl-100);
+        border-radius: 14px;
+        border: 1px solid rgba(212, 175, 55, 0.28);
+    }
     .product-price-display {
-      font-size: 2rem;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.7rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+        line-height: 1;
+        letter-spacing: 0.01em;
+    }
+    .price-currency-symbol {
+        font-size: 1.15rem;
+        font-weight: 500;
+        color: var(--gold-600);
+        margin-right: 4px;
+        font-family: 'Inter', sans-serif;
+        letter-spacing: 0.02em;
+    }
+    .price-total-label {
+        font-size: 0.76rem;
+        color: var(--ink-600);
+        font-weight: 400;
+        margin-top: 6px;
+        display: block;
     }
 
+    /* Stock status */
+    .stock-status-large {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.1rem;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+        margin: 0.25rem 0 1.25rem;
+    }
+    .stock-status-large.in-stock {
+        background: #e6f4ea;
+        color: var(--success-color);
+        border: 1px solid rgba(47, 122, 78, 0.3);
+    }
+    .stock-status-large.out-of-stock {
+        background: var(--burgundy-100);
+        color: var(--burgundy-700);
+        border: 1px solid rgba(139, 26, 43, 0.3);
+    }
+    .stock-status-large i {
+        font-size: 1rem;
+    }
+
+    /* Description */
+    .description-section {
+        margin: 1.25rem 0;
+    }
+    .description-section h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        font-size: 1.15rem;
+        color: var(--ink-900);
+        margin-bottom: 0.65rem;
+        display: flex;
+        align-items: center;
+    }
+    .description-section h5 i { color: var(--gold-500); }
+    .description-section .description-text {
+        color: var(--ink-700);
+        line-height: 1.75;
+        font-weight: 400;
+        font-size: 0.92rem;
+    }
+    .description-section .description-text p {
+        margin-bottom: 0.75rem;
+    }
+    .description-section .description-text p:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Add to cart */
     .add-to-cart-section {
-      padding: 1rem;
+        margin: 1.25rem 0;
+        padding: 1.25rem 1.5rem;
+        background: var(--pearl-50);
+        border-radius: 14px;
+        border: 1.5px solid rgba(212, 175, 55, 0.28);
+        transition: all 0.25s ease;
+    }
+    .add-to-cart-section:hover {
+        border-color: var(--gold-400);
+        box-shadow: 0 8px 26px rgba(139, 26, 43, 0.08);
     }
 
     .quantity-selector {
-      flex-wrap: wrap;
-      gap: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
     }
+    .quantity-selector label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--ink-900);
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .quantity-selector label i { color: var(--gold-500); }
 
+    .qty-control {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid rgba(212, 175, 55, 0.4);
+        border-radius: 50px;
+        overflow: hidden;
+        background: var(--pearl-50);
+    }
     .qty-control button {
-      width: 40px;
-      height: 40px;
-      font-size: 1rem;
+        width: 42px;
+        height: 42px;
+        border: none;
+        background: transparent;
+        color: var(--ink-800);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
-
+    .qty-control button:hover,
+    .qty-control button:focus {
+        background: var(--gold-100);
+        color: var(--burgundy-600);
+        outline: none;
+    }
+    .qty-control button:active {
+        transform: scale(0.92);
+    }
     .qty-control input {
-      width: 50px;
+        width: 56px;
+        border: none;
+        text-align: center;
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--ink-900);
+        padding: 0.4rem 0;
+        background: transparent;
+        outline: none;
+    }
+    .qty-control input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .qty-control input[type=number] {
+        -moz-appearance: textfield;
+        appearance: textfield;
     }
 
     .btn-add-cart {
-      width: 100%;
-      justify-content: center;
-      padding: 0.8rem 1.5rem;
+        padding: 0.8rem 2rem;
+        background: var(--burgundy-gradient);
+        color: var(--gold-100);
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(139, 26, 43, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
     }
-
-    .price-section {
-      padding: 1rem;
+    .btn-add-cart:hover:not(:disabled),
+    .btn-add-cart:focus:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(139, 26, 43, 0.4);
+        color: var(--gold-100);
     }
-
-    .product-badges {
-      top: 12px;
-      left: 12px;
-      gap: 6px;
+    .btn-add-cart:active:not(:disabled) {
+        transform: translateY(0);
     }
-
-    .product-badge {
-      font-size: 0.6rem;
-      padding: 5px 12px;
+    .btn-add-cart:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
     }
+    .btn-add-cart i { font-size: 1rem; }
 
+    /* Secure alert */
     .secure-alert {
-      flex-direction: column;
-      text-align: center;
-      padding: 1rem;
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-left: 4px solid var(--gold-400);
+        border-radius: 12px;
+        padding: 0.85rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--ink-700);
+        font-size: 0.82rem;
+        margin: 1rem 0;
+        line-height: 1.5;
     }
-  }
-
-  @media (max-width: 576px) {
-    .product-image-main,
-    .product-image-placeholder {
-      height: 250px;
+    .secure-alert i {
+        color: var(--gold-500);
+        font-size: 1.15rem;
+        flex-shrink: 0;
     }
-
-    .product-title {
-      font-size: 1.5rem;
-    }
-
-    .product-price-display {
-      font-size: 1.6rem;
-    }
-
-    .price-currency-symbol {
-      font-size: 1rem;
+    .secure-alert strong {
+        color: var(--ink-900);
     }
 
-    .stock-status-large {
-      font-size: 0.75rem;
-      padding: 0.3rem 1rem;
+    /* Back button */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.35rem;
+        background: transparent;
+        border: 1.5px solid rgba(212, 175, 55, 0.4);
+        border-radius: 50px;
+        color: var(--ink-800);
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        font-size: 0.85rem;
+    }
+    .btn-back:hover,
+    .btn-back:focus {
+        border-color: var(--gold-400);
+        color: var(--burgundy-600);
+        background: var(--gold-100);
+        transform: translateX(-3px);
+        text-decoration: none;
     }
 
-    .btn-add-cart {
-      font-size: 0.9rem;
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 991.98px) {
+        .product-details-card { padding: 1.5rem 0 0; }
+        .product-title { font-size: 2rem; }
+        .product-image-main,
+        .product-image-placeholder { height: 400px; }
+        .product-price-display { font-size: 2.2rem; }
     }
-  }
+
+    @media (max-width: 767.98px) {
+        .product-detail-container { padding: 1rem; }
+        .product-title { font-size: 1.65rem; }
+        .product-image-main,
+        .product-image-placeholder { height: 300px; }
+        .product-meta-grid { flex-direction: column; gap: 0.55rem; }
+        .product-price-display { font-size: 1.85rem; }
+        .add-to-cart-section { padding: 1rem; }
+        .quantity-selector { gap: 0.75rem; }
+        .qty-control button { width: 38px; height: 38px; }
+        .qty-control input { width: 48px; }
+        .btn-add-cart {
+            width: 100%;
+            justify-content: center;
+            padding: 0.8rem 1.25rem;
+        }
+        .price-section { padding: 1rem; }
+        .product-badges { top: 12px; left: 12px; gap: 6px; }
+        .product-badge { font-size: 0.58rem; padding: 5px 10px; }
+        .secure-alert { flex-direction: column; text-align: center; padding: 0.85rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .product-image-main,
+        .product-image-placeholder { height: 250px; }
+        .product-title { font-size: 1.35rem; }
+        .product-price-display { font-size: 1.5rem; }
+        .price-currency-symbol { font-size: 0.95rem; }
+        .stock-status-large { font-size: 0.72rem; padding: 0.35rem 0.85rem; }
+        .btn-add-cart { font-size: 0.88rem; }
+        .product-category-tag { font-size: 0.65rem; padding: 0.25rem 0.75rem; }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .btn-add-cart:hover,
+        .qty-control button:hover { transform: none; }
+        .btn-add-cart, .qty-control button { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 </style>
+{% endblock %}
 
+{% block content %}
 <div class="product-detail-container">
-  <div class="row g-4">
-    <!-- Product Image -->
-    <div class="col-lg-5">
-      <div class="product-image-wrapper">
-        {% if product.image %}
-          <img src="{{ product.image.url }}" class="product-image-main" alt="{{ product.name }}" loading="lazy">
-        {% else %}
-          <div class="product-image-placeholder">
-            <i class="fas fa-spa"></i>
-            <p>No image available</p>
-          </div>
-        {% endif %}
-        
-        <div class="product-badges">
-          {% if product.is_featured %}
-            <span class="product-badge featured">
-              <i class="fas fa-crown"></i> Featured
-            </span>
-          {% endif %}
-          {% if product.is_new %}
-            <span class="product-badge new">
-              <i class="fas fa-sparkles"></i> New
-            </span>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-lg-5">
+            <div class="product-image-wrapper">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="product-image-main" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                    <div class="product-image-placeholder">
+                        <i class="fas fa-spa"></i>
+                        <p>No image available</p>
+                    </div>
+                {% endif %}
 
-    <!-- Product Details -->
-    <div class="col-lg-7">
-      <div class="product-details-card">
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="luxury-breadcrumb">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'shop:index' %}"><i class="fas fa-home"></i> Shop</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'shop:index' %}?category={{ product.category.id }}">{{ product.category.name }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
-          </ol>
-        </nav>
-
-        <!-- Title & Category -->
-        <span class="product-category-tag">
-          <i class="fas fa-tag"></i> {{ product.category.name }}
-        </span>
-        <h1 class="product-title">{{ product.name }}</h1>
-
-        <!-- Product Meta -->
-        <div class="product-meta-grid">
-          <span class="product-meta-item">
-            <i class="fas fa-building"></i>
-            Brand: <strong>{{ product.brand|default:"N/A" }}</strong>
-          </span>
-          <span class="product-meta-item">
-            <i class="fas fa-barcode"></i>
-            SKU: <strong>{{ product.sku }}</strong>
-          </span>
-          <span class="product-meta-item">
-            <i class="fas fa-box"></i>
-            Category: <strong>{{ product.category.name }}</strong>
-          </span>
-        </div>
-
-        <!-- Price Section -->
-        <div class="price-section">
-          <div class="d-flex align-items-baseline gap-3 flex-wrap">
-            <div>
-              <span class="product-price-display">
-                <span class="price-currency-symbol">Ksh</span> 
-                <span id="product-total">{{ product.selling_price|floatformat:0 }}</span>
-              </span>
-              <span class="price-total-label">Total for selected quantity</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stock Status -->
-        <div>
-          {% if available_stock > 0 %}
-            <span class="stock-status-large in-stock">
-              <i class="fas fa-check-circle"></i> 
-              {{ available_stock }} in stock — Ready to ship
-            </span>
-          {% else %}
-            <span class="stock-status-large out-of-stock">
-              <i class="fas fa-times-circle"></i> 
-              Out of stock — Check back soon
-            </span>
-          {% endif %}
-        </div>
-
-        <!-- Description -->
-        <div class="description-section">
-          <h5>
-            <i class="fas fa-align-left" style="color: var(--gold); margin-right: 8px;"></i>
-            Product Description
-          </h5>
-          <div class="description-text">{{ product.description|linebreaks }}</div>
-        </div>
-
-        <!-- Add to Cart -->
-        <div class="add-to-cart-section">
-          {% if available_stock > 0 %}
-            <form id="add-to-cart-form" class="d-flex flex-wrap align-items-center gap-3">
-              <div class="quantity-selector">
-                <label for="quantity">
-                  <i class="fas fa-sort-amount-up-alt" style="color: var(--gold);"></i>
-                  Quantity
-                </label>
-                <div class="qty-control">
-                  <button type="button" id="qty-minus" aria-label="Decrease quantity">
-                    <i class="fas fa-minus"></i>
-                  </button>
-                  <input type="number" id="quantity" name="quantity" 
-                         value="1" min="1" max="{{ available_stock }}" 
-                         aria-label="Quantity">
-                  <button type="button" id="qty-plus" aria-label="Increase quantity">
-                    <i class="fas fa-plus"></i>
-                  </button>
+                <div class="product-badges">
+                    {% if product.is_featured %}
+                        <span class="product-badge featured">
+                            <i class="fas fa-crown"></i> Featured
+                        </span>
+                    {% endif %}
+                    {% if product.is_new %}
+                        <span class="product-badge new">
+                            <i class="fas fa-star"></i> New
+                        </span>
+                    {% endif %}
                 </div>
-              </div>
-
-              <button type="button" class="btn-add-cart" id="add-btn">
-                <i class="fas fa-shopping-bag"></i> 
-                Add to Cart
-              </button>
-            </form>
-          {% else %}
-            <button class="btn-add-cart" disabled style="width: 100%; justify-content: center;">
-              <i class="fas fa-times"></i> 
-              Out of Stock
-            </button>
-          {% endif %}
+            </div>
         </div>
 
-        <!-- Secure Checkout Alert -->
-        <div class="secure-alert">
-          <i class="fas fa-shield-alt"></i>
-          <div>
-            <strong>Secure checkout:</strong> We use Paystack for secure payments. 
-            Delivery available to selected areas.
-          </div>
-        </div>
+        <!-- Product Details -->
+        <div class="col-lg-7">
+            <div class="product-details-card">
+                <!-- Breadcrumb -->
+                <nav aria-label="Breadcrumb" class="luxury-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'shop:index' %}"><i class="fas fa-home"></i> Shop</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'shop:index' %}?category={{ product.category.id }}">{{ product.category.name }}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                    </ol>
+                </nav>
 
-        <!-- Back to Shop -->
-        <a href="{% url 'shop:index' %}" class="btn-back">
-          <i class="fas fa-arrow-left"></i> Back to Shop
-        </a>
-      </div>
+                <!-- Title & Category -->
+                <span class="product-category-tag">
+                    <i class="fas fa-tag"></i> {{ product.category.name }}
+                </span>
+                <h1 class="product-title">{{ product.name }}</h1>
+
+                <!-- Product Meta -->
+                <div class="product-meta-grid">
+                    <span class="product-meta-item">
+                        <i class="fas fa-building"></i>
+                        Brand: <strong>{{ product.brand|default:"N/A" }}</strong>
+                    </span>
+                    <span class="product-meta-item">
+                        <i class="fas fa-barcode"></i>
+                        SKU: <strong>{{ product.sku }}</strong>
+                    </span>
+                    <span class="product-meta-item">
+                        <i class="fas fa-box"></i>
+                        Category: <strong>{{ product.category.name }}</strong>
+                    </span>
+                </div>
+
+                <!-- Price Section -->
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline gap-3 flex-wrap">
+                        <div>
+                            <span class="product-price-display">
+                                <span class="price-currency-symbol">Ksh</span>
+                                <span id="product-total">{{ product.selling_price|floatformat:0 }}</span>
+                            </span>
+                            <span class="price-total-label">Total for selected quantity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Status -->
+                <div>
+                    {% if available_stock > 0 %}
+                        <span class="stock-status-large in-stock">
+                            <i class="fas fa-check-circle"></i>
+                            {{ available_stock }} in stock — Ready to ship
+                        </span>
+                    {% else %}
+                        <span class="stock-status-large out-of-stock">
+                            <i class="fas fa-times-circle"></i>
+                            Out of stock — Check back soon
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="description-section">
+                    <h5>
+                        <i class="fas fa-align-left" style="margin-right: 8px;"></i>
+                        Product Description
+                    </h5>
+                    <div class="description-text">{{ product.description|linebreaks }}</div>
+                </div>
+
+                <!-- Add to Cart -->
+                <div class="add-to-cart-section">
+                    {% if available_stock > 0 %}
+                        <form id="add-to-cart-form" class="d-flex flex-wrap align-items-center gap-3" onsubmit="return false;">
+                            <div class="quantity-selector">
+                                <label for="quantity">
+                                    <i class="fas fa-sort-amount-up-alt"></i>
+                                    Quantity
+                                </label>
+                                <div class="qty-control">
+                                    <button type="button" id="qty-minus" aria-label="Decrease quantity">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" id="quantity" name="quantity"
+                                           value="1" min="1" max="{{ available_stock }}"
+                                           aria-label="Quantity">
+                                    <button type="button" id="qty-plus" aria-label="Increase quantity">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn-add-cart" id="add-btn">
+                                <i class="fas fa-shopping-bag"></i>
+                                Add to Cart
+                            </button>
+                        </form>
+                    {% else %}
+                        <button class="btn-add-cart" disabled style="width: 100%; justify-content: center;">
+                            <i class="fas fa-times"></i>
+                            Out of Stock
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- Secure Checkout Alert -->
+                <div class="secure-alert">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>Secure checkout:</strong> We use Paystack for secure payments.
+                        Delivery available to selected areas.
+                    </div>
+                </div>
+
+                <!-- Back to Shop -->
+                <a href="{% url 'shop:index' %}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Shop
+                </a>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
+{{ block.super }}
 <script>
-  (function() {
+(function() {
     'use strict';
 
     const qtyInput = document.getElementById('quantity');
     const qtyMinus = document.getElementById('qty-minus');
     const qtyPlus = document.getElementById('qty-plus');
     const addBtn = document.getElementById('add-btn');
-    const maxQty = {{ available_stock }};
-    const unitPrice = {{ product.selling_price }};
+    const maxQty = {{ available_stock|default:0 }};
+    const unitPrice = {{ product.selling_price|default:0 }};
     const totalDisplay = document.getElementById('product-total');
 
+    // If no cart controls (out of stock), bail cleanly
+    if (!qtyInput || !totalDisplay) return;
+
+    // ============================================================
     // Update total price based on quantity
+    // ============================================================
     function updateProductTotal() {
-      let quantity = parseInt(qtyInput.value, 10) || 1;
-      quantity = Math.max(1, Math.min(maxQty, quantity));
-      qtyInput.value = quantity;
-      
-      const total = unitPrice * quantity;
-      totalDisplay.textContent = total.toFixed(0);
+        let quantity = parseInt(qtyInput.value, 10) || 1;
+        quantity = Math.max(1, Math.min(maxQty, quantity));
+        qtyInput.value = quantity;
+
+        const total = unitPrice * quantity;
+        totalDisplay.textContent = total.toFixed(0);
     }
 
     // Quantity controls
     if (qtyMinus) {
-      qtyMinus.addEventListener('click', function() {
-        let val = parseInt(qtyInput.value, 10) || 1;
-        if (val > 1) {
-          qtyInput.value = val - 1;
-          updateProductTotal();
-        }
-      });
+        qtyMinus.addEventListener('click', function() {
+            let val = parseInt(qtyInput.value, 10) || 1;
+            if (val > 1) {
+                qtyInput.value = val - 1;
+                updateProductTotal();
+            }
+        });
     }
 
     if (qtyPlus) {
-      qtyPlus.addEventListener('click', function() {
-        let val = parseInt(qtyInput.value, 10) || 1;
-        if (val < maxQty) {
-          qtyInput.value = val + 1;
-          updateProductTotal();
-        }
-      });
+        qtyPlus.addEventListener('click', function() {
+            let val = parseInt(qtyInput.value, 10) || 1;
+            if (val < maxQty) {
+                qtyInput.value = val + 1;
+                updateProductTotal();
+            }
+        });
     }
 
-    if (qtyInput) {
-      qtyInput.addEventListener('input', updateProductTotal);
-      qtyInput.addEventListener('change', function() {
+    qtyInput.addEventListener('input', updateProductTotal);
+    qtyInput.addEventListener('change', function() {
         let val = parseInt(this.value, 10) || 1;
         if (val < 1) this.value = 1;
         if (val > maxQty) this.value = maxQty;
         updateProductTotal();
-      });
-    }
+    });
 
-    // Initialize total
+    // Initial total
     updateProductTotal();
 
+    // ============================================================
     // Add to cart
+    // ============================================================
     if (addBtn) {
-      addBtn.addEventListener('click', function() {
-        const quantity = parseInt(qtyInput.value, 10) || 1;
-        const addBtn = this;
-        
-        // Show loading state
-        const originalHtml = addBtn.innerHTML;
-        addBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
-        addBtn.disabled = true;
+        addBtn.addEventListener('click', function() {
+            const quantity = parseInt(qtyInput.value, 10) || 1;
+            const btn = this;
+            const originalHtml = btn.innerHTML;
 
-        fetch('{% url "shop:add_to_cart" %}', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': '{{ csrf_token }}'
-          },
-          body: JSON.stringify({
-            product_id: {{ product.id }},
-            quantity: quantity
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            // Show success feedback
-            addBtn.innerHTML = '<i class="fas fa-check"></i> Added!';
-            addBtn.style.background = 'linear-gradient(135deg, #2ecc71 0%, #27ae60 100%)';
-            setTimeout(() => {
-              window.location.href = '{% url "shop:view_cart" %}';
-            }, 500);
-          } else {
-            addBtn.innerHTML = originalHtml;
-            addBtn.disabled = false;
-            alert('Error: ' + (data.error || 'Could not add to cart. Please try again.'));
-          }
-        })
-        .catch(function(error) {
-          addBtn.innerHTML = originalHtml;
-          addBtn.disabled = false;
-          alert('Error: ' + error.message || 'Could not add to cart. Please try again.');
+            // Loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            btn.disabled = true;
+
+            fetch('{% url "shop:add_to_cart" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    product_id: {{ product.id }},
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Success feedback
+                    btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+                    btn.style.background = 'linear-gradient(135deg, #2f7a4e 0%, #1e5a36 100%)';
+                    // Redirect after a short delay
+                    setTimeout(() => {
+                        window.location.href = '{% url "shop:view_cart" %}';
+                    }, 500);
+                } else {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                    alert('Error: ' + (data.error || 'Could not add to cart. Please try again.'));
+                }
+            })
+            .catch(function(error) {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                alert('Error: ' + (error.message || 'Could not add to cart. Please try again.'));
+            });
         });
-      });
     }
 
+    // ============================================================
     // Keyboard support for quantity
-    if (qtyInput) {
-      qtyInput.addEventListener('keydown', function(e) {
+    // ============================================================
+    qtyInput.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
-          e.preventDefault();
-          updateProductTotal();
+            e.preventDefault();
+            updateProductTotal();
         }
-      });
-    }
-
-  })();
+    });
+})();
 </script>
 {% endblock %}
