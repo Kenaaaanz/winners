@@ -67,25 +67,22 @@
         gap: 0.6rem;
     }
     .page-head h1 i { color: var(--gold-500); }
-    .page-head .head-actions {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
+    .page-head .head-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
     /* ============================================================
-       STAT CARDS
+       STAT CARDS — proper flow, readable on all colour variants
        ============================================================ */
     .stat-card {
         border: 1px solid rgba(212, 175, 55, 0.25);
         border-radius: 14px;
         padding: 1.15rem 1.25rem;
-        color: var(--gold-100);
         position: relative;
         overflow: hidden;
         box-shadow: 0 4px 16px rgba(26, 20, 22, 0.10);
         transition: transform 0.25s ease, box-shadow 0.25s ease;
         height: 100%;
+        display: flex;
+        flex-direction: column;
     }
     .stat-card::after {
         content: "";
@@ -94,33 +91,41 @@
         right: -30px;
         width: 130px;
         height: 130px;
-        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, transparent 70%);
         pointer-events: none;
     }
     .stat-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.18);
+        box-shadow: 0 10px 26px rgba(26, 20, 22, 0.16);
     }
-    .stat-card h6 {
+
+    .stat-card .stat-label {
         font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.12em;
         font-weight: 600;
-        opacity: 0.9;
-        margin-bottom: 0.5rem;
+        opacity: 0.85;
+        margin-bottom: 0.55rem;
+        position: relative;
+        z-index: 1;
     }
-    .stat-card h2 {
+    .stat-card .stat-value {
         font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.6rem;
+        font-size: 1.55rem;
         font-weight: 700;
-        margin-bottom: 0.15rem;
         letter-spacing: 0.01em;
+        margin-bottom: 0.2rem;
+        line-height: 1.15;
+        position: relative;
+        z-index: 1;
     }
-    .stat-card small {
-        font-size: 0.78rem;
+    .stat-card .stat-sub {
+        font-size: 0.76rem;
         opacity: 0.88;
-        display: block;
+        position: relative;
+        z-index: 1;
     }
+
     .stat-card.bg-primary {
         background: var(--burgundy-gradient) !important;
         color: var(--gold-100) !important;
@@ -133,35 +138,34 @@
         background: var(--gold-gradient) !important;
         color: var(--ink-900) !important;
     }
-    .stat-card.bg-warning h6,
-    .stat-card.bg-warning h2,
-    .stat-card.bg-warning small { color: var(--ink-900) !important; }
     .stat-card.bg-info {
         background: linear-gradient(135deg, #4a3b3f 0%, #2d2326 100%) !important;
-        color: var(--gold-200) !important;
+        color: var(--gold-100) !important;
     }
 
     /* ============================================================
-       PRODUCT TILES
+       PRODUCTS GRID — square-image tiles
        ============================================================ */
     .products-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
         gap: 1rem;
     }
 
     .product-tile {
         position: relative;
-        display: block;
+        display: flex;
         background: var(--pearl-50);
         border: 1px solid rgba(212, 175, 55, 0.28);
         border-radius: 14px;
         text-decoration: none;
         color: inherit;
-        padding: 1rem;
+        padding: 0.85rem;
+        gap: 0.9rem;
         transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         overflow: hidden;
         outline: none;
+        align-items: center;
     }
     .product-tile:hover,
     .product-tile:focus {
@@ -174,34 +178,50 @@
         box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.55);
     }
 
-    .tile-top {
-        display: flex;
-        gap: 0.85rem;
-        align-items: flex-start;
-        margin-bottom: 0.75rem;
-    }
-    .tile-img {
-        width: 72px;
-        height: 72px;
-        border-radius: 10px;
-        object-fit: cover;
+    /* Left: square image, always full and never clipped */
+    .tile-img-wrap {
+        width: 90px;
+        height: 90px;
         flex-shrink: 0;
+        border-radius: 10px;
+        overflow: hidden;
         background: var(--pearl-100);
         border: 1px solid rgba(212, 175, 55, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .tile-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
     .tile-img-placeholder {
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
         color: var(--ink-500);
-        font-size: 1.4rem;
+        font-size: 1.5rem;
     }
+
+    /* Right: name, SKU, badges, price, stock */
+    .tile-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
     .tile-title {
         font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.05rem;
+        font-size: 1rem;
         font-weight: 600;
         color: var(--ink-900);
-        margin: 0 0 0.25rem;
+        margin: 0;
         line-height: 1.25;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -209,15 +229,17 @@
         overflow: hidden;
     }
     .tile-sku {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         color: var(--ink-600);
         letter-spacing: 0.02em;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.15rem;
     }
+
     .tile-badges {
         display: flex;
         flex-wrap: wrap;
         gap: 0.3rem;
+        margin-bottom: 0.35rem;
     }
     .category-badge {
         background: var(--pearl-200);
@@ -225,7 +247,7 @@
         border: 1px solid rgba(212, 175, 55, 0.3);
         padding: 0.15rem 0.55rem;
         border-radius: 20px;
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         font-weight: 500;
         letter-spacing: 0.02em;
     }
@@ -239,21 +261,27 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        margin-bottom: 0.6rem;
-        padding-top: 0.5rem;
+        gap: 0.5rem;
+        padding-top: 0.35rem;
         border-top: 1px dashed rgba(212, 175, 55, 0.25);
-    }
-    .tile-price {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--burgundy-600);
+        margin-bottom: 0.35rem;
     }
     .tile-price-label {
-        font-size: 0.68rem;
+        font-size: 0.62rem;
         color: var(--ink-600);
         text-transform: uppercase;
         letter-spacing: 0.08em;
+    }
+    .tile-price {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--burgundy-600);
+    }
+    .tile-cost {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-800);
     }
 
     .tile-footer {
@@ -267,9 +295,9 @@
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
-        padding: 0.3rem 0.65rem;
+        padding: 0.28rem 0.6rem;
         border-radius: 20px;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 600;
         letter-spacing: 0.02em;
     }
@@ -294,8 +322,8 @@
         gap: 0.3rem;
     }
     .tile-action-btn {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         border-radius: 8px;
         border: 1px solid rgba(212, 175, 55, 0.35);
         background: var(--pearl-50);
@@ -303,7 +331,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         text-decoration: none;
         transition: all 0.2s ease;
     }
@@ -316,109 +344,60 @@
     }
 
     /* ============================================================
-       FLOATING HOVER DETAIL PANEL
+       PAGINATION BAR
        ============================================================ */
-    .product-hover-card {
-        position: fixed;
-        z-index: 1080;
-        pointer-events: none;
-        opacity: 0;
-        transform: translateY(6px);
-        transition: opacity 0.18s ease, transform 0.18s ease;
-        max-width: 340px;
-        width: max-content;
-        background: var(--pearl-50);
-        border: 1px solid rgba(212, 175, 55, 0.55);
-        border-radius: 14px;
-        box-shadow:
-            0 22px 52px rgba(26, 20, 22, 0.24),
-            0 4px 10px rgba(26, 20, 22, 0.08);
-        padding: 1rem 1.1rem;
-        color: var(--ink-800);
+    .products-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1.25rem;
+        background: var(--pearl-100);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 12px;
+        margin-top: 1rem;
+        flex-wrap: wrap;
     }
-    .product-hover-card.visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    .product-hover-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--gold-gradient);
-        border-radius: 14px 14px 0 0;
-    }
-    .hover-title {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--ink-900);
-        margin: 0 0 0.35rem;
-        letter-spacing: 0.01em;
-    }
-    .hover-sku {
-        font-size: 0.74rem;
+    .pagination-info {
+        font-size: 0.8rem;
         color: var(--ink-600);
         letter-spacing: 0.02em;
-        margin-bottom: 0.65rem;
     }
-    .hover-divider {
-        border: none;
-        border-top: 1px dashed rgba(212, 175, 55, 0.4);
-        margin: 0.55rem 0;
-    }
-    .hover-row {
+    .pagination-info strong { color: var(--ink-900); }
+    .pagination-controls {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 0.6rem;
-        font-size: 0.85rem;
-        padding: 0.18rem 0;
+        align-items: center;
+        gap: 0.35rem;
     }
-    .hover-row .lbl {
-        color: var(--ink-600);
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-weight: 500;
-    }
-    .hover-row .val {
-        color: var(--ink-900);
+    .page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 0.55rem;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        background: var(--pearl-50);
+        color: var(--ink-800);
+        font-size: 0.8rem;
         font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
-    .hover-row .val.price {
-        font-family: 'Playfair Display', Georgia, serif;
-        color: var(--burgundy-600);
-        font-size: 1.02rem;
-        font-weight: 700;
+    .page-btn:hover:not(:disabled) {
+        background: var(--gold-100);
+        border-color: var(--gold-400);
+        color: var(--burgundy-700);
     }
-    .hover-row .val.profit { color: var(--success-color); }
-    .hover-row .val.low { color: var(--gold-600); }
-    .hover-row .val.out { color: var(--burgundy-700); }
-
-    /* ============================================================
-       EMPTY STATE
-       ============================================================ */
-    .empty-state {
-        text-align: center;
-        padding: 3rem 1rem;
-        color: var(--ink-600);
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .page-btn.active {
+        background: var(--burgundy-gradient);
+        border-color: var(--burgundy-600);
+        color: var(--gold-100);
     }
-    .empty-state i {
-        color: var(--gold-300);
-        font-size: 3rem;
-        margin-bottom: 0.85rem;
-        display: block;
-    }
-    .empty-state h5 {
-        font-family: 'Playfair Display', Georgia, serif;
-        color: var(--ink-900);
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
-    .empty-state p { margin-bottom: 1rem; }
+    .page-btn.nav { padding: 0 0.75rem; }
+    .page-dots { color: var(--ink-500); padding: 0 0.15rem; font-size: 0.8rem; }
 
     /* ============================================================
        LOW STOCK PANEL
@@ -569,32 +548,6 @@
     }
 
     /* ============================================================
-       PAGINATION
-       ============================================================ */
-    .pagination { gap: 0.3rem; flex-wrap: wrap; }
-    .pagination .page-link {
-        color: var(--burgundy-600);
-        background: var(--pearl-50);
-        border: 1px solid rgba(212, 175, 55, 0.35);
-        border-radius: 8px !important;
-        padding: 0.45rem 0.75rem;
-        font-weight: 500;
-        min-width: 38px;
-        text-align: center;
-        transition: all 0.2s ease;
-    }
-    .pagination .page-link:hover {
-        background: var(--burgundy-50);
-        color: var(--burgundy-700);
-        border-color: var(--gold-400);
-    }
-    .pagination .page-item.active .page-link {
-        background: var(--burgundy-500);
-        border-color: var(--burgundy-500);
-        color: var(--gold-100);
-    }
-
-    /* ============================================================
        MODAL & FORMS
        ============================================================ */
     .modal-content {
@@ -636,36 +589,54 @@
     }
 
     /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--ink-600);
+    }
+    .empty-state i {
+        color: var(--gold-300);
+        font-size: 3rem;
+        margin-bottom: 0.85rem;
+        display: block;
+    }
+    .empty-state h5 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: var(--ink-900);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .empty-state p { margin-bottom: 1rem; }
+
+    /* ============================================================
        RESPONSIVE
        ============================================================ */
     @media (max-width: 991.98px) {
         .page-head h1 { font-size: 1.5rem; }
-        .products-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-        .product-hover-card { max-width: 300px; }
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+        .stat-card .stat-value { font-size: 1.35rem; }
     }
 
     @media (max-width: 767.98px) {
-        .page-head {
-            flex-direction: column;
-            align-items: flex-start;
-        }
+        .page-head { flex-direction: column; align-items: flex-start; }
         .page-head .head-actions { width: 100%; }
         .page-head .head-actions .btn { flex: 1; }
-        .products-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
-        .stat-card h2 { font-size: 1.3rem; }
+        .products-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+        .stat-card .stat-value { font-size: 1.25rem; }
         .stat-card { padding: 1rem; }
-
-        /* Hide floating hover panel on touch devices (no hover) */
-        .product-hover-card { display: none; }
+        .low-stock-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        .products-pagination { padding: 0.75rem 0.9rem; }
     }
 
     @media (max-width: 575.98px) {
         .page-head h1 { font-size: 1.3rem; }
-        .products-grid { grid-template-columns: 1fr; }
-        .tile-top { gap: 0.65rem; }
-        .tile-img { width: 60px; height: 60px; }
-        .stat-card h2 { font-size: 1.15rem; }
-        .low-stock-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        .tile-img-wrap { width: 76px; height: 76px; }
+        .tile-title { font-size: 0.92rem; }
+        .stat-card .stat-value { font-size: 1.15rem; }
+        .stat-card .stat-label { font-size: 0.66rem; letter-spacing: 0.1em; }
+        .stat-card { padding: 0.85rem; border-radius: 12px; }
     }
 
     @media (hover: none) and (pointer: coarse) {
@@ -679,9 +650,7 @@
         .product-tile,
         .product-tile:hover,
         .stat-card,
-        .stat-card:hover,
-        .product-hover-card { transition: none !important; transform: none !important; }
-        .product-hover-card { opacity: 1 !important; }
+        .stat-card:hover { transition: none !important; transform: none !important; }
     }
 </style>
 {% endblock %}
@@ -774,39 +743,38 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="stat-card bg-primary">
-            <h6>Total Products</h6>
-            <h2>{{ page_obj.paginator.count }}</h2>
-            <small>in inventory</small>
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value">{{ page_obj.paginator.count }}</div>
+            <div class="stat-sub">in inventory</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="stat-card bg-success">
-            <h6>Active Products</h6>
-            <h2>{{ counts.active }}</h2>
-            <small>{{ counts.inactive }} inactive</small>
-            <small>{{ counts.total }} total</small>
+            <div class="stat-label">Active Products</div>
+            <div class="stat-value">{{ counts.active }}</div>
+            <div class="stat-sub">{{ counts.inactive }} inactive · {{ counts.total }} total</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="stat-card bg-warning">
-            <h6>Low Stock</h6>
-            <h2>
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value">
                 {% with low_stock_count=page_obj.object_list|filter_by_low_stock:True|length %}
                     {{ low_stock_count }}
                 {% endwith %}
-            </h2>
-            <small>needs reorder</small>
+            </div>
+            <div class="stat-sub">needs reorder</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="stat-card bg-info">
-            <h6>Total Value</h6>
-            <h2>
+            <div class="stat-label">Total Value</div>
+            <div class="stat-value">
                 {% with total_value=page_obj.object_list|sum:'total_value' %}
                     KES {{ total_value|floatformat:2 }}
                 {% endwith %}
-            </h2>
-            <small>at cost price</small>
+            </div>
+            <div class="stat-sub">at cost price</div>
         </div>
     </div>
 </div>
@@ -832,107 +800,73 @@
        data-low="{% if product.is_low_stock %}1{% else %}0{% endif %}"
        data-out="{% if product.quantity == 0 %}1{% else %}0{% endif %}">
 
-        <div class="tile-top">
+        <div class="tile-img-wrap">
             {% if product.image %}
                 <img src="{{ product.image.url }}" class="tile-img" alt="{{ product.name }}" loading="lazy">
             {% else %}
-                <div class="tile-img tile-img-placeholder">
+                <div class="tile-img-placeholder">
                     <i class="fas fa-box"></i>
                 </div>
             {% endif %}
-            <div class="flex-grow-1 min-width-0">
-                <h3 class="tile-title">{{ product.name }}</h3>
-                <div class="tile-sku">SKU: {{ product.sku }}</div>
-                <div class="tile-badges">
-                    <span class="category-badge">{{ product.category.name|default:"Uncategorized" }}</span>
-                    {% if product.brand %}
-                        <span class="category-badge brand">{{ product.brand.name }}</span>
-                    {% endif %}
-                </div>
-            </div>
         </div>
 
-        <div class="tile-price-row">
-            <div>
-                <div class="tile-price-label">Selling Price</div>
-                <div class="tile-price">KES {{ product.selling_price|floatformat:2 }}</div>
-            </div>
-            <div class="text-end">
-                <div class="tile-price-label">Cost</div>
-                <div style="font-weight:600; color: var(--ink-800);">
-                    KES {{ product.cost_price|floatformat:2 }}
-                </div>
-            </div>
-        </div>
+        <div class="tile-body">
+            <h3 class="tile-title">{{ product.name }}</h3>
+            <div class="tile-sku">SKU: {{ product.sku }}</div>
 
-        <div class="tile-footer">
-            <span class="stock-badge {% if product.quantity == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% else %}stock-ok{% endif %}">
-                {% if product.quantity == 0 %}
-                    <i class="fas fa-times-circle"></i> Out of Stock
-                {% elif product.is_low_stock %}
-                    <i class="fas fa-exclamation-triangle"></i> {{ product.quantity }} left
-                {% else %}
-                    <i class="fas fa-check-circle"></i> {{ product.quantity }} in stock
+            <div class="tile-badges">
+                <span class="category-badge">{{ product.category.name|default:"Uncategorized" }}</span>
+                {% if product.brand %}
+                    <span class="category-badge brand">{{ product.brand.name }}</span>
                 {% endif %}
-            </span>
-            <div class="tile-actions" onclick="event.preventDefault(); event.stopPropagation();">
-                <a href="{% url 'product_detail' product.pk %}" class="tile-action-btn" title="View details" onclick="event.stopPropagation();">
-                    <i class="fas fa-eye"></i>
-                </a>
-                <a href="{% url 'product_update' product.pk %}" class="tile-action-btn" title="Edit product" onclick="event.stopPropagation();">
-                    <i class="fas fa-edit"></i>
-                </a>
-                <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="tile-action-btn" title="Add to POS" onclick="event.stopPropagation();">
-                    <i class="fas fa-cart-plus"></i>
-                </a>
+            </div>
+
+            <div class="tile-price-row">
+                <div>
+                    <div class="tile-price-label">Selling</div>
+                    <div class="tile-price">KES {{ product.selling_price|floatformat:2 }}</div>
+                </div>
+                <div class="text-end">
+                    <div class="tile-price-label">Cost</div>
+                    <div class="tile-cost">KES {{ product.cost_price|floatformat:2 }}</div>
+                </div>
+            </div>
+
+            <div class="tile-footer">
+                <span class="stock-badge {% if product.quantity == 0 %}stock-out{% elif product.is_low_stock %}stock-low{% else %}stock-ok{% endif %}">
+                    {% if product.quantity == 0 %}
+                        <i class="fas fa-times-circle"></i> Out of Stock
+                    {% elif product.is_low_stock %}
+                        <i class="fas fa-exclamation-triangle"></i> {{ product.quantity }} left
+                    {% else %}
+                        <i class="fas fa-check-circle"></i> {{ product.quantity }} in stock
+                    {% endif %}
+                </span>
+                <div class="tile-actions" onclick="event.preventDefault(); event.stopPropagation();">
+                    <a href="{% url 'product_detail' product.pk %}" class="tile-action-btn" title="View details" onclick="event.stopPropagation();">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{% url 'product_update' product.pk %}" class="tile-action-btn" title="Edit product" onclick="event.stopPropagation();">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'pos_dashboard' %}?product={{ product.id }}" class="tile-action-btn" title="Add to POS" onclick="event.stopPropagation();">
+                        <i class="fas fa-cart-plus"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </a>
     {% endfor %}
 </div>
 
-<!-- Pagination -->
-{% if page_obj.has_other_pages %}
-<nav aria-label="Page navigation" class="mt-4">
-    <ul class="pagination justify-content-center mb-0">
-        {% if page_obj.has_previous %}
-        <li class="page-item">
-            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="First">
-                <i class="fas fa-angle-double-left"></i>
-            </a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Previous">
-                <i class="fas fa-angle-left"></i>
-            </a>
-        </li>
-        {% endif %}
-
-        {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}">{{ num }}</a>
-            </li>
-            {% endif %}
-        {% endfor %}
-
-        {% if page_obj.has_next %}
-        <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Next">
-                <i class="fas fa-angle-right"></i>
-            </a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if brand_id %}&brand={{ brand_id }}{% endif %}{% if stock_status %}&stock_status={{ stock_status }}{% endif %}" aria-label="Last">
-                <i class="fas fa-angle-double-right"></i>
-            </a>
-        </li>
-        {% endif %}
-    </ul>
-</nav>
-{% endif %}
+<!-- Pagination bar -->
+<div class="products-pagination" id="productsPagination">
+    <div class="pagination-info">
+        Showing <strong id="pgStart">1</strong>–<strong id="pgEnd">12</strong>
+        of <strong id="pgTotal">0</strong> products
+    </div>
+    <div class="pagination-controls" id="paginationControls"></div>
+</div>
 
 {% else %}
 <!-- Empty State -->
@@ -1000,50 +934,6 @@
     </div>
     {% endif %}
 {% endwith %}
-
-<!-- Floating hover detail panel (hidden by default, positioned by JS) -->
-<div class="product-hover-card" id="productHoverCard" aria-hidden="true">
-    <div class="hover-title" id="hoverTitle"></div>
-    <div class="hover-sku" id="hoverSku"></div>
-    <div class="hover-row">
-        <span class="lbl">Category</span>
-        <span class="val" id="hoverCategory"></span>
-    </div>
-    <div class="hover-row" id="hoverBrandRow" style="display:none;">
-        <span class="lbl">Brand</span>
-        <span class="val" id="hoverBrand"></span>
-    </div>
-    <div class="hover-row">
-        <span class="lbl">Barcode</span>
-        <span class="val" id="hoverBarcode"></span>
-    </div>
-    <hr class="hover-divider">
-    <div class="hover-row">
-        <span class="lbl">Cost Price</span>
-        <span class="val" id="hoverCost"></span>
-    </div>
-    <div class="hover-row">
-        <span class="lbl">Selling Price</span>
-        <span class="val price" id="hoverPrice"></span>
-    </div>
-    <div class="hover-row">
-        <span class="lbl">Profit Margin</span>
-        <span class="val profit" id="hoverMargin"></span>
-    </div>
-    <hr class="hover-divider">
-    <div class="hover-row">
-        <span class="lbl">Stock</span>
-        <span class="val" id="hoverQuantity"></span>
-    </div>
-    <div class="hover-row">
-        <span class="lbl">Reorder At</span>
-        <span class="val" id="hoverReorder"></span>
-    </div>
-    <div class="hover-row">
-        <span class="lbl">Stock Value</span>
-        <span class="val" id="hoverValue"></span>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -1051,123 +941,124 @@
 <script>
 (function() {
     // ============================================================
-    // Floating hover detail panel
+    // Pagination (12 per page)
     // ============================================================
-    const hoverCard = document.getElementById('productHoverCard');
-    const tiles = document.querySelectorAll('.product-tile');
+    const pageSize = 12;
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
 
-    // Only enable on devices with a real hover pointer
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const allTiles = Array.from(grid.querySelectorAll('.product-tile'));
+    let currentPage = 1;
 
-    if (hoverCard && canHover) {
-        tiles.forEach(tile => {
-            tile.addEventListener('mouseenter', () => populateHover(tile));
-            tile.addEventListener('mousemove', (e) => positionHover(e));
-            tile.addEventListener('mouseleave', hideHover);
-            tile.addEventListener('focus', () => populateHover(tile));
-            tile.addEventListener('blur', hideHover);
-        });
+    function totalPages() {
+        return Math.max(1, Math.ceil(allTiles.length / pageSize));
     }
 
-    function populateHover(tile) {
-        const d = tile.dataset;
+    function renderPage() {
+        const total = allTiles.length;
+        const tp = totalPages();
+        if (currentPage > tp) currentPage = tp;
+        if (currentPage < 1) currentPage = 1;
 
-        text('hoverTitle', d.name || '—');
-        text('hoverSku', d.sku ? ('SKU: ' + d.sku) : '');
+        const startIdx = (currentPage - 1) * pageSize;
+        const endIdx = startIdx + pageSize;
 
-        text('hoverCategory', d.category || 'Uncategorized');
+        allTiles.forEach(t => t.style.display = 'none');
+        allTiles.slice(startIdx, endIdx).forEach(t => t.style.display = '');
 
-        if (d.brand) {
-            show('hoverBrandRow');
-            text('hoverBrand', d.brand);
-        } else {
-            hide('hoverBrandRow');
+        renderPaginationUI(total, tp, startIdx, endIdx);
+    }
+
+    function renderPaginationUI(total, tp, startIdx, endIdx) {
+        const bar = document.getElementById('productsPagination');
+        const controls = document.getElementById('paginationControls');
+        const pgStart = document.getElementById('pgStart');
+        const pgEnd = document.getElementById('pgEnd');
+        const pgTotal = document.getElementById('pgTotal');
+
+        if (!bar || !controls) return;
+
+        if (total === 0) {
+            bar.style.display = 'none';
+            return;
         }
 
-        text('hoverBarcode', d.barcode || '—');
+        bar.style.display = '';
+        pgStart.textContent = startIdx + 1;
+        pgEnd.textContent = Math.min(endIdx, total);
+        pgTotal.textContent = total;
 
-        text('hoverCost', 'KES ' + (d.cost || '0.00'));
-        text('hoverPrice', 'KES ' + (d.price || '0.00'));
-        text('hoverMargin', (d.margin || '0.0') + '%');
+        controls.innerHTML = '';
 
-        // Stock styling depends on out/low
-        const qtyEl = document.getElementById('hoverQuantity');
-        const qty = parseInt(d.quantity, 10);
-        if (qtyEl) {
-            qtyEl.classList.remove('low', 'out', 'profit');
-            if (d.out === '1' || qty === 0) {
-                qtyEl.classList.add('out');
-                qtyEl.textContent = 'Out of stock';
-            } else if (d.low === '1') {
-                qtyEl.classList.add('low');
-                qtyEl.textContent = qty + ' units (low)';
-            } else {
-                qtyEl.textContent = qty + ' units';
+        // Prev
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'page-btn nav';
+        prevBtn.innerHTML = '<i class="fas fa-angle-left"></i>';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage();
+                grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+        });
+        controls.appendChild(prevBtn);
+
+        // Pages with ellipsis
+        buildPageList(tp).forEach(p => {
+            if (p === '...') {
+                const dots = document.createElement('span');
+                dots.className = 'page-dots';
+                dots.textContent = '…';
+                controls.appendChild(dots);
+            } else {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+                btn.textContent = p;
+                btn.addEventListener('click', () => {
+                    currentPage = p;
+                    renderPage();
+                    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                controls.appendChild(btn);
+            }
+        });
+
+        // Next
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'page-btn nav';
+        nextBtn.innerHTML = '<i class="fas fa-angle-right"></i>';
+        nextBtn.disabled = currentPage === tp;
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < tp) {
+                currentPage++;
+                renderPage();
+                grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+        controls.appendChild(nextBtn);
+    }
+
+    function buildPageList(tp) {
+        const pages = [];
+        if (tp <= 7) {
+            for (let i = 1; i <= tp; i++) pages.push(i);
+            return pages;
         }
-
-        text('hoverReorder', (d.reorder || '0') + ' units');
-        text('hoverValue', 'KES ' + (d.totalValue || '0.00'));
-
-        hoverCard.classList.add('visible');
-        hoverCard.setAttribute('aria-hidden', 'false');
+        pages.push(1);
+        const left = Math.max(2, currentPage - 1);
+        const right = Math.min(tp - 1, currentPage + 1);
+        if (left > 2) pages.push('...');
+        for (let i = left; i <= right; i++) pages.push(i);
+        if (right < tp - 1) pages.push('...');
+        pages.push(tp);
+        return pages;
     }
 
-    function positionHover(e) {
-        if (!hoverCard || !hoverCard.classList.contains('visible')) return;
-
-        const offset = 16;
-        const cardRect = hoverCard.getBoundingClientRect();
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-
-        let left = e.clientX + offset;
-        let top = e.clientY + offset;
-
-        // Flip left if it would overflow the right edge
-        if (left + cardRect.width > vw - 12) {
-            left = e.clientX - cardRect.width - offset;
-        }
-        // Flip up if it would overflow the bottom edge
-        if (top + cardRect.height > vh - 12) {
-            top = e.clientY - cardRect.height - offset;
-        }
-        // Clamp to viewport
-        if (left < 12) left = 12;
-        if (top < 12) top = 12;
-
-        hoverCard.style.left = left + 'px';
-        hoverCard.style.top = top + 'px';
-    }
-
-    function hideHover() {
-        hoverCard.classList.remove('visible');
-        hoverCard.setAttribute('aria-hidden', 'true');
-    }
-
-    function text(id, value) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value;
-    }
-    function show(id) {
-        const el = document.getElementById(id);
-        if (el) el.style.display = '';
-    }
-    function hide(id) {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-    }
-
-    // ============================================================
-    // Filter modal — apply filters only on submit (removed the
-    // auto-submit-on-change that made the modal jump)
-    // ============================================================
-    // Intentionally no auto-submit; user clicks "Apply Filters"
-    // ============================================================
-
-    // ============================================================
-    // (Original "quick add to cart" handler removed — see notes)
-    // ============================================================
+    renderPage();
 })();
 </script>
 {% endblock %}
