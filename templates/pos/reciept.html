@@ -103,13 +103,6 @@
             margin: 1px 0;
         }
 
-        .receipt-header .vat {
-            font-size: 10px;
-            color: var(--ink-600);
-            margin-top: 2px;
-            letter-spacing: 0.02em;
-        }
-
         /* Info block */
         .receipt-info {
             margin-bottom: 12px;
@@ -328,7 +321,6 @@
             <div class="sub">123 Winnas Avenue, Nairobi</div>
             <div class="sub">Phone: +254 700 000 000</div>
             <div class="sub">Email: info@winnascosmetics.co.ke</div>
-            <div class="vat">VAT: PENDING123456</div>
         </div>
 
         <!-- Info -->
@@ -381,10 +373,12 @@
             </div>
             {% endif %}
 
+            {% if sale.tax_amount > 0 %}
             <div class="row">
                 <span class="label">Tax ({{ sale.tax_rate }}%)</span>
                 <span>KES {{ sale.tax_amount|floatformat:2 }}</span>
             </div>
+            {% endif %}
 
             <div class="row total grand-total-row">
                 <span class="label">TOTAL</span>

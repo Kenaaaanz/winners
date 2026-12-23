@@ -238,7 +238,7 @@ class Sale(models.Model):
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     discount_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     tax_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=16)  # VAT rate
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     amount_paid = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     change_given = models.DecimalField(max_digits=12, decimal_places=2, default=0)

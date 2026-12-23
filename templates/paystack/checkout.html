@@ -433,7 +433,9 @@
                             </div>
                             <div class="col-md-6 text-md-end">
                                 <p><strong>Subtotal:</strong> KES {{ sale.subtotal|floatformat:2 }}</p>
+                                {% if sale.tax_amount > 0 %}
                                 <p><strong>Tax ({{ sale.tax_rate }}%):</strong> KES {{ sale.tax_amount|floatformat:2 }}</p>
+                                {% endif %}
                                 <p><strong>Discount:</strong> -KES {{ sale.discount_amount|floatformat:2 }}</p>
                                 <hr>
                                 <p class="summary-total mb-0">

@@ -651,7 +651,6 @@
             <p>123 Winnas Avenue, Nairobi</p>
             <p>Phone: +254 700 000 000</p>
             <p>Email: info@winnascosmetics.co.ke</p>
-            <p style="margin-top: 10px;">VAT: PENDING123456</p>
         </div>
 
         <!-- Invoice and Customer Info -->
@@ -745,10 +744,12 @@
                 <span class="total-value" style="color: var(--danger-color);">-KES {{ sale.discount_amount|floatformat:2 }}</span>
             </div>
             {% endif %}
+            {% if sale.tax_amount > 0 %}
             <div class="total-row tax">
                 <span class="total-label">Tax ({{ sale.tax_rate }}%):</span>
                 <span class="total-value">KES {{ sale.tax_amount|floatformat:2 }}</span>
             </div>
+            {% endif %}
             <div class="total-row final">
                 <span class="total-label">TOTAL:</span>
                 <span class="total-value">KES {{ sale.total|floatformat:2 }}</span>

@@ -952,10 +952,6 @@
                     <span>Discount:</span>
                     <span id="discount" class="text-danger">-KES 0.00</span>
                 </div>
-                <div class="summary-row">
-                    <span>Tax (16%):</span>
-                    <span id="tax">KES 0.00</span>
-                </div>
                 <div class="summary-row total">
                     <span>TOTAL:</span>
                     <span id="total">KES 0.00</span>
@@ -1123,9 +1119,9 @@ document.addEventListener('DOMContentLoaded', function() {
 class POSSystem {
     constructor() {
         this.cart = [];
-        this.taxRate = 0.16;
         this.discountAmount = 0;
         this.discountPercent = 0;
+        this.scanMode = false;
         this._lastCount = 0;
 
         // Pagination state
@@ -1353,7 +1349,13 @@ class POSSystem {
 
         document.getElementById('barcodeScanner')?.addEventListener('click', () => {
             const search = document.getElementById('productSearch');
-            if (search) { search.focus(); search.select(); }
+            if (search) {
+                this.scanMode = true;
+                search.placeholder = 'Scan barcode or SKU, then press Enter...';
+                search.focus();
+                search.select();
+                this.showToast('Scan a barcode or SKU', 'info');
+            }
         });
     }
 
@@ -1379,6 +1381,27 @@ class POSSystem {
         const searchInput = document.getElementById('productSearch');
         if (searchInput) {
             searchInput.addEventListener('input', () => this.applyFilters());
+            searchInput.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' || !this.scanMode) return;
+                event.preventDefault();
+                const scannedCode = searchInput.value.trim().toLowerCase();
+                const matchingCard = this.allCards.find(card =>
+                    [card.dataset.barcode, card.dataset.sku]
+                        .some(code => (code || '').trim().toLowerCase() === scannedCode)
+                );
+                if (!matchingCard) {
+                    this.showToast('No product found for that barcode or SKU', 'warning');
+                    searchInput.value = '';
+                    this.applyFilters();
+                    return;
+                }
+
+                this.scanMode = false;
+                searchInput.placeholder = 'Search products by name, SKU, or barcode...';
+                searchInput.value = '';
+                this.applyFilters();
+                this.addToCartViaServer(matchingCard);
+            });
         }
     }
 
@@ -1460,7 +1483,6 @@ class POSSystem {
         const cartFabCount = document.getElementById('cartFabCount');
         const cartFab = document.getElementById('cartFab');
         const subtotalEl = document.getElementById('subtotal');
-        const taxEl = document.getElementById('tax');
         const discountEl = document.getElementById('discount');
         const totalEl = document.getElementById('total');
 
@@ -1470,8 +1492,7 @@ class POSSystem {
         const discountAmount = this.discountPercent > 0
             ? (subtotal * this.discountPercent / 100)
             : this.discountAmount;
-        const tax = (subtotal - discountAmount) * this.taxRate;
-        const total = subtotal - discountAmount + tax;
+        const total = subtotal - discountAmount;
 
         const itemCount = this.cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
         if (cartCount) cartCount.textContent = itemCount;
@@ -1486,7 +1507,6 @@ class POSSystem {
 
         if (subtotalEl) subtotalEl.textContent = `KES ${subtotal.toFixed(2)}`;
         if (discountEl) discountEl.textContent = `-KES ${discountAmount.toFixed(2)}`;
-        if (taxEl) taxEl.textContent = `KES ${tax.toFixed(2)}`;
         if (totalEl) totalEl.textContent = `KES ${total.toFixed(2)}`;
 
         const amountPaid = document.getElementById('amountPaid');
@@ -1565,6 +1585,10 @@ class POSSystem {
     }
 
     showDiscountModal() {
+        if (this.cart.length === 0) {
+            this.showToast('Add products before applying a discount', 'warning');
+            return;
+        }
         const currentSubtotal = this.cart.reduce((sum, item) => sum + (Number(item.total_price) || 0), 0);
         const cs = document.getElementById('currentSubtotal');
         if (cs) cs.textContent = `KES ${currentSubtotal.toFixed(2)}`;
@@ -1580,10 +1604,10 @@ class POSSystem {
         if (!discountTypeEl || !discountValueEl) return;
 
         const discountType = discountTypeEl.value;
-        const discountValue = parseFloat(discountValueEl.value) || 0;
+        const discountValue = parseFloat(discountValueEl.value);
 
-        if (discountValue < 0) {
-            this.showToast('Discount cannot be negative', 'danger');
+        if (!Number.isFinite(discountValue) || discountValue < 0) {
+            this.showToast('Enter a valid discount amount', 'danger');
             return;
         }
 
@@ -1595,6 +1619,11 @@ class POSSystem {
             this.discountPercent = discountValue;
             this.discountAmount = 0;
         } else {
+            const subtotal = this.cart.reduce((sum, item) => sum + (Number(item.total_price) || 0), 0);
+            if (discountValue > subtotal) {
+                this.showToast('Discount cannot exceed the subtotal', 'danger');
+                return;
+            }
             this.discountAmount = discountValue;
             this.discountPercent = 0;
         }
@@ -1621,8 +1650,7 @@ class POSSystem {
         const discountAmount = this.discountPercent > 0
             ? (subtotal * this.discountPercent / 100)
             : this.discountAmount;
-        const tax = (subtotal - discountAmount) * this.taxRate;
-        const total = subtotal - discountAmount + tax;
+        const total = subtotal - discountAmount;
 
         if (amountPaid < total) {
             if (!confirm(`Amount paid (KES ${amountPaid.toFixed(2)}) is less than total (KES ${total.toFixed(2)}). Continue?`)) {
@@ -1638,7 +1666,7 @@ class POSSystem {
             notes: notes,
             discount_amount: discountAmount,
             discount_percentage: this.discountPercent,
-            tax_rate: 16
+            tax_rate: 0
         });
     }
 
@@ -1704,11 +1732,97 @@ class POSSystem {
 
     holdSale() {
         if (this.cart.length === 0) {
-            this.showToast('Cart is empty!', 'warning');
+            this.resumeHeldSale();
             return;
         }
         const saleName = prompt('Enter a name for this held sale:', `Sale ${new Date().toLocaleTimeString()}`);
-        if (saleName) this.showToast(`Sale "${saleName}" has been held`, 'success');
+        if (!saleName || !saleName.trim()) return;
+
+        fetch('/pos/hold-sale/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
+            body: JSON.stringify({
+                action: 'hold',
+                name: saleName.trim(),
+                discount_amount: this.discountAmount,
+                discount_percent: this.discountPercent,
+                notes: document.getElementById('saleNotes')?.value || '',
+                customer_id: document.getElementById('customerSelect')?.value || null,
+                payment_method: document.getElementById('paymentMethod')?.value || 'CASH'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                this.showToast(data.error || 'Unable to hold sale', 'danger');
+                return;
+            }
+            this.cart = [];
+            this.discountAmount = 0;
+            this.discountPercent = 0;
+            document.getElementById('saleNotes').value = '';
+            document.getElementById('customerSelect').value = '';
+            document.querySelector('.payment-method-btn[data-method="CASH"]')?.click();
+            this.renderCart();
+            this.showToast(`Sale "${data.held_sale.name}" held. Click Hold with an empty cart to resume.`, 'success');
+        })
+        .catch(error => this.showToast('Unable to hold sale: ' + error.message, 'danger'));
+    }
+
+    async resumeHeldSale() {
+        try {
+            const listResponse = await fetch('/pos/hold-sale/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
+                body: JSON.stringify({ action: 'list' })
+            });
+            const listData = await listResponse.json();
+            if (!listResponse.ok || !listData.success) {
+                this.showToast(listData.error || 'Unable to load held sales', 'danger');
+                return;
+            }
+            if (listData.held_sales.length === 0) {
+                this.showToast('There are no held sales to resume', 'info');
+                return;
+            }
+
+            const options = listData.held_sales
+                .map((sale, index) => `${index + 1}. ${sale.name} (${sale.item_count} items)`)
+                .join('\n');
+            const selected = prompt(`Enter the number of the sale to resume:\n${options}`);
+            if (selected === null) return;
+            const selectedIndex = Number.parseInt(selected, 10) - 1;
+            if (!Number.isInteger(selectedIndex) || !listData.held_sales[selectedIndex]) {
+                this.showToast('Choose a valid held sale number', 'warning');
+                return;
+            }
+
+            const response = await fetch('/pos/hold-sale/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCSRFToken() },
+                body: JSON.stringify({
+                    action: 'resume',
+                    held_id: listData.held_sales[selectedIndex].id
+                })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                this.showToast(data.error || 'Unable to resume sale', 'danger');
+                return;
+            }
+
+            const heldSale = data.held_sale;
+            this.cart = heldSale.cart;
+            this.discountAmount = Number(heldSale.discount_amount) || 0;
+            this.discountPercent = Number(heldSale.discount_percent) || 0;
+            document.getElementById('saleNotes').value = heldSale.notes || '';
+            document.getElementById('customerSelect').value = heldSale.customer_id || '';
+            document.querySelector(`.payment-method-btn[data-method="${heldSale.payment_method}"]`)?.click();
+            this.renderCart();
+            this.showToast(`Sale "${heldSale.name}" resumed`, 'success');
+        } catch (error) {
+            this.showToast('Unable to resume sale: ' + error.message, 'danger');
+        }
     }
 
     printReceipt() {
@@ -1721,8 +1835,7 @@ class POSSystem {
         const discountAmount = this.discountPercent > 0
             ? (subtotal * this.discountPercent / 100)
             : this.discountAmount;
-        const tax = (subtotal - discountAmount) * this.taxRate;
-        const total = subtotal - discountAmount + tax;
+        const total = subtotal - discountAmount;
         const now = new Date();
 
         const receiptContent = `
@@ -1775,10 +1888,6 @@ class POSSystem {
                                 <span>-KES ${discountAmount.toFixed(2)}</span>
                             </div>
                         ` : ''}
-                        <div class="receipt-total-row">
-                            <span>Tax (16%):</span>
-                            <span>KES ${tax.toFixed(2)}</span>
-                        </div>
                         <div class="receipt-total-row final">
                             <span>TOTAL:</span>
                             <span>KES ${total.toFixed(2)}</span>
@@ -1844,6 +1953,8 @@ class POSSystem {
         .then(data => {
             if (data.success) {
                 this.cart = [];
+                this.discountAmount = 0;
+                this.discountPercent = 0;
                 this.renderCart();
                 this.showToast('Cart cleared', 'info');
             }

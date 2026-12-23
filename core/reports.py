@@ -115,7 +115,8 @@ def generate_receipt_pdf(sale):
     if sale.discount_amount > 0:
         story.append(Paragraph(f"Discount: KES {sale.discount_amount:.2f}", normal_style))
     
-    story.append(Paragraph(f"Tax ({sale.tax_rate}%): KES {sale.tax_amount:.2f}", normal_style))
+    if sale.tax_amount > 0:
+        story.append(Paragraph(f"Tax ({sale.tax_rate}%): KES {sale.tax_amount:.2f}", normal_style))
     story.append(Paragraph(f"Total: KES {sale.total:.2f}", bold_style))
     story.append(Paragraph(f"Paid: KES {sale.amount_paid:.2f}", normal_style))
     

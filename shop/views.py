@@ -107,7 +107,7 @@ def view_cart(request):
         item['available'] = _get_available_stock(item['product_id'])
     
     subtotal = sum(Decimal(str(i['total_price'])) for i in cart) if cart else Decimal('0')
-    tax_rate = Decimal('16')
+    tax_rate = Decimal('0')
     tax = (subtotal * tax_rate) / Decimal('100')
     total = subtotal + tax
     
@@ -189,7 +189,7 @@ def checkout(request):
         return redirect('shop:index')
 
     subtotal = sum(Decimal(str(i['total_price'])) for i in cart)
-    tax_rate = Decimal('16')
+    tax_rate = Decimal('0')
     tax_amount = (subtotal * tax_rate) / Decimal('100')
     total = subtotal + tax_amount
 

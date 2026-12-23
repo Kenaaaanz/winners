@@ -1,12 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.db import transaction
 from django.db.models import Sum, Count
 from django.utils import timezone
 from django.template.loader import render_to_string
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from decimal import Decimal
 import json
 import uuid
@@ -20,6 +21,7 @@ from core.reports import generate_receipt_pdf
 from core.permissions import require_pos_access
 
 @require_pos_access
+@ensure_csrf_cookie
 def pos_dashboard(request):
     """Main POS interface"""
     products = Product.objects.filter(is_active=True).order_by('name')
@@ -194,6 +196,83 @@ def clear_cart(request):
     
     return JsonResponse({'success': True, 'cart_count': 0, 'subtotal': 0})
 
+
+@require_pos_access
+@require_POST
+def hold_sale(request):
+    """Save or resume a POS sale draft in the cashier's session."""
+    try:
+        data = json.loads(request.body)
+    except (TypeError, ValueError):
+        return JsonResponse({'success': False, 'error': 'Invalid request data'}, status=400)
+
+    action = data.get('action')
+    held_sales = request.session.get('pos_held_sales', [])
+
+    if action == 'list':
+        return JsonResponse({
+            'success': True,
+            'held_sales': [
+                {
+                    'id': held_sale['id'],
+                    'name': held_sale['name'],
+                    'item_count': sum(item['quantity'] for item in held_sale['cart']),
+                }
+                for held_sale in held_sales
+            ],
+        })
+
+    if action == 'hold':
+        cart = request.session.get('pos_cart', [])
+        if not cart:
+            return JsonResponse({'success': False, 'error': 'Cart is empty'}, status=400)
+
+        name = str(data.get('name', '')).strip()
+        if not name:
+            return JsonResponse({'success': False, 'error': 'A name is required'}, status=400)
+
+        held_sale = {
+            'id': uuid.uuid4().hex,
+            'name': name[:100],
+            'cart': cart,
+            'discount_amount': data.get('discount_amount', 0),
+            'discount_percent': data.get('discount_percent', 0),
+            'notes': data.get('notes', ''),
+            'customer_id': data.get('customer_id'),
+            'payment_method': data.get('payment_method', 'CASH'),
+        }
+        held_sales.append(held_sale)
+        request.session['pos_held_sales'] = held_sales
+        request.session['pos_cart'] = []
+        request.session.modified = True
+        return JsonResponse({'success': True, 'held_sale': {
+            'id': held_sale['id'],
+            'name': held_sale['name'],
+        }})
+
+    if action == 'resume':
+        held_id = data.get('held_id')
+        held_sale = next(
+            (sale for sale in held_sales if sale['id'] == held_id),
+            None,
+        )
+        if held_sale is None:
+            return JsonResponse({'success': False, 'error': 'Held sale not found'}, status=404)
+        if request.session.get('pos_cart'):
+            return JsonResponse({
+                'success': False,
+                'error': 'Clear or hold the current cart before resuming another sale',
+            }, status=400)
+
+        held_sales.remove(held_sale)
+        request.session['pos_held_sales'] = held_sales
+        request.session['pos_cart'] = held_sale['cart']
+        request.session.modified = True
+        return JsonResponse({'success': True, 'held_sale': held_sale})
+
+    return JsonResponse({'success': False, 'error': 'Invalid hold-sale action'}, status=400)
+
+
 @require_pos_access
 @csrf_exempt
 def process_sale(request):
@@ -236,10 +315,33 @@ def process_sale(request):
                     products[product_id] = product
                 
                 # Calculate totals - convert all to Decimal
-                subtotal = Decimal(str(sum(item['total_price'] for item in cart)))
-                discount_amount = Decimal(data.get('discount_amount', 0))
-                tax_rate = Decimal(data.get('tax_rate', 16))
-                tax_amount = (subtotal * tax_rate) / Decimal(100)
+                subtotal = Decimal(str(sum(item['total_price'] for item in cart))).quantize(
+                    Decimal('0.01')
+                )
+                discount_percentage = Decimal(str(data.get('discount_percentage', 0)))
+                if discount_percentage < 0 or discount_percentage > 100:
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'Discount percentage must be between 0 and 100',
+                    }, status=400)
+
+                if discount_percentage:
+                    discount_amount = (
+                        subtotal * discount_percentage / Decimal(100)
+                    ).quantize(Decimal('0.01'))
+                else:
+                    discount_amount = Decimal(str(data.get('discount_amount', 0))).quantize(
+                        Decimal('0.01')
+                    )
+
+                if discount_amount < 0 or discount_amount > subtotal:
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'Discount must be between zero and the subtotal',
+                    }, status=400)
+
+                tax_rate = Decimal('0.00')
+                tax_amount = Decimal('0.00')
                 total = subtotal + tax_amount - discount_amount
                 
                 # Create sale
@@ -248,7 +350,7 @@ def process_sale(request):
                     cashier=request.user,
                     subtotal=subtotal,
                     discount_amount=discount_amount,
-                    discount_percentage=Decimal(data.get('discount_percentage', 0)),
+                    discount_percentage=discount_percentage,
                     tax_amount=tax_amount,
                     tax_rate=tax_rate,
                     total=total,

@@ -520,11 +520,13 @@
                                 <td class="text-end text-danger">-KES {{ sale.discount_amount|floatformat:2 }}</td>
                             </tr>
                             {% endif %}
+                            {% if sale.tax_amount > 0 %}
                             <tr>
                                 <td colspan="3"></td>
                                 <td class="text-end"><strong>Tax ({{ sale.tax_rate }}%):</strong></td>
                                 <td class="text-end">KES {{ sale.tax_amount|floatformat:2 }}</td>
                             </tr>
+                            {% endif %}
                             <tr>
                                 <td colspan="3"></td>
                                 <td class="text-end"><strong>Total:</strong></td>
