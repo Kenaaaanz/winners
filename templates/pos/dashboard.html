@@ -815,7 +815,7 @@
                 <input type="text"
                        class="search-input form-control"
                        id="productSearch"
-                       placeholder="Search products by name, SKU, or barcode..."
+                       placeholder="Search by name, brand, category, description, SKU, or barcode..."
                        autofocus>
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -844,10 +844,13 @@
             <div class="product-card"
                  data-product-id="{{ product.id }}"
                  data-name="{{ product.name }}"
+                 data-description="{{ product.description }}"
                  data-price="{{ product.selling_price }}"
                  data-sku="{{ product.sku }}"
                  data-stock="{{ product.quantity }}"
                  data-category="{{ product.category.id }}"
+                 data-category-name="{{ product.category.name|default:'' }}"
+                 data-brand-name="{{ product.brand.name|default:'' }}"
                  data-barcode="{{ product.barcode }}"
                  data-index="{{ forloop.counter0 }}">
 
@@ -1150,17 +1153,27 @@ class POSSystem {
 
     applyFilters() {
         const searchInput = document.getElementById('productSearch');
-        const searchTerm = (searchInput ? searchInput.value : '').toLowerCase();
+        const searchTerm = (searchInput ? searchInput.value : '').trim().toLowerCase();
         const activeTab = document.querySelector('.category-tab.active');
         const activeCategory = activeTab ? activeTab.dataset.category : 'all';
 
         this.filteredCards = this.allCards.filter(card => {
             const name = (card.dataset.name || '').toLowerCase();
+            const description = (card.dataset.description || '').toLowerCase();
             const sku = (card.dataset.sku || '').toLowerCase();
             const barcode = (card.dataset.barcode || '').toLowerCase();
+            const brandName = (card.dataset.brandName || '').toLowerCase();
+            const categoryName = (card.dataset.categoryName || '').toLowerCase();
             const category = card.dataset.category;
 
-            const matchesSearch = !searchTerm || name.includes(searchTerm) || sku.includes(searchTerm) || barcode.includes(searchTerm);
+            const matchesSearch = !searchTerm || [
+                name,
+                description,
+                sku,
+                barcode,
+                brandName,
+                categoryName
+            ].some(value => value.includes(searchTerm));
             const matchesCategory = activeCategory === 'all' || category === activeCategory;
 
             return matchesSearch && matchesCategory;
@@ -1397,7 +1410,7 @@ class POSSystem {
                 }
 
                 this.scanMode = false;
-                searchInput.placeholder = 'Search products by name, SKU, or barcode...';
+                searchInput.placeholder = 'Search by name, brand, category, description, SKU, or barcode...';
                 searchInput.value = '';
                 this.applyFilters();
                 this.addToCartViaServer(matchingCard);
